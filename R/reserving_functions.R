@@ -14,8 +14,9 @@
 #   - A claim's notification time is its first incurred row, its settlement time its last (where OCL
 #     is 0). Both come from incurred.csv, not from adding the separately rounded delays.
 #   - claim_id numbers the claims in notification order (ties by claim_no), so the claims reported
-#     by any valuation are exactly 1..R. SPLICE's claim_no is in occurrence order, and its gaps
-#     among reported claims would reveal how many claims are still unreported; the cut drops it.
+#     by any valuation are exactly 1..R. SPLICE's claim_no runs quarter by quarter of occurrence,
+#     and its gaps among reported claims would reveal how many claims are still unreported; the
+#     cut drops it.
 #   - Paid amounts always come from payments.csv (payment_inflated), case estimates (OCL) from
 #     incurred.csv, and incurred = paid + OCL. Every sum is done in whole cents, so R, pandas and
 #     polars agree exactly; results are returned in dollars.

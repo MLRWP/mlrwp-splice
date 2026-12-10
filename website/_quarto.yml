@@ -1,0 +1,60 @@
+project:
+  type: website
+  # Render from this folder (quarto render); the site goes to the repository's docs/, which GitHub
+  # Pages serves. Do not pass --output.
+  output-dir: ../docs
+
+# Re-run code only when a page's source changes. Results are stored in _freeze/, which is committed,
+# so the site can be re-rendered without re-running code. A change to R/ or python/ does NOT
+# re-run a page on its own: re-render that page with --cache-refresh, or delete its _freeze folder.
+execute:
+  freeze: auto
+
+website:
+  title: "mlrwp-splice"
+  site-url: https://mlrwp.github.io/mlrwp-splice/
+  repo-url: https://github.com/MLRWP/mlrwp-splice
+  llms-txt: true
+  navbar:
+    pinned: true
+    logo: Images/mlrwp_logo.png
+    collapse: true
+    left:
+      - href: index.qmd
+        text: Home
+      - text: Start
+        menu:
+          - quick-start.qmd
+          - catalogue.qmd
+      - text: Understand
+        menu:
+          - how-splice-works.qmd
+          - complexities.qmd
+          - limits.qmd
+      - text: Use
+        menu:
+          - reserving.qmd
+          - simulating.qmd
+      - text: Reference
+        menu:
+          - data-dictionary.qmd
+          - traps.qmd
+          - citing.qmd
+    right:
+      - text: MLRWP blog
+        href: https://institute-and-faculty-of-actuaries.github.io/mlr-blog/
+      - icon: github
+        href: https://github.com/MLRWP/mlrwp-splice
+        aria-label: GitHub repository
+  open-graph: true
+
+format:
+  html:
+    theme:
+      light: [litera, _theme/theme_light.scss]
+      dark: [litera, _theme/theme_dark.scss]
+    toc: true
+    include-after-body:
+      - footer.html
+    link-external-icon: true
+    link-external-newwindow: true

@@ -1,0 +1,58 @@
+---
+title: "Citing and credits"
+---
+
+## SPLICE and SynthETIC
+
+The data sets are simulated by **SPLICE**, which is built on **SynthETIC**. The ideas, the models
+and the software are theirs. Please cite both papers whenever you use the data.
+
+```{r}
+#| label: citations
+#| echo: false
+#| results: asis
+for (p in c("SPLICE", "SynthETIC")) {
+  cat("- ", format(citation(p), style = "text"), "\n", sep = "")
+}
+```
+
+The packages' authors:
+
+- **SPLICE**: Benjamin Avanzi, Greg Taylor, Melantha Wang and William Ho.
+- **SynthETIC**: Benjamin Avanzi, William Ho, Greg Taylor, Melantha Wang and Bernard Wong, with
+  Patrick Laub.
+
+Both are on CRAN ([SPLICE](https://CRAN.R-project.org/package=SPLICE),
+[SynthETIC](https://CRAN.R-project.org/package=SynthETIC)) and the papers are open on arXiv
+([SPLICE](https://arxiv.org/abs/2109.04058), [SynthETIC](https://arxiv.org/abs/2008.05693)). In
+BibTeX:
+
+```{r}
+#| label: bibtex
+#| echo: false
+#| comment: ""
+for (p in c("SPLICE", "SynthETIC")) {
+  b = toBibtex(citation(p))
+  b[1] = sub("\\{,", paste0("{", tolower(p), ","), b[1])
+  writeLines(c(b, ""))
+}
+```
+
+## This repository
+
+Please also cite the data sets themselves, with the release you used:
+
+> McGuire, G. and Claude (Anthropic) (2026). *mlrwp-splice: SPLICE claims data sets for reserving
+> research*, release v1.0. Machine Learning in Reserving Working Party.
+> <https://github.com/MLRWP/mlrwp-splice>
+
+The repository's `CITATION.cff` has the same in a machine-readable form.
+
+The data and this site's text are under CC BY 4.0, and the code under GPL-3, as SPLICE and SynthETIC
+are.
+
+## Credits
+
+Built for the [Machine Learning in Reserving Working
+Party](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/), whose blog this site's
+look comes from. The code that makes the data follows SPLICE's own `generate_data()`.

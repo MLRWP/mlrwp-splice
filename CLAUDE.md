@@ -21,7 +21,12 @@ Step 3 done: the helpers (`R/reserving_functions.R`, `python/splice_pandas.py`,
 `python/splice_polars.py`) and `checks_helpers.R`, which requires the three to agree exactly.
 Python pins are in `python/requirements.txt` and in `checks_helpers.R`'s `py_require()`.
 
-Next: step 4 of the build order in `PLAN.md`, the website.
+Step 4 done: the website, 11 pages in `website/`, rendered to
+`docs/`. Page 11 (AI assistant) waits for step 6. Pages find the repository root with
+`rprojroot` on `.here` (`website/_setup.qmd`), since `here::here()` stops at `website/`.
+
+Next: step 5 of the build order in `PLAN.md` (README, licences, `CITATION.cff`, `CHANGELOG.md`,
+`AGENTS.md`).
 
 The CSVs are rounded (money to the cent, other doubles to 6 decimals; `RoundForCsv()`), so they
 differ slightly from SPLICE's in-memory output.

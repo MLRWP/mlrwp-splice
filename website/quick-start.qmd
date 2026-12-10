@@ -1,0 +1,249 @@
+---
+title: "Quick start"
+---
+
+{{< include _setup.qmd >}}
+
+```{r}
+#| label: example
+#| include: false
+id = "c5_s42_n200_inf0_cov3"
+data = ReadSplice(id, source = data_dir)
+pay = data$payments
+future_share = sum(pay[payment_time > 40, payment_inflated]) / sum(pay$payment_inflated)
+last_quarter = max(pay$payment_period)
+```
+
+::: {.callout-warning}
+## First: the files hold the future
+
+Each data set holds every claim's full history, to settlement. In the example below,
+`r round(100 * future_share)`% of all the money paid is paid after quarter 40, the last accident
+quarter, and the last payment is in quarter `r last_quarter`. A model fitted to the whole file has
+seen the answer. Before fitting anything, cut the data at a valuation date (step 4), fit to what is
+known then, and score against what happened after it.
+:::
+
+## 1. Get the helpers
+
+The helpers are one file per language. Copy the one you need into your project.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| eval: false
+# Needs data.table, and digest to check downloads
+download.file(
+  "https://raw.githubusercontent.com/MLRWP/mlrwp-splice/main/R/reserving_functions.R",
+  "reserving_functions.R"
+)
+library(data.table)
+source("reserving_functions.R")
+```
+
+## pandas
+
+```{python}
+#| eval: false
+# Needs pandas and numpy (versions in python/requirements.txt)
+import urllib.request
+urllib.request.urlretrieve(
+    "https://raw.githubusercontent.com/MLRWP/mlrwp-splice/main/python/splice_pandas.py",
+    "splice_pandas.py",
+)
+import splice_pandas as sp
+```
+
+## polars
+
+```{python}
+#| eval: false
+# Needs polars and numpy (versions in python/requirements.txt)
+import urllib.request
+urllib.request.urlretrieve(
+    "https://raw.githubusercontent.com/MLRWP/mlrwp-splice/main/python/splice_polars.py",
+    "splice_polars.py",
+)
+import splice_polars as sl
+```
+
+:::
+
+## 2. Read a data set
+
+Pick an id from [the data sets](index.qmd#the-data-sets). The first read downloads the zip from the
+GitHub release, checks it against the release's checksums, and keeps it in a cache; later reads use
+the cache.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| eval: false
+data = ReadSplice("c5_s42_n200_inf0_cov3")
+```
+
+```{r}
+sapply(data, nrow)
+head(data$claims)
+```
+
+## pandas
+
+```{python}
+#| eval: false
+data_pd = sp.read_splice("c5_s42_n200_inf0_cov3")
+```
+
+```{python}
+#| include: false
+import splice_pandas as sp
+data_pd = sp.read_splice(r.id, source=data_dir)
+```
+
+```{python}
+{name: len(table) for name, table in data_pd.items()}
+data_pd["claims"].head()
+```
+
+## polars
+
+```{python}
+#| eval: false
+data_pl = sl.read_splice("c5_s42_n200_inf0_cov3")
+```
+
+```{python}
+#| include: false
+import splice_polars as sl
+data_pl = sl.read_splice(r.id, source=data_dir)
+```
+
+```{python}
+{name: table.height for name, table in data_pl.items()}
+data_pl["claims"].head()
+```
+
+:::
+
+::: {.callout-note}
+This site reads the same zips from a local build of the data (`source = "data"` in R,
+`source="data"` in Python), which is also how you read data sets you simulate yourself. The code
+shown is what you run.
+:::
+
+## 3. What is in it
+
+Three tables, with SPLICE's own column names, joined on `claim_no`:
+
+- **claims**: one row per claim. When it occurred, its size, how long it took to be notified
+  (`notidel`) and then to settle (`setldel`), and its number of payments; in groups B to E, its
+  covariates.
+- **payments**: one row per payment. When it was paid and how much, before inflation
+  (`payment_size`) and after (`payment_inflated`, the amount actually paid).
+- **incurred**: one row per transaction: a payment, a revision of the case estimate, or both. The
+  outstanding case estimate after it (`OCL`), paid to date (`cumpaid`) and their sum (`incurred`).
+
+Time is measured in quarters from the start of the first accident quarter, so quarter *q* is the
+interval (*q* - 1, *q*]. The helpers add `claim_id`, which numbers the claims in the order they were
+notified (see step 4).
+
+## 4. Cut at a valuation date
+
+`CutAtValuation()` keeps what was known at the end of a quarter: the claims notified by then, and their
+payments and case estimates up to then. It also drops the columns no one could know then, such as a
+claim's ultimate size and its settlement delay. It renumbers the claims too: SPLICE numbers them quarter
+by quarter of occurrence, so gaps among the reported claims' numbers would give away how many claims are
+not yet reported. In the cut they are numbered 1 to *R* in order of notification, with `claim_id`.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+cut = CutAtValuation(data, valuation = 40)
+sapply(cut, nrow)
+head(cut$claims)
+```
+
+## pandas
+
+```{python}
+cut_pd = sp.cut_at_valuation(data_pd, valuation=40)
+{name: len(table) for name, table in cut_pd.items()}
+cut_pd["claims"].head()
+```
+
+## polars
+
+```{python}
+cut_pl = sl.cut_at_valuation(data_pl, valuation=40)
+{name: table.height for name, table in cut_pl.items()}
+cut_pl["claims"].head()
+```
+
+:::
+
+```{r}
+#| label: cut-counts
+#| include: false
+occ = ActualOutstanding(data, 40)
+```
+
+At quarter 40, `r format(nrow(cut$claims), big.mark = ",")` of the
+`r format(nrow(data$claims), big.mark = ",")` claims have been notified, and
+`r format(sum(cut$claims$settled), big.mark = ",")` of those have settled. The other
+`r format(sum(occ$n_unreported), big.mark = ",")` claims have occurred but are not yet reported.
+
+## 5. First plots
+
+Payments by accident quarter, development quarter and calendar quarter, split at the valuation date:
+what is known at quarter 40 (black) and what is still to be paid (blue). The dashed line marks the
+valuation. Click a series in the legend to hide or show it.
+
+```{r}
+#| label: first-plot
+#| echo: false
+p = copy(data$payments)[, .(
+  acc = occurrence_period,
+  dev = payment_period - occurrence_period + 1L,
+  cal = payment_period,
+  value = payment_inflated,
+  series = fifelse(payment_time <= 40, "Paid by quarter 40", "Paid after quarter 40")
+)]
+style = ReservingStyle(c("Paid by quarter 40", "Paid after quarter 40"), actual = "Paid by quarter 40")
+pt = PeriodTotals(p, c(
+  "Accident quarter" = "acc",
+  "Development quarter (1 = accident quarter)" = "dev",
+  "Calendar quarter" = "cal"
+))
+ReservingPlot(pt, style, y_title = "Paid ($m)", valuation = 40, height = 600)
+```
+
+Everything after the dashed line, and every blue point, is the answer a reserving method is trying to
+find.
+
+## Next
+
+- [Using the data for reserving](reserving.qmd): the quarterly snapshot of each claim, triangles,
+  and scoring a forecast against what actually happened.
+- [How SPLICE simulates a claim](how-splice-works.qmd) and [the five complexities](complexities.qmd).
+- [The data dictionary](data-dictionary.qmd): every column of every table.
+- [What SPLICE does not do](limits.qmd) and the [traps](traps.qmd).
+
+## Session information
+
+```{r}
+#| label: session
+sessionInfo()
+```
+
+```{python}
+#| label: session-python
+import sys, numpy, pandas, polars
+print(sys.version)
+print("numpy", numpy.__version__, "| pandas", pandas.__version__, "| polars", polars.__version__)
+```

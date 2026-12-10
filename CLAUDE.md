@@ -17,7 +17,11 @@ SPLICE 1.1.2 / SynthETIC 1.1.2; `catalogue.csv`, `simulate.R`, `build_catalogue.
 zips built into `data/` with `checksums.txt`. Connected to `https://github.com/MLRWP/mlrwp-splice`
 (private until launch); work goes on the `dev` branch.
 
-Next: step 3 of the build order in `PLAN.md`, the helpers in R, pandas and polars.
+Step 3 done: the helpers (`R/reserving_functions.R`, `python/splice_pandas.py`,
+`python/splice_polars.py`) and `checks_helpers.R`, which requires the three to agree exactly.
+Python pins are in `python/requirements.txt` and in `checks_helpers.R`'s `py_require()`.
+
+Next: step 4 of the build order in `PLAN.md`, the website.
 
 The CSVs are rounded (money to the cent, other doubles to 6 decimals; `RoundForCsv()`), so they
 differ slightly from SPLICE's in-memory output.

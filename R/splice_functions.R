@@ -250,6 +250,148 @@ AttachCovariates = function(raw) {
 }
 
 
+# Data sets --------------------------------------------------------------------------------------
+#
+# A shipped data set is fixed by five parameters, which make up its id. Every set has 40 quarterly
+# occurrence periods; the id does not carry them.
+#
+# complexity          SPLICE scenario 1-5.
+# seed                the random seed.
+# claims_per_quarter  Poisson mean claims a quarter.
+# inflation           0: no economic inflation (superimposed inflation kept); 1: SPLICE's own rate
+#                     for the complexity (0 for complexity 1).
+# covariates          0 none, 1 injury severity, 3 SynthETIC's example three (CovariatesFor()).
+
+DatasetId = function(complexity, seed, claims_per_quarter, inflation, covariates) {
+  sprintf(
+    "c%d_s%d_n%d_inf%d_cov%d",
+    as.integer(complexity), as.integer(seed), as.integer(claims_per_quarter),
+    as.integer(inflation), as.integer(covariates)
+  )
+}
+
+
+# Simulate one data set. SynthETIC's warnings (such as "More than 3% of the payments were outside
+# the bound") are collected rather than printed, and returned with the data so they can be logged
+# and recorded in the metadata.
+SimulateDataset = function(complexity, seed, claims_per_quarter, inflation, covariates) {
+  stopifnot(inflation %in% c(0, 1), covariates %in% c(0, 1, 3))
+  collected = new.env()
+  collected$warnings = character(0)
+  raw = withCallingHandlers(
+    SimulateSplice(
+      n_claims_per_period = claims_per_quarter,
+      n_periods = 40,
+      complexity = complexity,
+      random_seed = as.integer(seed),
+      covariates_obj = CovariatesFor(covariates),
+      base_rate = if (inflation == 1) NA else 0
+    ),
+    warning = function(w) {
+      collected$warnings = c(collected$warnings, gsub("\\s+", " ", conditionMessage(w)))
+      invokeRestart("muffleWarning")
+    }
+  )
+  base_rate = if (inflation == 1) SPLICE:::get_params(as.character(complexity))$base_rate else 0
+  params = list(
+    id = DatasetId(complexity, seed, claims_per_quarter, inflation, covariates),
+    complexity = as.integer(complexity),
+    seed = as.integer(seed),
+    claims_per_quarter = as.integer(claims_per_quarter),
+    quarters = 40L,
+    inflation = as.integer(inflation),
+    covariates = as.integer(covariates),
+    base_rate_per_quarter = base_rate,
+    ref_claim = return_parameters()[[1]],
+    time_unit = return_parameters()[[2]]
+  )
+  list(raw = raw, params = params, warnings = collected$warnings)
+}
+
+
+# The money columns of SPLICE's three tables. RoundForCsv() writes these to the cent.
+money_columns = c("claim_size", "payment_size", "payment_inflated", "incurred", "OCL", "cumpaid")
+
+# Round a table for the CSV (agreed 2026-12-10, to near halve the zips): money to the cent, every
+# other double (times, delays, multiplier) to 6 decimal places, so whole-number columns such as
+# occurrence_period are untouched. The published CSVs therefore differ from SPLICE's output by
+# under a cent; for example payment_inflated / payment_size can read 0.9999999 where SPLICE's own
+# value is exactly 1, and incurred can differ from cumpaid + OCL by a cent. Returns a rounded copy.
+RoundForCsv = function(dt) {
+  dt = copy(as.data.table(dt))
+  for (col in names(dt)) {
+    if (is.double(dt[[col]])) {
+      set(dt, j = col, value = round(dt[[col]], if (col %in% money_columns) 2 else 6))
+    }
+  }
+  dt
+}
+
+
+# Write one data set as <out_dir>/<id>.zip holding claims.csv, payments.csv, incurred.csv and
+# metadata.json. Returns one summary row: id, row counts, zip size and the zip's sha256.
+#
+# The CSVs hold SPLICE's tables with SPLICE's column names, rounded by RoundForCsv(); claims.csv has
+# the covariate columns added (AttachCovariates()). eol and scipen are pinned so the CSVs, and so
+# their hashes in metadata.json, are the same on every platform.
+WriteDataset = function(sim, out_dir) {
+  id = sim$params$id
+  tables = list(
+    claims.csv = RoundForCsv(AttachCovariates(sim$raw)),
+    payments.csv = RoundForCsv(sim$raw$payment_dataset),
+    incurred.csv = RoundForCsv(sim$raw$incurred_dataset)
+  )
+
+  work = file.path(tempdir(), id)
+  unlink(work, recursive = TRUE)
+  dir.create(work, recursive = TRUE)
+  for (f in names(tables)) {
+    fwrite(tables[[f]], file.path(work, f), eol = "\n", scipen = 0L)
+  }
+
+  metadata = list(
+    id = id,
+    parameters = sim$params[setdiff(names(sim$params), "id")],
+    versions = list(
+      R = paste(R.version$major, R.version$minor, sep = "."),
+      SPLICE = as.character(utils::packageVersion("SPLICE")),
+      SynthETIC = as.character(utils::packageVersion("SynthETIC")),
+      data.table = as.character(utils::packageVersion("data.table"))
+    ),
+    csv_rounding = list(money_columns = money_columns, money_digits = 2L, other_digits = 6L),
+    rows = lapply(tables, nrow),
+    sha256 = lapply(names(tables), function(f) {
+      digest::digest(file = file.path(work, f), algo = "sha256")
+    }),
+    warnings = sim$warnings
+  )
+  names(metadata$rows) = sub("\\.csv$", "", names(tables))
+  names(metadata$sha256) = names(tables)
+  jsonlite::write_json(
+    metadata, file.path(work, "metadata.json"),
+    auto_unbox = TRUE, pretty = TRUE, digits = NA
+  )
+
+  files = file.path(work, c(names(tables), "metadata.json"))
+  Sys.setFileTime(files, as.POSIXct("2026-01-01", tz = "UTC"))
+  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+  zip_path = file.path(out_dir, paste0(id, ".zip"))
+  unlink(zip_path)
+  status = utils::zip(zip_path, files, flags = "-j -X -q")
+  stopifnot(status == 0, file.exists(zip_path))
+  unlink(work, recursive = TRUE)
+
+  data.table(
+    id = id,
+    n_claims = nrow(tables$claims.csv),
+    n_payments = nrow(tables$payments.csv),
+    n_incurred = nrow(tables$incurred.csv),
+    zip_bytes = file.size(zip_path),
+    zip_sha256 = digest::digest(file = zip_path, algo = "sha256")
+  )
+}
+
+
 # Checks -----------------------------------------------------------------------------------------
 #
 # Each catches a failure that is otherwise silent.

@@ -12,11 +12,15 @@ website build) and the build order. It is kept local (git-ignored), not committe
 
 ## Status (2026-12-10)
 
-Step 1 done: `R/splice_functions.R` (simulation, covariates, checks), verified under SPLICE 1.1.2 /
-SynthETIC 1.1.2. Connected to `https://github.com/MLRWP/mlrwp-splice` (private until launch); work
-goes on the `dev` branch.
+Steps 1 and 2 done: `R/splice_functions.R` (simulation, covariates, checks, export), verified under
+SPLICE 1.1.2 / SynthETIC 1.1.2; `catalogue.csv`, `simulate.R`, `build_catalogue.R`, and the 19
+zips built into `data/` with `checksums.txt`. Connected to `https://github.com/MLRWP/mlrwp-splice`
+(private until launch); work goes on the `dev` branch.
 
-Next: step 2 of the build order in `PLAN.md`, the catalogue.
+Next: step 3 of the build order in `PLAN.md`, the helpers in R, pandas and polars.
+
+The CSVs are rounded (money to the cent, other doubles to 6 decimals; `RoundForCsv()`), so they
+differ slightly from SPLICE's in-memory output.
 
 SynthETIC 1.1.2 fixed the discarded-seed defect upstream, so `SimulateSplice` no longer forwards the
 seed and equals stock `generate_data()` apart from the inflation rate. The `splice-simulation` skill

@@ -1,0 +1,20 @@
+id,group,complexity,seed,claims_per_quarter,quarters,inflation,covariates,description,n_claims,n_payments,n_incurred,zip_mb,url
+c1_s42_n1500_inf0_cov0,A,1,42,1500,40,0,0,"Core: complexity 1, chain-ladder conforming",60076,315929,542112,21.9,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov0.zip
+c2_s42_n1500_inf0_cov0,A,2,42,1500,40,0,0,"Core: complexity 2, notification delay depends on claim size",60076,315929,542112,21.9,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov0.zip
+c3_s42_n1500_inf0_cov0,A,3,42,1500,40,0,0,"Core: complexity 3, claims settle faster in later accident quarters",60076,315929,539692,21.9,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov0.zip
+c4_s42_n1500_inf0_cov0,A,4,42,1500,40,0,0,"Core: complexity 4, superimposed inflation of 10% a year on payments after quarter 30",60076,315929,542112,22.4,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov0.zip
+c5_s42_n1500_inf0_cov0,A,5,42,1500,40,0,0,"Core: complexity 5, irregular: size-dependent delays that drift over time, superimposed inflation on smaller claims",60076,315929,521844,22,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov0.zip
+c1_s42_n1500_inf0_cov3,B,1,42,1500,40,0,3,Three covariates: complexity 1,60076,296090,506335,20.6,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov3.zip
+c2_s42_n1500_inf0_cov3,B,2,42,1500,40,0,3,Three covariates: complexity 2,60076,296090,506335,20.6,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov3.zip
+c3_s42_n1500_inf0_cov3,B,3,42,1500,40,0,3,Three covariates: complexity 3,60076,296090,504541,20.6,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov3.zip
+c4_s42_n1500_inf0_cov3,B,4,42,1500,40,0,3,Three covariates: complexity 4,60076,296090,506335,21,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov3.zip
+c5_s42_n1500_inf0_cov3,B,5,42,1500,40,0,3,Three covariates: complexity 5 (also seed 42 of group E),60076,296090,487523,20.8,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov3.zip
+c1_s42_n1500_inf0_cov1,C,1,42,1500,40,0,1,"One covariate, injury severity: complexity 1",60076,297989,510448,20.7,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov1.zip
+c5_s42_n1500_inf0_cov1,C,5,42,1500,40,0,1,"One covariate, injury severity: complexity 5",60076,297989,491453,20.9,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov1.zip
+c1_s42_n200_inf0_cov3,D,1,42,200,40,0,3,"Small, three covariates: complexity 1",8103,39596,68144,2.8,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n200_inf0_cov3.zip
+c5_s42_n200_inf0_cov3,D,5,42,200,40,0,3,"Small, three covariates: complexity 5",8103,39596,65322,2.8,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n200_inf0_cov3.zip
+c5_s43_n1500_inf0_cov3,E,5,43,1500,40,0,3,"Seeds: complexity 5, three covariates, seed 43",59817,293967,484791,20.7,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s43_n1500_inf0_cov3.zip
+c5_s44_n1500_inf0_cov3,E,5,44,1500,40,0,3,"Seeds: complexity 5, three covariates, seed 44",59899,296078,487060,20.8,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s44_n1500_inf0_cov3.zip
+c5_s45_n1500_inf0_cov3,E,5,45,1500,40,0,3,"Seeds: complexity 5, three covariates, seed 45",60262,297103,489485,20.9,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s45_n1500_inf0_cov3.zip
+c5_s46_n1500_inf0_cov3,E,5,46,1500,40,0,3,"Seeds: complexity 5, three covariates, seed 46",59961,296108,488621,20.8,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s46_n1500_inf0_cov3.zip
+c5_s42_n1500_inf1_cov0,F,5,42,1500,40,1,0,"Inflation: complexity 5 with SPLICE's own economic inflation, 2% a year",60076,315929,521844,22.3,https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf1_cov0.zip

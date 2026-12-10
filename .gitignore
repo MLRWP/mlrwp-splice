@@ -1,0 +1,21 @@
+# build output: the zips are uploaded to a GitHub release, never committed
+data/
+
+# machine-specific: sets the R package library
+.Rprofile
+
+# internal working plan, kept local
+PLAN.md
+
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+.ipynb_checkpoints/
+.quarto/
+**/*.quarto_ipynb
+.claude/settings.local.json
+__pycache__/
+
+# website/_freeze/ and docs/ (the rendered site, served by GitHub Pages) ARE committed

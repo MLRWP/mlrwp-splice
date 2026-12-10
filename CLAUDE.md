@@ -1,0 +1,49 @@
+# CLAUDE.md - mlrwp-splice
+
+## What this is
+
+A public repository of ready-made SPLICE claims data sets, the R code that makes them, helpers to
+turn them into reserving data (R, pandas, polars), and a Quarto website explaining SPLICE to a new
+user. For the Machine Learning in Reserving Working Party; to be published at
+`https://github.com/MLRWP/mlrwp-splice`, website at `https://mlrwp.github.io/mlrwp-splice/`.
+
+**Read `PLAN.md` first.** It records every decision so far (data sets, format, layout, licences,
+website build) and the build order. It is kept local (git-ignored), not committed.
+
+## Status (2026-12-10)
+
+Planned, not built. The folder holds `PLAN.md`, the blog's theme, logo and footer under `website/`,
+`.here`, `.gitignore` and `.Rprofile`. Connected to `https://github.com/MLRWP/mlrwp-splice`
+(private until launch); the initial commit is pushed.
+
+Next: step 1 of the build order in `PLAN.md`, the simulation functions. Before anything else there,
+re-verify the corrected `SimulateSplice` under SynthETIC 1.1.2 (see `PLAN.md`), and read SynthETIC's
+example covariates object so the three covariates are documented correctly.
+
+## Skills - load before working
+
+User-level skills: `r-coding` before any R or qmd; `splice-simulation` before any simulation code
+(its `reference/splice_simulate.R` is the source of the corrected `SimulateSplice`, and its traps
+feed the website's "Traps" page); `reserving-dataviz` before any chart.
+
+## Standing rules
+
+- R for the code that makes the data. `=` for assignment, `CamelCase` functions, `snake_case`
+  everything else. Do not run `air format`. Keep source files ASCII.
+- Python here is for readers, not a fallback: the pandas and polars helpers and the website's Python
+  tabs. The website gets its Python environment from `reticulate::py_require()`.
+- Paths via `here::here()`; `.here` marks the root. Run everything from this folder.
+- Function files (`R/`) carry no `library()` or `source()` calls. Entry points take `name=value`
+  arguments.
+- Self-contained: read nothing outside this folder except the R library. The theme files were
+  copied from `../mlr-blog`; recopy them if the blog's theme changes.
+- R packages come from the mlrwp library, `../r-packages`, set in the git-ignored `.Rprofile`.
+  Anything that does not read `.Rprofile` (a Quarto render, a script run from elsewhere) needs
+  `export R_LIBS=` that library's absolute path.
+- Render the website from `website/` (`quarto render`); it writes `../docs`. Do not pass
+  `--output`. Compute every number in the prose inline.
+- `data/` is build output for the GitHub release and is never committed. `website/_freeze/` and
+  `docs/` are committed.
+- The R, pandas and polars helpers must agree exactly (`checks_helpers.R`). Change all three
+  together.
+- Commit only when asked.

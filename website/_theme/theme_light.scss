@@ -1,0 +1,79 @@
+/*-- scss:defaults --*/
+
+// define variables here
+// tried to use @use (link below) but doesn't seem to work with quarto setup https://quarto.org/docs/output-formats/html-themes-more.html
+// see https://stackoverflow.com/questions/17598996/sass-use-variables-across-multiple-files/61500282#61500282
+
+// IFoA colours - main
+$ifoaDarkBlue: #113458;
+$ifoaBlue: #4096b8;  
+$ifoaGold: #d9ab16;
+$ifoaGrey: #dcddd9;
+$ifoaRed: #c81e46;
+
+
+
+// litera theme has a load of colours defined here: https://github.com/quarto-dev/quarto-cli/blob/main/src/resources/formats/html/bootstrap/themes/litera.scss
+// explicitly define the colours we want to use - 900, 700, 500, 300, 100
+$ddgrey: #212529;
+$dgrey: #444444;  
+$grey: #adb5bd;
+$lgrey: #ddd;
+$llgrey: #f8f9fa;
+$black: #000;
+$white: #fff;
+
+
+// Base document font
+$font-family-base:  'Verdana',  'Arial', 'Calibri';
+$headings-font-family:  'Verdana',  'Arial', 'Calibri';
+
+$font-size-base:              0.9rem;
+$headings-font-weight:        700;
+
+
+
+// colours
+$body-color: $dgrey;
+$link-color: $ifoaBlue;
+//$body-bg: $white;  // use accept the default, needs to be slightly grey so code boxes show up as grey
+
+
+// top navbar options
+//$navbar-fg: $ifoaRed;   // I use this to check if changes go through sometimes
+$navbar-fg: $dgrey;
+$navbar-bg: $white;
+
+
+// Code blocks
+$code-block-bg-alpha: +0.5;
+
+// change these colours since I use them to set up cards for main page
+// ref cards section on https://bootswatch.com/litera/
+$success:       $ifoaDarkBlue;
+$info:          $ifoaBlue;
+$warning:       $ifoaGold;
+$danger:        $ifoaRed;
+
+
+/*-- scss:rules --*/
+
+// litera picks up the serif fonts for p so to use font-family-base in both p and li need to change this here
+// this seems really hacky to me but was thing that finally worked...
+p {
+  font-family: $font-family-base;
+}
+
+// not needed once p fixed
+//li {font-family: $font-family-base; font-size: $font-size-base;}
+
+// links on the coloured cards on the main page - the default link colour is unreadable on these backgrounds
+.card.bg-success .card-body a {
+  color: $white;
+  text-decoration: underline;
+}
+
+.card.bg-warning .card-body a {
+  color: $ifoaDarkBlue;
+  text-decoration: underline;
+}

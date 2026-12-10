@@ -12,13 +12,15 @@ website build) and the build order. It is kept local (git-ignored), not committe
 
 ## Status (2026-12-10)
 
-Planned, not built. The folder holds `PLAN.md`, the blog's theme, logo and footer under `website/`,
-`.here`, `.gitignore` and `.Rprofile`. Connected to `https://github.com/MLRWP/mlrwp-splice`
-(private until launch); the initial commit is pushed.
+Step 1 done: `R/splice_functions.R` (simulation, covariates, checks), verified under SPLICE 1.1.2 /
+SynthETIC 1.1.2. Connected to `https://github.com/MLRWP/mlrwp-splice` (private until launch); work
+goes on the `dev` branch.
 
-Next: step 1 of the build order in `PLAN.md`, the simulation functions. Before anything else there,
-re-verify the corrected `SimulateSplice` under SynthETIC 1.1.2 (see `PLAN.md`), and read SynthETIC's
-example covariates object so the three covariates are documented correctly.
+Next: step 2 of the build order in `PLAN.md`, the catalogue.
+
+SynthETIC 1.1.2 fixed the discarded-seed defect upstream, so `SimulateSplice` no longer forwards the
+seed and equals stock `generate_data()` apart from the inflation rate. The `splice-simulation` skill
+predates this and still describes the seed trap as current.
 
 ## Skills - load before working
 

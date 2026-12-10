@@ -8,9 +8,9 @@
 #   set_parameters(ref_claim = 200000, time_unit = 1 / 4)   # BEFORE any simulation call
 #
 # SimulateSplice() reproduces the body of SPLICE::generate_data() (SPLICE 1.1.2, GPL-3; package by
-# Benjamin Avanzi, Greg Taylor, Melantha Wang and William Ho) with one change: the base (economic) inflation rate is an argument. Everything else is stock, and with
-# base_rate = NA it returns exactly what generate_data() returns, with or without covariates
-# (CheckAgainstStock()).
+# Benjamin Avanzi, Greg Taylor, Melantha Wang and William Ho) with one change: the base (economic)
+# inflation rate is an argument. Everything else is stock, and with base_rate = NA it returns
+# exactly what generate_data() returns, with or without covariates (CheckAgainstStock()).
 #
 # Requires SynthETIC >= 1.1.2 when covariates are used. In SynthETIC 1.1.1 and earlier,
 # simulate_covariates() called set.seed(NULL), which re-seeds R from the system clock, so every

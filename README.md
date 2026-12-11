@@ -1,0 +1,139 @@
+# mlrwp-splice
+
+Ready-made simulated claims data sets for reserving research, the R code that makes them, and
+helpers that turn them into reserving data in R, pandas and polars. Built for members of the
+[Machine Learning in Reserving Working Party](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/)
+(MLRWP), so the Working Party has common data sets to work on and compare results across; shared
+more widely in case it helps others.
+
+**Website: <https://mlrwp.github.io/mlrwp-splice/>**, with a quick start, how SPLICE works, the
+data dictionary and worked examples in all three languages.
+
+## Built on SPLICE and SynthETIC
+
+Every data set here was simulated by **SPLICE**, which builds on **SynthETIC**. The simulators are
+their authors' work; this repository runs them with fixed settings and packages the results.
+Please cite their papers whenever you use the data:
+
+- **SPLICE** (Benjamin Avanzi, Greg Taylor, Melantha Wang; R package also William Ho).
+  Avanzi, B., Taylor, G., Wang, M. (2023). SPLICE: A synthetic paid loss and incurred cost
+  experience simulator. *Annals of Actuarial Science* 17(1), 7-35.
+  <https://doi.org/10.1017/S1748499522000057>
+- **SynthETIC** (Benjamin Avanzi, Greg Taylor, Melantha Wang, Bernard Wong; R package also William
+  Ho, with Patrick Laub). Avanzi, B., Taylor, G., Wang, M., Wong, B. (2021). SynthETIC: An
+  individual insurance claim simulator with feature control. *Insurance: Mathematics and Economics*
+  100, 296-308. <https://doi.org/10.1016/j.insmatheco.2021.06.004>
+
+## First: the files hold the future
+
+Each data set holds every claim's full history to settlement, including payments long after the
+last accident quarter. A model fitted to a whole file has seen the answer. Cut the data at a
+valuation date first, fit to what was known then, and score against what happened after it. The
+helpers below do each step.
+
+## Quick start
+
+Each data set is one zip in the [v1.0 release](https://github.com/MLRWP/mlrwp-splice/releases/tag/v1.0),
+holding `claims.csv`, `payments.csv` and `incurred.csv` (SPLICE's three tables, with SPLICE's
+column names) and `metadata.json`. The helpers download a zip by its id, check it against
+`checksums.txt` and cache it. Copy the helper file for your language into your project:
+
+**R** ([`R/reserving_functions.R`](R/reserving_functions.R); needs data.table and digest)
+
+```r
+library(data.table)
+source("reserving_functions.R")
+data = ReadSplice("c5_s42_n200_inf0_cov3")
+cut = CutAtValuation(data, valuation = 40)            # what is known at the end of quarter 40
+quarterly = BuildQuarterly(data, valuation = 40)      # one row per claim per quarter, with history features
+paid = BuildTriangle(data, valuation = 40, type = "paid")
+actual = ActualOutstanding(data, valuation = 40)      # what was actually paid after quarter 40
+```
+
+**pandas** ([`python/splice_pandas.py`](python/splice_pandas.py); needs pandas and numpy)
+
+```python
+import splice_pandas as sp
+data = sp.read_splice("c5_s42_n200_inf0_cov3")
+cut = sp.cut_at_valuation(data, valuation=40)
+quarterly = sp.build_quarterly(data, valuation=40)
+actual = sp.actual_outstanding(data, valuation=40)
+```
+
+**polars** ([`python/splice_polars.py`](python/splice_polars.py); needs polars and numpy)
+
+```python
+import splice_polars as sl
+data = sl.read_splice("c5_s42_n200_inf0_cov3")
+cut = sl.cut_at_valuation(data, valuation=40)
+quarterly = sl.build_quarterly(data, valuation=40)
+actual = sl.actual_outstanding(data, valuation=40)
+```
+
+The three give identical results; [`checks_helpers.R`](checks_helpers.R) requires it. Versions are
+in [`python/requirements.txt`](python/requirements.txt).
+
+## The data sets
+
+All have 40 accident quarters. Unless stated they have 1,500 claims a quarter on average, no
+covariates, and no economic inflation (SPLICE's superimposed inflation is kept). Complexity 1 is
+chain-ladder conforming; complexity 5 is the most irregular. The full list with counts is in
+[`catalogue.csv`](catalogue.csv) and on the [website](https://mlrwp.github.io/mlrwp-splice/catalogue.html).
+
+| Group | Data set | Description | Zip MB |
+|---|---|---|---|
+| A | [`c1_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov0.zip) | Core: complexity 1, chain-ladder conforming | 21.9 |
+| A | [`c2_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov0.zip) | Core: complexity 2, notification delay depends on claim size | 21.9 |
+| A | [`c3_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov0.zip) | Core: complexity 3, claims settle faster in later accident quarters | 21.9 |
+| A | [`c4_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov0.zip) | Core: complexity 4, superimposed inflation of 10% a year on payments after quarter 30 | 22.4 |
+| A | [`c5_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov0.zip) | Core: complexity 5, irregular: size-dependent delays that drift over time, superimposed inflation on smaller claims | 22.0 |
+| B | [`c1_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 1 | 20.6 |
+| B | [`c2_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 2 | 20.6 |
+| B | [`c3_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 3 | 20.6 |
+| B | [`c4_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 4 | 21.0 |
+| B | [`c5_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 5 (also seed 42 of group E) | 20.8 |
+| C | [`c1_s42_n1500_inf0_cov1`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov1.zip) | One covariate, injury severity: complexity 1 | 20.7 |
+| C | [`c5_s42_n1500_inf0_cov1`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov1.zip) | One covariate, injury severity: complexity 5 | 20.9 |
+| D | [`c1_s42_n200_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n200_inf0_cov3.zip) | Small, three covariates: complexity 1 | 2.8 |
+| D | [`c5_s42_n200_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n200_inf0_cov3.zip) | Small, three covariates: complexity 5 | 2.8 |
+| E | [`c5_s43_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s43_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 43 | 20.7 |
+| E | [`c5_s44_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s44_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 44 | 20.8 |
+| E | [`c5_s45_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s45_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 45 | 20.9 |
+| E | [`c5_s46_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s46_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 46 | 20.8 |
+| F | [`c5_s42_n1500_inf1_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf1_cov0.zip) | Inflation: complexity 5 with SPLICE's own economic inflation, 2% a year | 22.3 |
+
+Start with `c5_s42_n200_inf0_cov3` to try your code, then group A.
+
+## Simulating your own
+
+```sh
+Rscript simulate.R complexity=5 seed=42 claims=1500 inflation=0 covariates=3   # one data set, into data/
+Rscript build_catalogue.R                                                      # every set in catalogue.csv
+```
+
+Needs R with data.table, SPLICE 1.1.2, SynthETIC 1.1.2 or later, digest, jsonlite and here. The
+simulation (`SimulateSplice()` in [`R/splice_functions.R`](R/splice_functions.R)) follows SPLICE's
+`generate_data()`, and adds what it cannot do: switch economic inflation off while keeping
+superimposed inflation, and use a single covariate. Each zip's `metadata.json` holds a SHA-256 of
+each CSV, so you can check a re-simulation against the published data. See the website's
+"Simulating your own" and "Traps" pages.
+
+## Licences
+
+- **Code** (`R/`, `python/`, the scripts): GNU GPL version 3, in [`LICENSE`](LICENSE), as SPLICE
+  and SynthETIC are.
+- **Data and documentation** (the zips, `catalogue.csv`, the website's text): CC BY 4.0, in
+  [`LICENSE-data`](LICENSE-data).
+
+Copyright (c) 2026 Machine Learning in Reserving Working Party.
+
+## Citing
+
+Cite the SPLICE and SynthETIC papers above, and this repository with the release you used:
+
+> McGuire, G. and Claude (Anthropic) (2026). *mlrwp-splice: SPLICE claims data sets for reserving
+> research*, release v1.0. Machine Learning in Reserving Working Party.
+> <https://github.com/MLRWP/mlrwp-splice>
+
+[`CITATION.cff`](CITATION.cff) has the same in machine-readable form. What changed in each release
+is in [`CHANGELOG.md`](CHANGELOG.md).

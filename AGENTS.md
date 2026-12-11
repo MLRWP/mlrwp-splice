@@ -1,0 +1,104 @@
+# AGENTS.md - mlrwp-splice
+
+Instructions for coding agents (and people) working on this repository. For using the data in your
+own project, see the README and the website instead.
+
+## What this is
+
+Ready-made SPLICE claims data sets for reserving research, the R code that makes them, helpers that
+turn them into reserving data in R, pandas and polars, and a Quarto website explaining SPLICE to a
+new user. Built for the Machine Learning in Reserving Working Party. Repository
+`https://github.com/MLRWP/mlrwp-splice`, website `https://mlrwp.github.io/mlrwp-splice/`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `R/splice_functions.R` | `SimulateSplice()` and the covariate, check and export functions. Definitions only. |
+| `R/reserving_functions.R` | The R helpers: `ReadSplice()`, `CutAtValuation()`, `BuildQuarterly()`, `BuildTriangle()`, `ActualOutstanding()`. Definitions only. |
+| `python/splice_pandas.py`, `python/splice_polars.py` | The same helpers in pandas and polars. |
+| `python/requirements.txt` | The Python versions the helpers are checked against. |
+| `simulate.R` | Entry point: one data set from arguments. |
+| `build_catalogue.R` | Entry point: every data set in `catalogue.csv`, with checks; writes `checksums.txt`. |
+| `checks_helpers.R` | Entry point: the R helpers are right, and R, pandas and polars agree exactly. |
+| `catalogue.csv` | The data sets. The first nine columns are edited by hand; the build fills in the rest. |
+| `checksums.txt` | SHA-256 of each zip. |
+| `website/` | The Quarto website source. |
+| `docs/` | The rendered website, served by GitHub Pages. Committed. |
+| `website/_freeze/` | Stored results of the website's code. Committed. |
+| `data/` | Build output: the zips, uploaded to a GitHub release. Never committed. |
+
+## Building
+
+Run everything from the repository root (marked by `.here`).
+
+```sh
+Rscript build_catalogue.R                      # every data set (about 15 minutes), for release v1.0
+Rscript build_catalogue.R only=<id>,<id>       # just these zips; catalogue.csv and checksums.txt untouched
+Rscript simulate.R complexity=5 seed=42 claims=1500 inflation=0 covariates=3
+Rscript checks_helpers.R                       # about 20 seconds; reads=all also reads all 19 sets
+cd website && quarto render                    # the website, into ../docs
+```
+
+- R packages: data.table, SPLICE 1.1.2, SynthETIC (1.1.2 or later: earlier versions cannot
+  reproduce covariates from a seed), digest, jsonlite, here, rprojroot, reticulate, plotly,
+  ggplot2, knitr, scales. A `zip` program on the path.
+- If R packages live in a library that R does not find by itself, export `R_LIBS` to it before
+  `quarto render` or any script run from elsewhere.
+- Python for `checks_helpers.R` and the website comes from `reticulate::py_require()` (uv), with the
+  versions pinned in `python/requirements.txt`.
+
+## Rules
+
+- **The R, pandas and polars helpers must agree exactly.** Change all three together, then run
+  `Rscript checks_helpers.R` (and `reads=all` after a change to reading). It compares every table
+  and column type. Sums are done in whole cents; polars converts cents to dollars through numpy,
+  because polars divides by a constant by multiplying by its reciprocal.
+- **Nothing that changes a published CSV goes out without a major version** (see `CHANGELOG.md`).
+  `build_catalogue.R` checks every set against known row counts and paired properties; a failed
+  check stops the build.
+- **`data/` is never committed.** The zips go to a GitHub release.
+- **One base URL for downloads**, `https://github.com/MLRWP/mlrwp-splice/releases/download`,
+  repeated in `build_catalogue.R`, `R/reserving_functions.R` and both Python files. Change all four.
+- **Python pins** are in `python/requirements.txt`, `checks_helpers.R` and `website/_setup.qmd`.
+  Change all three.
+- **R style**: `=` for assignment; `CamelCase` function names, `snake_case` for everything else.
+  Files in `R/` hold definitions only: no `library()` or `source()` calls. Entry points take
+  `name=value` arguments and refuse unknown ones. Paths through `here::here()`. Do not run
+  `air format` (it enforces `<-`). Keep source files ASCII.
+- **The repository is self-contained**: nothing reads outside it except the R and Python libraries.
+
+## The website
+
+- Render from `website/` with `quarto render`; it writes `../docs`. Do not pass `--output`.
+- `execute: freeze: auto`: a page's code re-runs only when its source changes. A change to `R/` or
+  `python/` does not re-run anything; render the affected pages one at a time
+  (`quarto render page.qmd`, which always runs the code), then the whole site.
+- Pages with code include `_setup.qmd`, which finds the repository root with `rprojroot` on `.here`
+  (`here::here()` stops at `website/`, because of `_quarto.yml`), loads the helpers and reads the
+  data from `data/`. The code shown to readers downloads from the release (`eval: false`); hidden
+  chunks read the local zips.
+- **Compute every number in the prose inline**, from the data. Where prose states a direction ("the
+  chain ladder over-forecasts"), add a `stopifnot()` so a change in the data stops the render.
+- Show R, pandas and polars in `::: {.panel-tabset group="language"}` tabs. Import the Python
+  modules under different names (`sp`, `sl`) and use different variable names (`data_pd`,
+  `data_pl`): every Python chunk on a page shares one session.
+- A `$` in a table header or inline output starts a formula: write `\\$`.
+- Charts use `website/_R/plot_functions.R`: actuals black and on top, benchmarks grey and dotted or
+  dashed, a white plot background (for the dark theme). Aggregate before plotting.
+- Every page that runs code ends with a session-information section.
+- Check after rendering: no `cell-output-error` or `cell-output-stderr` blocks in `docs/*.html`, and
+  no `class="math` where none is meant.
+
+## Facts that are easy to get wrong
+
+- The CSVs are rounded: money to the cent, other numbers to 6 decimal places. They differ from
+  SPLICE's in-memory output by less than a cent.
+- Time is in quarters; quarter *q* is (*q* - 1, *q*], and anything at time <= *v* is known at
+  valuation *v*. Notification and settlement times come from a claim's first and last incurred rows.
+- `claim_no` runs quarter by quarter of occurrence. The helpers add `claim_id`, in notification
+  order; the cut drops `claim_no`, whose gaps count the unreported claims.
+- `SimulateSplice()` equals SPLICE's `generate_data()` apart from the economic inflation rate
+  (verified with `CheckAgainstStock()`). Never pass a NULL base-inflation vector to SPLICE: it
+  discards superimposed inflation too. One covariate needs the inert `dummy` factor.
+- Do not commit or push unless asked.

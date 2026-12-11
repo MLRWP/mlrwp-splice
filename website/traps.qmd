@@ -162,7 +162,7 @@ simulation twice and compares every table, and is the only check that catches th
 ```{r}
 #| label: warnings
 #| include: false
-n_warnings = sum(sapply(list.files(data_dir, "[.]zip$", full.names = TRUE), function(z) {
+n_warnings = sum(sapply(file.path(data_dir, paste0(catalogue$id, ".zip")), function(z) {
   length(jsonlite::fromJSON(unzip(z, "metadata.json", exdir = tempfile()))$warnings)
 }))
 ```

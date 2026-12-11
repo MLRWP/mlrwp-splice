@@ -25,3 +25,5 @@ The first release.
   incurred triangles, and give the actual outstanding. `checks_helpers.R` requires the three to
   agree exactly.
 - The website, <https://mlrwp.github.io/mlrwp-splice/>.
+- An Agent Skill for AI assistants, `skills/mlrwp-splice/`, also attached to the release as
+  `mlrwp-splice.zip`.

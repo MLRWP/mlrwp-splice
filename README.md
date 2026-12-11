@@ -118,11 +118,21 @@ superimposed inflation, and use a single covariate. Each zip's `metadata.json` h
 each CSV, so you can check a re-simulation against the published data. See the website's
 "Simulating your own" and "Traps" pages.
 
+## Using it with an AI assistant
+
+[`skills/mlrwp-splice/SKILL.md`](skills/mlrwp-splice/SKILL.md) is an
+[Agent Skill](https://agentskills.io/specification): instructions an assistant (Claude Code, the
+Claude apps, and other tools that read the format) loads when a task involves these data sets, so
+it cuts at a valuation date, uses the helpers and avoids the traps. Install it by copying the folder
+into the assistant's skills folder (for Claude Code, `~/.claude/skills/`), or upload
+`mlrwp-splice.zip` from the release to the Claude apps. See the website's "Using this with an AI
+assistant" page. For agents working on the repository itself, see [`AGENTS.md`](AGENTS.md).
+
 ## Licences
 
 - **Code** (`R/`, `python/`, the scripts): GNU GPL version 3, in [`LICENSE`](LICENSE), as SPLICE
   and SynthETIC are.
-- **Data and documentation** (the zips, `catalogue.csv`, the website's text): CC BY 4.0, in
+- **Data and documentation** (the zips, `catalogue.csv`, the website's text, the skill): CC BY 4.0, in
   [`LICENSE-data`](LICENSE-data).
 
 Copyright (c) 2026 Machine Learning in Reserving Working Party.

@@ -23,6 +23,7 @@ new user. Built for the Machine Learning in Reserving Working Party. Repository
 | `checks_helpers.R` | Entry point: the R helpers are right, and R, pandas and polars agree exactly. |
 | `catalogue.csv` | The data sets. The first nine columns are edited by hand; the build fills in the rest. |
 | `checksums.txt` | SHA-256 of each zip. |
+| `skills/mlrwp-splice/SKILL.md` | The public Agent Skill for people using the data with an AI assistant. Points to the code and the site; holds no code. Zipped into the release as `mlrwp-splice.zip`. |
 | `website/` | The Quarto website source. |
 | `docs/` | The rendered website, served by GitHub Pages. Committed. |
 | `website/_freeze/` | Stored results of the website's code. Committed. |
@@ -66,6 +67,8 @@ cd website && quarto render                    # the website, into ../docs
   Files in `R/` hold definitions only: no `library()` or `source()` calls. Entry points take
   `name=value` arguments and refuse unknown ones. Paths through `here::here()`. Do not run
   `air format` (it enforces `<-`). Keep source files ASCII.
+- **The skill describes the code, so check it when the code changes**: function names, arguments,
+  columns and conventions in `skills/mlrwp-splice/SKILL.md` must match the helpers.
 - **The repository is self-contained**: nothing reads outside it except the R and Python libraries.
 
 ## The website

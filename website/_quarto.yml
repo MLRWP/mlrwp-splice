@@ -35,6 +35,7 @@ website:
         menu:
           - reserving.qmd
           - simulating.qmd
+          - ai-assistant.qmd
       - text: Reference
         menu:
           - data-dictionary.qmd

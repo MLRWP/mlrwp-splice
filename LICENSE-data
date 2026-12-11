@@ -1,7 +1,7 @@
 The data sets of mlrwp-splice (the zips published with each release: claims.csv, payments.csv,
-incurred.csv and metadata.json), the documentation (the website's text, in website/ and docs/, and
-this repository's Markdown files) and catalogue.csv are licensed under the Creative Commons
-Attribution 4.0 International licence (CC BY 4.0), reproduced below.
+incurred.csv and metadata.json), the documentation (the website's text, in website/ and docs/,
+the skill in skills/, and this repository's Markdown files) and catalogue.csv are licensed under
+the Creative Commons Attribution 4.0 International licence (CC BY 4.0), reproduced below.
 https://creativecommons.org/licenses/by/4.0/
 
 Copyright (c) 2026 Machine Learning in Reserving Working Party.

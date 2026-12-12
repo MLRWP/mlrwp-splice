@@ -28,7 +28,7 @@ new user. Built for the Machine Learning in Reserving Working Party. Repository
 | `website/` | The Quarto website source: one `.qmd` per page, `_quarto.yml` (navbar, theme, `llms-txt`), `_theme/`, `Images/` and `footer.html` (copied from the MLRWP blog). |
 | `website/_setup.qmd` | Included by every page with code: finds the root, loads the helpers, pins Python. |
 | `website/_R/plot_functions.R` | The chart functions. Definitions only. |
-| `docs/` | The rendered website, served by GitHub Pages. Committed. |
+| `docs/` | The rendered website, served by GitHub Pages. Committed, with an empty `.nojekyll` (without it GitHub runs Jekyll, which fails on the BibTeX braces in the citing page). |
 | `website/_freeze/` | Stored results of the website's code. Committed. |
 | `data/` | Build output: the data set zips and the skill zip, uploaded to a GitHub release. Never committed. |
 | `README.md`, `CHANGELOG.md`, `CITATION.cff` | For users. The README's catalogue table is generated from `catalogue.csv`. |

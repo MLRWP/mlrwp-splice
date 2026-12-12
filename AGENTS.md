@@ -40,7 +40,7 @@ new user. Built for the Machine Learning in Reserving Working Party. Repository
 Run everything from the repository root (marked by `.here`).
 
 ```sh
-Rscript build_catalogue.R                      # every data set (about 15 minutes), for release v1.0
+Rscript build_catalogue.R                      # every data set (about 15 minutes), for release v0.1
 Rscript build_catalogue.R only=<id>,<id>       # just these zips; catalogue.csv and checksums.txt untouched
 Rscript simulate.R complexity=5 seed=42 claims=1500 inflation=0 covariates=3
 Rscript checks_helpers.R                       # about 20 seconds; reads=all also reads all 19 sets
@@ -62,8 +62,8 @@ cd skills && zip -r -X ../data/mlrwp-splice.zip mlrwp-splice   # the skill zip; 
   `Rscript checks_helpers.R` (and `reads=all` after a change to reading). It compares every table
   and column type. Sums are done in whole cents; polars converts cents to dollars through numpy,
   because polars divides by a constant by multiplying by its reciprocal.
-- **Nothing that changes a published CSV goes out without a major version** (see `CHANGELOG.md`).
-  `build_catalogue.R` checks every set against known row counts and paired properties; a failed
+- **Nothing that changes a published CSV goes out without a new version** (see `CHANGELOG.md`):
+  before v1.0 the next v0.x draft, from v1.0 on a major version. `build_catalogue.R` checks every set against known row counts and paired properties; a failed
   check stops the build.
 - **`data/` is never committed.** The zips go to a GitHub release.
 - **One base URL for downloads**, `https://github.com/MLRWP/mlrwp-splice/releases/download`,

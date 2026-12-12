@@ -39,7 +39,7 @@ DEFAULT_CACHE = Path.home() / ".cache" / "mlrwp-splice"
 # Reading --------------------------------------------------------------------------------------
 
 
-def read_splice(id, source=None, release="v1.0", cache=None):
+def read_splice(id, source=None, release="v0.1", cache=None):
     """Read one data set: {"claims", "payments", "incurred"}, SPLICE's tables with claim_id added.
 
     id       the data set's id, as in catalogue.csv, e.g. "c5_s42_n1500_inf0_cov0".

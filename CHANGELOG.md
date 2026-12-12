@@ -3,14 +3,17 @@
 Each release is a tag with the data sets attached as zips. Old releases stay as they were, so a
 study can name the release it used.
 
-- **Major version** (v2.0): any change to a published CSV. The entry says which data sets changed
-  and why.
+- **Before v1.0** (v0.1, v0.2, ...): drafts for feedback. Any of them may change data sets,
+  helpers or documentation; the entry says what changed.
+- **Major version** (v2.0, from v1.0 on): any change to a published CSV. The entry says which data
+  sets changed and why.
 - **Minor version** (v1.1): data sets added, or changes to the helpers, code or documentation that
   leave every published CSV identical.
 
-## v1.0 (unreleased)
+## v0.1 (2026-12-12)
 
-The first release.
+The first release: a draft, published for feedback. The data sets, helpers and documentation may
+change before v1.0.
 
 - 19 data sets in six groups (A core, B three covariates, C one covariate, D small, E seeds, F
   economic inflation), listed in `catalogue.csv`, simulated with SPLICE 1.1.2 and SynthETIC 1.1.2

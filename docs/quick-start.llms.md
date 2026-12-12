@@ -143,6 +143,10 @@ shape: (5, 11)
 >
 > This site reads the same zips from a local build of the data (`read_splice("c5_s42_n200_inf0_cov3", source = "data")` in all three languages), which is also how you read data sets you simulate yourself. The code shown is what you run to download from github, add the `source` argument to read from a local folder.
 
+### Downloading a zip yourself
+
+The helpers are a convenience, not a requirement. Each zip is an ordinary archive of three CSV files and `metadata.json`, so you can download it yourself, from the [catalogue](catalogue.llms.md) or the [release page](https://github.com/MLRWP/mlrwp-splice/releases/tag/v0.1), unzip it, and read the CSVs with any tool. To check a download against the release’s `checksums.txt`, run `grep <id> checksums.txt | shasum -a 256 -c -` (macOS or Linux) in the folder holding both. Read this way, the tables are exactly SPLICE’s: the `claim_id` the helpers add is not in the files, and the other helpers expect what `read_splice()` returns. To use the helpers on a zip you downloaded, pass the folder holding it: `read_splice(id, source = "folder")` reads it without downloading.
+
 ### Where the downloads are kept
 
 The cache is a folder on your own machine. R and Python keep separate ones:
@@ -156,7 +160,7 @@ The cache is a folder on your own machine. R and Python keep separate ones:
 
 R’s folder is its standard per-user cache, so `tools::R_user_dir("mlrwp-splice", "cache")` prints it on any machine.
 
-- Inside the cache there is one folder per release, such as `v1.0/`, holding that release’s `checksums.txt` and each zip you have read. The zips are not unzipped there.
+- Inside the cache there is one folder per release, such as `v0.1/`, holding that release’s `checksums.txt` and each zip you have read. The zips are not unzipped there.
 - A file already in the cache is never downloaded again. A zip that fails its checksum is deleted.
 - To keep the cache somewhere else, pass `cache =`: `read_splice(id, cache = "~/splice-cache")`, in any of the three languages. Giving R and Python the same folder means each zip is downloaded once, not once per language.
 - To clear it, delete the folder; the next read downloads again. All the data sets together take about 366 MB.

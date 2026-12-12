@@ -42,7 +42,7 @@ release_base = "https://github.com/MLRWP/mlrwp-splice/releases/download"
 #          holding its checksums.txt and the zips read so far; a zip is downloaded once and checked
 #          against the checksums. Delete the folder to clear it. The Python helpers use
 #          ~/.cache/mlrwp-splice instead.
-read_splice = function(id, source = NULL, release = "v1.0",
+read_splice = function(id, source = NULL, release = "v0.1",
                       cache = tools::R_user_dir("mlrwp-splice", "cache")) {
   if (!is.null(source)) {
     zip_path = file.path(source, paste0(id, ".zip"))

@@ -28,7 +28,7 @@ or into one project’s `.claude/skills/` folder, and commit it there so others 
 
 ### The Claude apps (claude.ai and desktop)
 
-Download `mlrwp-splice.zip` from the [release](https://github.com/MLRWP/mlrwp-splice/releases/tag/v1.0) (a zip of the skill’s folder), upload it under **Customize \> Skills**, and switch it on. Custom skills need code execution switched on. See [creating custom skills](https://support.claude.com/en/articles/12512198-creating-custom-skills).
+Download `mlrwp-splice.zip` from the [release](https://github.com/MLRWP/mlrwp-splice/releases/tag/v0.1) (a zip of the skill’s folder), upload it under **Customize \> Skills**, and switch it on. Custom skills need code execution switched on. See [creating custom skills](https://support.claude.com/en/articles/12512198-creating-custom-skills).
 
 The apps run code in a sandbox, which may not reach GitHub. If the assistant cannot download a data set, download the zip yourself and give it the file.
 

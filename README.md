@@ -45,10 +45,12 @@ what happened after it. The helpers below do each step.
 
 ## Quick start
 
-Each data set is one zip in the [v1.0 release](https://github.com/MLRWP/mlrwp-splice/releases/tag/v1.0),
+Each data set is one zip in the [v0.1 release](https://github.com/MLRWP/mlrwp-splice/releases/tag/v0.1),
 holding `claims.csv`, `payments.csv` and `incurred.csv` (SPLICE's three tables, with SPLICE's
-column names) and `metadata.json`. The helpers download a zip by its id, check it against
-`checksums.txt` and cache it. Copy the helper file for your language into your project:
+column names) and `metadata.json`. You can download a zip yourself and read the CSVs with any
+tool (check it against the release's `checksums.txt`), or let the helpers do it: they download a
+zip by its id, check it and cache it, and `read_splice(id, source = "folder")` reads one you
+downloaded. Copy the helper file for your language into your project:
 
 **R** ([`R/reserving_functions.R`](R/reserving_functions.R); needs data.table and digest)
 
@@ -97,25 +99,25 @@ chain-ladder conforming; complexity 5 is the most irregular. The full list with 
 
 | Group | Data set | Description | Zip MB |
 |---|---|---|---|
-| A | [`c1_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov0.zip) | Core: complexity 1, chain-ladder conforming | 21.9 |
-| A | [`c2_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov0.zip) | Core: complexity 2, notification delay depends on claim size | 21.9 |
-| A | [`c3_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov0.zip) | Core: complexity 3, claims settle faster in later accident quarters | 21.9 |
-| A | [`c4_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov0.zip) | Core: complexity 4, superimposed inflation of 10% a year on payments after quarter 30 | 22.4 |
-| A | [`c5_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov0.zip) | Core: complexity 5, irregular: size-dependent delays that drift over time, superimposed inflation on smaller claims | 22.0 |
-| B | [`c1_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 1 | 20.6 |
-| B | [`c2_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 2 | 20.6 |
-| B | [`c3_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 3 | 20.6 |
-| B | [`c4_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 4 | 21.0 |
-| B | [`c5_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 5 (also seed 42 of group E) | 20.8 |
-| C | [`c1_s42_n1500_inf0_cov1`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov1.zip) | One covariate, injury severity: complexity 1 | 20.7 |
-| C | [`c5_s42_n1500_inf0_cov1`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov1.zip) | One covariate, injury severity: complexity 5 | 20.9 |
-| D | [`c1_s42_n200_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n200_inf0_cov3.zip) | Small, three covariates: complexity 1 | 2.8 |
-| D | [`c5_s42_n200_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n200_inf0_cov3.zip) | Small, three covariates: complexity 5 | 2.8 |
-| E | [`c5_s43_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s43_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 43 | 20.7 |
-| E | [`c5_s44_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s44_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 44 | 20.8 |
-| E | [`c5_s45_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s45_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 45 | 20.9 |
-| E | [`c5_s46_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s46_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 46 | 20.8 |
-| F | [`c5_s42_n1500_inf1_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf1_cov0.zip) | Inflation: complexity 5 with SPLICE's own economic inflation, 2% a year | 22.3 |
+| A | [`c1_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c1_s42_n1500_inf0_cov0.zip) | Core: complexity 1, chain-ladder conforming | 21.9 |
+| A | [`c2_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c2_s42_n1500_inf0_cov0.zip) | Core: complexity 2, notification delay depends on claim size | 21.9 |
+| A | [`c3_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c3_s42_n1500_inf0_cov0.zip) | Core: complexity 3, claims settle faster in later accident quarters | 21.9 |
+| A | [`c4_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c4_s42_n1500_inf0_cov0.zip) | Core: complexity 4, superimposed inflation of 10% a year on payments after quarter 30 | 22.4 |
+| A | [`c5_s42_n1500_inf0_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s42_n1500_inf0_cov0.zip) | Core: complexity 5, irregular: size-dependent delays that drift over time, superimposed inflation on smaller claims | 22.0 |
+| B | [`c1_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c1_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 1 | 20.6 |
+| B | [`c2_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c2_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 2 | 20.6 |
+| B | [`c3_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c3_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 3 | 20.6 |
+| B | [`c4_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c4_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 4 | 21.0 |
+| B | [`c5_s42_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s42_n1500_inf0_cov3.zip) | Three covariates: complexity 5 (also seed 42 of group E) | 20.8 |
+| C | [`c1_s42_n1500_inf0_cov1`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c1_s42_n1500_inf0_cov1.zip) | One covariate, injury severity: complexity 1 | 20.7 |
+| C | [`c5_s42_n1500_inf0_cov1`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s42_n1500_inf0_cov1.zip) | One covariate, injury severity: complexity 5 | 20.9 |
+| D | [`c1_s42_n200_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c1_s42_n200_inf0_cov3.zip) | Small, three covariates: complexity 1 | 2.8 |
+| D | [`c5_s42_n200_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s42_n200_inf0_cov3.zip) | Small, three covariates: complexity 5 | 2.8 |
+| E | [`c5_s43_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s43_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 43 | 20.7 |
+| E | [`c5_s44_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s44_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 44 | 20.8 |
+| E | [`c5_s45_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s45_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 45 | 20.9 |
+| E | [`c5_s46_n1500_inf0_cov3`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s46_n1500_inf0_cov3.zip) | Seeds: complexity 5, three covariates, seed 46 | 20.8 |
+| F | [`c5_s42_n1500_inf1_cov0`](https://github.com/MLRWP/mlrwp-splice/releases/download/v0.1/c5_s42_n1500_inf1_cov0.zip) | Inflation: complexity 5 with SPLICE's own economic inflation, 2% a year | 22.3 |
 
 Start with `c5_s42_n200_inf0_cov3` to try your code, then group A.
 
@@ -157,7 +159,7 @@ Copyright (c) 2026 Machine Learning in Reserving Working Party.
 Cite the SPLICE and SynthETIC papers above, and this repository with the release you used:
 
 > McGuire, G. and Claude (Anthropic) (2026). *mlrwp-splice: SPLICE claims data sets for reserving
-> research*, release v1.0. Machine Learning in Reserving Working Party.
+> research*, release v0.1. Machine Learning in Reserving Working Party.
 > <https://github.com/MLRWP/mlrwp-splice>
 
 [`CITATION.cff`](CITATION.cff) has the same in machine-readable form. What changed in each release

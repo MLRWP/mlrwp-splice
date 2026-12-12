@@ -62,7 +62,7 @@ import splice_pandas as sp                     # or: import splice_polars as sl
 data = sp.read_splice("c5_s42_n200_inf0_cov3")  # dict: claims, payments, incurred
 ```
 
-The read downloads the zip from the GitHub release (tag `v1.0` by default, argument `release`),
+The read downloads the zip from the GitHub release (tag `v0.1` by default, argument `release`),
 checks it against the release's `checksums.txt` and caches it. To read a zip already on disk, such
 as one the user simulated, pass the folder holding `<id>.zip`: `read_splice(id, source = "data")`.
 

@@ -21,7 +21,7 @@ Each data set holds every claim's full history, to settlement. In the example be
 `r round(100 * future_share)`% of all the money paid is paid after quarter 40, the last accident
 quarter, and the last payment is in quarter `r last_quarter`. A model fitted to the whole file has
 seen the answer. Before fitting anything, cut the data at a valuation date (step 4), fit to what is
-known then, and score against what happened after it.
+known then, and compare this against what happened after it.
 :::
 
 ## 1. Get the helpers
@@ -73,7 +73,7 @@ import splice_polars as sl
 
 ## 2. Read a data set
 
-Pick an id from [the data sets](index.qmd#the-data-sets). The first read downloads the zip from the
+Pick an id from [the data sets](index.qmd#the-data-sets) and use the code below to read it in. The first time the read function runs, it downloads the zip from the
 GitHub release, checks it against the release's checksums, and keeps it in a cache; later reads use
 the cache.
 
@@ -130,10 +130,34 @@ data_pl["claims"].head()
 :::
 
 ::: {.callout-note}
-This site reads the same zips from a local build of the data (`source = "data"` in R,
-`source="data"` in Python), which is also how you read data sets you simulate yourself. The code
-shown is what you run.
+This site reads the same zips from a local build of the data (`data = ReadSplice("c5_s42_n200_inf0_cov3", source = "data")` in R,
+`read_splice("c5_s42_n200_inf0_cov3", source="data")` in Python), which is also how you read data sets you simulate yourself. The code
+shown is what you run to download from github, add the `source` argument to read from a local folder.
 :::
+
+### Where the downloads are kept
+
+The cache is a folder on your own machine. R and Python keep separate ones:
+
+| | Cache folder |
+|---|---|
+| R on macOS | `~/Library/Caches/org.R-project.R/R/mlrwp-splice` |
+| R on Linux | `~/.cache/R/mlrwp-splice` |
+| R on Windows | `%LOCALAPPDATA%\R\cache\R\mlrwp-splice` |
+| pandas and polars, any system | `~/.cache/mlrwp-splice` (on Windows, `C:\Users\<you>\.cache\mlrwp-splice`) |
+
+R's folder is its standard per-user cache, so `tools::R_user_dir("mlrwp-splice", "cache")` prints
+it on any machine.
+
+- Inside the cache there is one folder per release, such as `v1.0/`, holding that release's
+  `checksums.txt` and each zip you have read. The zips are not unzipped there.
+- A file already in the cache is never downloaded again. A zip that fails its checksum is deleted.
+- To keep the cache somewhere else, pass `cache =`: `ReadSplice(id, cache = "~/splice-cache")` in
+  R, `read_splice(id, cache="~/splice-cache")` in Python. Giving R and Python the same folder means
+  each zip is downloaded once, not once per language.
+- To clear it, delete the folder; the next read downloads again. All the data sets together take
+  about `r round(sum(catalogue$zip_mb))` MB.
+- Reading from a folder with `source =` skips the cache altogether.
 
 ## 3. What is in it
 

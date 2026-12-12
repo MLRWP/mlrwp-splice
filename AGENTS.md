@@ -21,13 +21,19 @@ new user. Built for the Machine Learning in Reserving Working Party. Repository
 | `simulate.R` | Entry point: one data set from arguments. |
 | `build_catalogue.R` | Entry point: every data set in `catalogue.csv`, with checks; writes `checksums.txt`. |
 | `checks_helpers.R` | Entry point: the R helpers are right, and R, pandas and polars agree exactly. |
+| `.here` | Marks the repository root for `here::here()`. |
 | `catalogue.csv` | The data sets. The first nine columns are edited by hand; the build fills in the rest. |
 | `checksums.txt` | SHA-256 of each zip. |
 | `skills/mlrwp-splice/SKILL.md` | The public Agent Skill for people using the data with an AI assistant. Points to the code and the site; holds no code. Zipped into the release as `mlrwp-splice.zip`. |
-| `website/` | The Quarto website source. |
+| `website/` | The Quarto website source: one `.qmd` per page, `_quarto.yml` (navbar, theme, `llms-txt`), `_theme/`, `Images/` and `footer.html` (copied from the MLRWP blog). |
+| `website/_setup.qmd` | Included by every page with code: finds the root, loads the helpers, pins Python. |
+| `website/_R/plot_functions.R` | The chart functions. Definitions only. |
 | `docs/` | The rendered website, served by GitHub Pages. Committed. |
 | `website/_freeze/` | Stored results of the website's code. Committed. |
-| `data/` | Build output: the zips, uploaded to a GitHub release. Never committed. |
+| `data/` | Build output: the data set zips and the skill zip, uploaded to a GitHub release. Never committed. |
+| `README.md`, `CHANGELOG.md`, `CITATION.cff` | For users. The README's catalogue table is generated from `catalogue.csv`. |
+| `LICENSE`, `LICENSE-data` | GPL-3 for the code; CC BY 4.0 for the data, the docs and the skill. |
+| `CLAUDE.md` | One line that imports this file, for Claude Code. |
 
 ## Building
 
@@ -39,6 +45,7 @@ Rscript build_catalogue.R only=<id>,<id>       # just these zips; catalogue.csv 
 Rscript simulate.R complexity=5 seed=42 claims=1500 inflation=0 covariates=3
 Rscript checks_helpers.R                       # about 20 seconds; reads=all also reads all 19 sets
 cd website && quarto render                    # the website, into ../docs
+cd skills && zip -r -X ../data/mlrwp-splice.zip mlrwp-splice   # the skill zip; its root must be the folder
 ```
 
 - R packages: data.table, SPLICE 1.1.2, SynthETIC (1.1.2 or later: earlier versions cannot
@@ -70,10 +77,21 @@ cd website && quarto render                    # the website, into ../docs
 - **The skill describes the code, so check it when the code changes**: function names, arguments,
   columns and conventions in `skills/mlrwp-splice/SKILL.md` must match the helpers.
 - **The repository is self-contained**: nothing reads outside it except the R and Python libraries.
+- **Loop over `catalogue.csv`'s ids, never over the files in `data/`**: `data/` also holds the skill
+  zip and a build log.
+- **Keep the README's catalogue table in step with `catalogue.csv`**: regenerate it when the
+  catalogue changes.
+- **Do not commit or push unless asked.**
 
 ## The website
 
 - Render from `website/` with `quarto render`; it writes `../docs`. Do not pass `--output`.
+- Every render prints two warnings, both expected because `docs/` is outside the Quarto project
+  (GitHub Pages needs it at the repository root): "Refusing to remove directory .../docs/site_libs
+  since it is not a subdirectory of the main project directory" and "Quarto did not expect the path
+  configuration being used in this project, and strange behavior may result". Quarto writes the new
+  library files over the old ones instead of clearing the folder, so a library the site stops using
+  can stay behind; to clean up, delete `docs/site_libs` and render again. Any other warning matters.
 - `execute: freeze: auto`: a page's code re-runs only when its source changes. A change to `R/` or
   `python/` does not re-run anything; render the affected pages one at a time
   (`quarto render page.qmd`, which always runs the code), then the whole site.
@@ -93,6 +111,19 @@ cd website && quarto render                    # the website, into ../docs
 - Check after rendering: no `cell-output-error` or `cell-output-stderr` blocks in `docs/*.html`, and
   no `class="math` where none is meant.
 
+## Releasing
+
+A release is a git tag on `main` with the assets attached: the 19 data set zips, `checksums.txt`
+(the helpers check downloads against it) and `mlrwp-splice.zip`. Before one:
+
+- Build everything in full (`only=` leaves `checksums.txt` stale), then from inside `data/`,
+  `shasum -a 256 -c ../checksums.txt`.
+- Date the release in `CHANGELOG.md` and set `version` and `date-released` in `CITATION.cff`.
+- A new tag means changing the default `release` in `build_catalogue.R`, `R/reserving_functions.R`
+  and both Python files, and the tag named in `README.md`, `website/` (citing, AI assistant) and
+  the skill; then rebuild `catalogue.csv`'s links and re-render the site.
+- Old releases stay as they were, so work that names a version can still be reproduced.
+
 ## Facts that are easy to get wrong
 
 - The CSVs are rounded: money to the cent, other numbers to 6 decimal places. They differ from
@@ -104,4 +135,3 @@ cd website && quarto render                    # the website, into ../docs
 - `SimulateSplice()` equals SPLICE's `generate_data()` apart from the economic inflation rate
   (verified with `CheckAgainstStock()`). Never pass a NULL base-inflation vector to SPLICE: it
   discards superimposed inflation too. One covariate needs the inert `dummy` factor.
-- Do not commit or push unless asked.

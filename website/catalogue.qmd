@@ -25,8 +25,9 @@ severity, age of claimant and legal representation. Every set has 40 quarters.
 ```{r}
 #| label: table
 #| echo: false
+#| column: screen-inset
 show = catalogue[, .(
-  id = sprintf("[%s](%s)", id, url),
+  id = sprintf("[[%s](%s)]{style=\"white-space: nowrap;\"}", id, url),
   group,
   complexity,
   seed,

@@ -52,7 +52,7 @@ def read_splice(id, source=None, release="v1.0", cache=None):
         if not zip_path.exists():
             raise FileNotFoundError(f"no file {zip_path}")
     else:
-        zip_path = _download(id, release, Path(cache) if cache else DEFAULT_CACHE)
+        zip_path = _download(id, release, Path(cache).expanduser() if cache else DEFAULT_CACHE)
 
     with zipfile.ZipFile(zip_path) as z:
         data = {

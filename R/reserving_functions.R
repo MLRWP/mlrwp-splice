@@ -35,7 +35,12 @@ release_base = "https://github.com/MLRWP/mlrwp-splice/releases/download"
 # source   NULL to download from the GitHub release; or a local folder holding <id>.zip (such as
 #          the build's data/ folder), which is read as is.
 # release  the release tag to download from.
-# cache    where downloads are kept. A download is checked against the release's checksums.txt.
+# cache    where downloads are kept: by default R's per-user cache folder (on macOS
+#          ~/Library/Caches/org.R-project.R/R/mlrwp-splice, on Linux ~/.cache/R/mlrwp-splice, on
+#          Windows %LOCALAPPDATA%/R/cache/R/mlrwp-splice). Each release has its own subfolder
+#          holding its checksums.txt and the zips read so far; a zip is downloaded once and checked
+#          against the checksums. Delete the folder to clear it. The Python helpers use
+#          ~/.cache/mlrwp-splice instead.
 ReadSplice = function(id, source = NULL, release = "v1.0",
                       cache = tools::R_user_dir("mlrwp-splice", "cache")) {
   if (!is.null(source)) {

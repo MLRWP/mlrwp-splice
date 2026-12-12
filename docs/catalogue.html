@@ -284,6 +284,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
+    <div id="quarto-announcement" data-announcement-id="c3598384dea2fdc1e8b0a3796b142e8a" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft</p>
+</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
@@ -411,7 +414,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content page-columns page-full" id="quarto-document-content">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -435,8 +438,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>All 19 data sets, with their parameters and sizes. Each is one zip holding <code>claims.csv</code>, <code>payments.csv</code>, <code>incurred.csv</code> and <code>metadata.json</code> (see the <a href="./data-dictionary.html">data dictionary</a>). The same list is in the repository as <a href="https://github.com/MLRWP/mlrwp-splice/blob/main/catalogue.csv"><code>catalogue.csv</code></a>, and the zips’ SHA-256 checksums in <a href="https://github.com/MLRWP/mlrwp-splice/blob/main/checksums.txt"><code>checksums.txt</code></a>.</p>
 <p>A data set’s id is built from its parameters: <code>c&lt;complexity&gt;_s&lt;seed&gt;_n&lt;claims a quarter&gt;_inf&lt;0 or 1&gt;_cov&lt;0, 1 or 3&gt;</code>. <code>inf1</code> means economic inflation at SPLICE’s own rate (2% a year); <code>inf0</code>, none, with superimposed inflation kept. <code>cov</code> counts the covariates: none; injury severity; or injury severity, age of claimant and legal representation. Every set has 40 quarters.</p>
-<div class="cell">
-<div class="cell-output-display">
+<div class="cell page-columns page-full">
+<div class="cell-output-display column-screen-inset">
 <table class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
@@ -456,7 +459,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov0.zip">c1_s42_n1500_inf0_cov0</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov0.zip">c1_s42_n1500_inf0_cov0</a></span></td>
 <td style="text-align: left;">A</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">42</td>
@@ -470,7 +473,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Core: complexity 1, chain-ladder conforming</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov0.zip">c2_s42_n1500_inf0_cov0</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov0.zip">c2_s42_n1500_inf0_cov0</a></span></td>
 <td style="text-align: left;">A</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">42</td>
@@ -484,7 +487,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Core: complexity 2, notification delay depends on claim size</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov0.zip">c3_s42_n1500_inf0_cov0</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov0.zip">c3_s42_n1500_inf0_cov0</a></span></td>
 <td style="text-align: left;">A</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">42</td>
@@ -498,7 +501,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Core: complexity 3, claims settle faster in later accident quarters</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov0.zip">c4_s42_n1500_inf0_cov0</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov0.zip">c4_s42_n1500_inf0_cov0</a></span></td>
 <td style="text-align: left;">A</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">42</td>
@@ -512,7 +515,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Core: complexity 4, superimposed inflation of 10% a year on payments after quarter 30</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov0.zip">c5_s42_n1500_inf0_cov0</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov0.zip">c5_s42_n1500_inf0_cov0</a></span></td>
 <td style="text-align: left;">A</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">42</td>
@@ -526,7 +529,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Core: complexity 5, irregular: size-dependent delays that drift over time, superimposed inflation on smaller claims</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov3.zip">c1_s42_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov3.zip">c1_s42_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">B</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">42</td>
@@ -540,7 +543,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Three covariates: complexity 1</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov3.zip">c2_s42_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov3.zip">c2_s42_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">B</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">42</td>
@@ -554,7 +557,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Three covariates: complexity 2</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov3.zip">c3_s42_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov3.zip">c3_s42_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">B</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">42</td>
@@ -568,7 +571,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Three covariates: complexity 3</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov3.zip">c4_s42_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov3.zip">c4_s42_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">B</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">42</td>
@@ -582,7 +585,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Three covariates: complexity 4</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov3.zip">c5_s42_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov3.zip">c5_s42_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">B</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">42</td>
@@ -596,7 +599,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Three covariates: complexity 5 (also seed 42 of group E)</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov1.zip">c1_s42_n1500_inf0_cov1</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov1.zip">c1_s42_n1500_inf0_cov1</a></span></td>
 <td style="text-align: left;">C</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">42</td>
@@ -610,7 +613,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">One covariate, injury severity: complexity 1</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov1.zip">c5_s42_n1500_inf0_cov1</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov1.zip">c5_s42_n1500_inf0_cov1</a></span></td>
 <td style="text-align: left;">C</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">42</td>
@@ -624,7 +627,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">One covariate, injury severity: complexity 5</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n200_inf0_cov3.zip">c1_s42_n200_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n200_inf0_cov3.zip">c1_s42_n200_inf0_cov3</a></span></td>
 <td style="text-align: left;">D</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">42</td>
@@ -638,7 +641,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Small, three covariates: complexity 1</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n200_inf0_cov3.zip">c5_s42_n200_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n200_inf0_cov3.zip">c5_s42_n200_inf0_cov3</a></span></td>
 <td style="text-align: left;">D</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">42</td>
@@ -652,7 +655,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Small, three covariates: complexity 5</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s43_n1500_inf0_cov3.zip">c5_s43_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s43_n1500_inf0_cov3.zip">c5_s43_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">E</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">43</td>
@@ -666,7 +669,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Seeds: complexity 5, three covariates, seed 43</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s44_n1500_inf0_cov3.zip">c5_s44_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s44_n1500_inf0_cov3.zip">c5_s44_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">E</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">44</td>
@@ -680,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Seeds: complexity 5, three covariates, seed 44</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s45_n1500_inf0_cov3.zip">c5_s45_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s45_n1500_inf0_cov3.zip">c5_s45_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">E</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">45</td>
@@ -694,7 +697,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Seeds: complexity 5, three covariates, seed 45</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s46_n1500_inf0_cov3.zip">c5_s46_n1500_inf0_cov3</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s46_n1500_inf0_cov3.zip">c5_s46_n1500_inf0_cov3</a></span></td>
 <td style="text-align: left;">E</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">46</td>
@@ -708,7 +711,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">Seeds: complexity 5, three covariates, seed 46</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf1_cov0.zip">c5_s42_n1500_inf1_cov0</a></td>
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf1_cov0.zip">c5_s42_n1500_inf1_cov0</a></span></td>
 <td style="text-align: left;">F</td>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">42</td>

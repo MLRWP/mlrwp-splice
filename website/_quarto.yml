@@ -49,6 +49,14 @@ website:
         aria-label: GitHub repository
   open-graph: true
 
+# code to add an announcement https://quarto.org/docs/websites/website-tools.html#announcement-bar  
+  announcement:
+    icon: info-circle
+    dismissable: true
+    content: "This is a work in progress, treat all results as draft"
+    type: danger
+    position: above-navbar  
+
 format:
   html:
     theme:

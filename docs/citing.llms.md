@@ -44,7 +44,7 @@ Both are on CRAN ([SPLICE](https://CRAN.R-project.org/package=SPLICE), [SynthETI
 
 Please also cite the data sets themselves, with the release you used:
 
-> McGuire, G. and Claude (Anthropic) (2026). *mlrwp-splice: SPLICE claims data sets for reserving research*, release v1.0. Machine Learning in Reserving Working Party. <https://github.com/MLRWP/mlrwp-splice>
+> McGuire, G. and Claude (Anthropic) (2026). *mlrwp-splice: SPLICE claims data sets for reserving research*, release v0.1. Machine Learning in Reserving Working Party. <https://github.com/MLRWP/mlrwp-splice>
 
 The repository’s `CITATION.cff` has the same in a machine-readable form.
 

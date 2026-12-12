@@ -41,7 +41,7 @@ documentation](https://code.claude.com/docs/en/skills).
 
 ### The Claude apps (claude.ai and desktop)
 
-Download `mlrwp-splice.zip` from the [release](https://github.com/MLRWP/mlrwp-splice/releases/tag/v1.0)
+Download `mlrwp-splice.zip` from the [release](https://github.com/MLRWP/mlrwp-splice/releases/tag/v0.1)
 (a zip of the skill's folder), upload it under **Customize > Skills**, and switch it on. Custom
 skills need code execution switched on. See [creating custom
 skills](https://support.claude.com/en/articles/12512198-creating-custom-skills).

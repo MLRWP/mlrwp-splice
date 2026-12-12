@@ -156,7 +156,7 @@ The cache is a folder on your own machine. R and Python keep separate ones:
 
 R’s folder is its standard per-user cache, so `tools::R_user_dir("mlrwp-splice", "cache")` prints it on any machine.
 
-- Inside the cache there is one folder per release, such as `v1.0/`, holding that release’s `checksums.txt` and each zip you have read. The zips are not unzipped there.
+- Inside the cache there is one folder per release, such as `v0.1/`, holding that release’s `checksums.txt` and each zip you have read. The zips are not unzipped there.
 - A file already in the cache is never downloaded again. A zip that fails its checksum is deleted.
 - To keep the cache somewhere else, pass `cache =`: `read_splice(id, cache = "~/splice-cache")`, in any of the three languages. Giving R and Python the same folder means each zip is downloaded once, not once per language.
 - To clear it, delete the folder; the next read downloads again. All the data sets together take about 366 MB.

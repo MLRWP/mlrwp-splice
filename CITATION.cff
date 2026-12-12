@@ -12,7 +12,7 @@ authors:
   - given-names: Grainne
     family-names: McGuire
   - name: Claude (Anthropic)
-version: "1.0"
+version: "0.1"
 date-released: "2026-12-12"
 license:
   - GPL-3.0-only

@@ -1,8 +1,8 @@
 # ENTRY POINT. Build every data set in catalogue.csv: simulate, check, and write data/<id>.zip; then
 # write checksums.txt and fill in catalogue.csv's built columns (counts, zip size, download link).
 #
-#   Rscript build_catalogue.R                    # all sets, for release v1.0
-#   Rscript build_catalogue.R release=v1.1
+#   Rscript build_catalogue.R                    # all sets, for release v0.1
+#   Rscript build_catalogue.R release=v0.2
 #   Rscript build_catalogue.R only=c1_s42_n200_inf0_cov3,c5_s42_n200_inf0_cov3
 #
 # `only` builds the named sets and writes their zips, but leaves catalogue.csv and checksums.txt
@@ -20,7 +20,7 @@ source(here::here("R", "splice_functions.R"))
 a = commandArgs(trailingOnly = TRUE)
 a = setNames(sub(".*=", "", a), sub("=.*", "", a))
 stopifnot(all(names(a) %in% c("release", "only")))
-release = if ("release" %in% names(a)) a[["release"]] else "v1.0"
+release = if ("release" %in% names(a)) a[["release"]] else "v0.1"
 only = if ("only" %in% names(a)) strsplit(a[["only"]], ",")[[1]] else NULL
 
 # The one place the download location is set. Helpers in R, pandas and polars carry the same base.

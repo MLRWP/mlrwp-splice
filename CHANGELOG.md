@@ -8,7 +8,7 @@ study can name the release it used.
 - **Minor version** (v1.1): data sets added, or changes to the helpers, code or documentation that
   leave every published CSV identical.
 
-## v1.0 (unreleased)
+## v1.0 (2026-12-12)
 
 The first release.
 

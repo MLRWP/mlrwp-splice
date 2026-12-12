@@ -32,9 +32,9 @@ A sanity number for each complexity: a paid chain ladder, fitted to the 40 x 40 
 The chain ladder
 
 ``` r
-# Volume-weighted chain ladder on a cumulative paid triangle from BuildTriangle(); returns the
+# Volume-weighted chain ladder on a cumulative paid triangle from build_triangle(); returns the
 # forecast incremental paid in each future cell up to development quarter v.
-ChainLadder = function(tri, v) {
+chain_ladder = function(tri, v) {
   square = CJ(occurrence_period = seq_len(v), dev = seq_len(v))
   tri = merge(square, tri[, .(occurrence_period, dev, cumulative)], all.x = TRUE)
   setorder(tri, dev, occurrence_period)
@@ -53,15 +53,15 @@ ChainLadder = function(tri, v) {
 v = 40
 results = rbindlist(lapply(1:5, function(k) {
   d = a[[k]]
-  forecast = ChainLadder(BuildTriangle(d, v, "paid"), v)
+  forecast = chain_ladder(build_triangle(d, v, "paid"), v)
   # What was actually paid in the same cells: the triangle at quarter 80 holds every cell up to
   # development quarter 40 for occurrence quarters 1-40
-  actual = BuildTriangle(d, 2 * v, "paid")[occurrence_period <= v & dev <= v & occurrence_period + dev - 1 > v]
+  actual = build_triangle(d, 2 * v, "paid")[occurrence_period <= v & dev <= v & occurrence_period + dev - 1 > v]
   cells = merge(forecast, actual[, .(occurrence_period, dev, actual = incremental)], by = c("occurrence_period", "dev"))
   stopifnot(nrow(cells) == nrow(forecast))
   cells[, complexity := k]
 }))
-outstanding = sapply(a, function(d) sum(ActualOutstanding(d, v)$outstanding))
+outstanding = sapply(a, function(d) sum(actual_outstanding(d, v)$outstanding))
 summary = results[, .(forecast = sum(forecast), actual = sum(actual)), by = complexity]
 summary[, ratio := forecast / actual]
 summary[, tail := outstanding[complexity] - actual]

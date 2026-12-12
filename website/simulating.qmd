@@ -9,7 +9,7 @@ title: "Simulating your own"
 #| include: false
 library(SynthETIC)
 library(SPLICE)
-source(Root("R", "splice_functions.R"))
+source(root_path("R", "splice_functions.R"))
 ```
 
 Every data set here can be re-made, and new ones made, from the repository's R code. Simulation is
@@ -45,11 +45,11 @@ id = "c1_s42_n200_inf0_cov3"
 out = file.path(tempdir(), "resimulated")
 dir.create(out, showWarnings = FALSE)
 set_parameters(ref_claim = 200000, time_unit = 1 / 4)
-sim = SimulateDataset(complexity = 1, seed = 42, claims_per_quarter = 200, inflation = 0, covariates = 3)
-invisible(WriteDataset(sim, out))
-Meta = function(zip) jsonlite::fromJSON(unzip(zip, "metadata.json", exdir = tempfile()))$sha256
-published = Meta(file.path(data_dir, paste0(id, ".zip")))
-mine = Meta(file.path(out, paste0(id, ".zip")))
+sim = simulate_dataset(complexity = 1, seed = 42, claims_per_quarter = 200, inflation = 0, covariates = 3)
+invisible(write_dataset(sim, out))
+csv_hashes = function(zip) jsonlite::fromJSON(unzip(zip, "metadata.json", exdir = tempfile()))$sha256
+published = csv_hashes(file.path(data_dir, paste0(id, ".zip")))
+mine = csv_hashes(file.path(out, paste0(id, ".zip")))
 same = identical(published, mine)
 stopifnot(same)
 ```
@@ -92,7 +92,7 @@ and its reproducibility, then checks each set; any failed check stops it.
 ## Beyond the presets
 
 `simulate.R` covers the five complexities, with or without economic inflation and the two covariate
-choices. `SimulateSplice()` in `R/splice_functions.R` goes further. It runs SPLICE's modules
+choices. `simulate_splice()` in `R/splice_functions.R` goes further. It runs SPLICE's modules
 directly, as `generate_data()` does, and adds two arguments that `generate_data()` does not have:
 
 ```{r}
@@ -103,7 +103,7 @@ library(SPLICE)
 source("R/splice_functions.R")
 set_parameters(ref_claim = 200000, time_unit = 1 / 4) # first: the modules read these
 
-raw = SimulateSplice(
+raw = simulate_splice(
   n_claims_per_period = 1500,
   n_periods = 40,
   complexity = 5,
@@ -115,32 +115,32 @@ raw = SimulateSplice(
 
 - **`base_rate`** sets economic inflation: `0` for none (keeping superimposed inflation), `NA` for
   SPLICE's own rate for the complexity, a single rate a quarter (0.01 for about 4% a year), or a
-  vector of quarterly rates of length `InflationLength(n_periods)` for a rate that changes.
-- **`covariates_obj`** takes any SynthETIC covariates object. `BuildSingleCovariate()` makes one with
+  vector of quarterly rates of length `inflation_length(n_periods)` for a rate that changes.
+- **`covariates_obj`** takes any SynthETIC covariates object. `build_single_covariate()` makes one with
   a single factor, which SynthETIC cannot simulate on its own (see the [traps](traps.qmd)):
 
 ```{r}
 #| label: single-covariate
-cov = BuildSingleCovariate(
+cov = build_single_covariate(
   name = "region",
   relativities = c(north = 0.8, south = 1, west = 1.5), # size relativities
   level_mix = c(north = 0.5, south = 0.3, west = 0.2) # how often each level occurs
 )
-raw = SimulateSplice(n_claims_per_period = 50, n_periods = 40, complexity = 1, random_seed = 7L,
+raw = simulate_splice(n_claims_per_period = 50, n_periods = 40, complexity = 1, random_seed = 7L,
                      covariates_obj = cov)
-claims = AttachCovariates(raw)
+claims = attach_covariates(raw)
 claims[, .(claims = .N, mean_size = round(mean(claim_size))), keyby = region]
 ```
 
 The returned list has SPLICE's `claim_dataset`, `payment_dataset` and `incurred_dataset` (and
-`covariates_data`); `AttachCovariates()` joins the covariates onto the claims.
+`covariates_data`); `attach_covariates()` joins the covariates onto the claims.
 
 To change anything else (the claim size distribution, the delays' dependence on size, the
 revision rules), replace the module's function as the SynthETIC and SPLICE vignettes show
 (`vignette("SynthETIC-demo", package = "SynthETIC")`, `vignette("SPLICE-demo", package = "SPLICE")`),
-and run the modules in `SimulateSplice()`'s order. Check the result as the repository does:
-`CheckReproducible()` runs a simulation twice and compares every table, `CheckInflation()` shows
-the inflation loading by claim size, and `CheckCovariate()` claim size by covariate level.
+and run the modules in `simulate_splice()`'s order. Check the result as the repository does:
+`check_reproducible()` runs a simulation twice and compares every table, `check_inflation()` shows
+the inflation loading by claim size, and `check_covariate()` claim size by covariate level.
 
 ## Session information
 

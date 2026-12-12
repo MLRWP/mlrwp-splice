@@ -35,14 +35,14 @@ Two notes on the table:
 ```{r}
 #| label: paired
 #| include: false
-a = lapply(1:5, function(k) ReadSplice(sprintf("c%d_s42_n1500_inf0_cov0", k), source = data_dir))
+a = lapply(1:5, function(k) read_splice(sprintf("c%d_s42_n1500_inf0_cov0", k), source = data_dir))
 same = function(table, cols) all(sapply(a[-1], function(d) identical(d[[table]][, ..cols], a[[1]][[table]][, ..cols])))
 same_claims = same("claims", c("claim_no", "occurrence_time", "claim_size", "no_payment"))
 same_payments = same("payments", c("claim_no", "pmt_no", "payment_size"))
 stopifnot(same_claims, same_payments)
 n_claims = nrow(a[[1]]$claims)
 n_payments = nrow(a[[1]]$payments)
-b5 = ReadSplice("c5_s42_n1500_inf0_cov3", source = data_dir)
+b5 = read_splice("c5_s42_n1500_inf0_cov3", source = data_dir)
 b_same_times = identical(b5$claims$occurrence_time, a[[5]]$claims$occurrence_time)
 b_total = c(sum(a[[5]]$claims$claim_size), sum(b5$claims$claim_size))
 stopifnot(b_same_times, abs(diff(b_total)) / b_total[1] < 1e-6)
@@ -70,9 +70,9 @@ triangle at quarter 40 with volume-weighted factors, against what was actually p
 #| label: chain-ladder
 #| code-fold: true
 #| code-summary: "The chain ladder"
-# Volume-weighted chain ladder on a cumulative paid triangle from BuildTriangle(); returns the
+# Volume-weighted chain ladder on a cumulative paid triangle from build_triangle(); returns the
 # forecast incremental paid in each future cell up to development quarter v.
-ChainLadder = function(tri, v) {
+chain_ladder = function(tri, v) {
   square = CJ(occurrence_period = seq_len(v), dev = seq_len(v))
   tri = merge(square, tri[, .(occurrence_period, dev, cumulative)], all.x = TRUE)
   setorder(tri, dev, occurrence_period)
@@ -91,15 +91,15 @@ ChainLadder = function(tri, v) {
 v = 40
 results = rbindlist(lapply(1:5, function(k) {
   d = a[[k]]
-  forecast = ChainLadder(BuildTriangle(d, v, "paid"), v)
+  forecast = chain_ladder(build_triangle(d, v, "paid"), v)
   # What was actually paid in the same cells: the triangle at quarter 80 holds every cell up to
   # development quarter 40 for occurrence quarters 1-40
-  actual = BuildTriangle(d, 2 * v, "paid")[occurrence_period <= v & dev <= v & occurrence_period + dev - 1 > v]
+  actual = build_triangle(d, 2 * v, "paid")[occurrence_period <= v & dev <= v & occurrence_period + dev - 1 > v]
   cells = merge(forecast, actual[, .(occurrence_period, dev, actual = incremental)], by = c("occurrence_period", "dev"))
   stopifnot(nrow(cells) == nrow(forecast))
   cells[, complexity := k]
 }))
-outstanding = sapply(a, function(d) sum(ActualOutstanding(d, v)$outstanding))
+outstanding = sapply(a, function(d) sum(actual_outstanding(d, v)$outstanding))
 summary = results[, .(forecast = sum(forecast), actual = sum(actual)), by = complexity]
 summary[, ratio := forecast / actual]
 summary[, tail := outstanding[complexity] - actual]
@@ -144,14 +144,14 @@ long = rbind(
   results[, .(view = paste("Complexity", complexity), series = "Actual", occurrence_period, dev, value = actual)],
   results[, .(view = paste("Complexity", complexity), series = "Chain ladder", occurrence_period, dev, value = forecast)]
 )
-long[, cal := CalendarPeriod(occurrence_period, dev, dev_base = 1)]
-style = ReservingStyle(c("Actual", "Chain ladder"), benchmarks = "Chain ladder")
-pt = PeriodTotals(long, c(
+long[, cal := calendar_period(occurrence_period, dev, dev_base = 1)]
+style = reserving_style(c("Actual", "Chain ladder"), benchmarks = "Chain ladder")
+pt = period_totals(long, c(
   "Accident quarter" = "occurrence_period",
   "Development quarter (1 = accident quarter)" = "dev",
   "Calendar quarter" = "cal"
 ))
-ReservingPlot(pt, style, y_title = "Future paid ($m)", height = 600)
+reserving_plot(pt, style, y_title = "Future paid ($m)", height = 600)
 ```
 
 ```{r}

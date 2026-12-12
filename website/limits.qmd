@@ -14,7 +14,7 @@ data never asked of it. Each item is checked against the SynthETIC and SPLICE pa
 #| label: facts
 #| include: false
 facts = rbindlist(lapply(catalogue$id, function(id) {
-  d = ReadSplice(id, source = data_dir)
+  d = read_splice(id, source = data_dir)
   last = d$incurred[order(claim_no, txn_time)][, .(OCL = OCL[.N], zeros = sum(OCL == 0)), by = claim_no]
   data.table(
     id,

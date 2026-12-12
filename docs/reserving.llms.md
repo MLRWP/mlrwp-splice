@@ -1,21 +1,25 @@
 # Using the data for reserving
 
-The data sets hold every claim’s full history, to settlement. Reserving works from what is known at a valuation date, so the first step is always the same: **cut the data at the valuation, fit to the cut, and score against what happened after it.** The helpers do each step, in R, pandas and polars, with identical results: the repository’s `checks_helpers.R` requires all three to agree to the last digit, column types included.
+The data sets hold every claim’s full history, to settlement. That is what makes them useful for research: the future is there to test a model against. Reserving works from what is known at a valuation date, so split the data there. **Train on what was known at the valuation, and hold out what happened after it to score the forecast.** Choosing the split is the modeller’s job; keeping the future out of the training data is what the helpers make easy.
 
-| Step | R | pandas and polars |
+| Step | R, pandas and polars | Reads past the valuation |
 |----|----|----|
-| Read a data set | `ReadSplice(id)` | `read_splice(id)` |
-| Keep what is known at the valuation | `CutAtValuation(data, valuation)` | `cut_at_valuation(data, valuation)` |
-| One row per claim per quarter, with history features | `BuildQuarterly(data, valuation)` | `build_quarterly(data, valuation)` |
-| Paid or incurred triangle | `BuildTriangle(data, valuation, type)` | `build_triangle(data, valuation, type)` |
-| What actually happened next | `ActualOutstanding(data, valuation, by)` | `actual_outstanding(data, valuation, by)` |
+| Read a data set | `read_splice(id)` |  |
+| Training data: the tables as known at the valuation | `cut_at_valuation(data, valuation)` | No |
+| Every claim, quarter by quarter, to settlement | `build_quarterly_snapshot(data)` | Yes: filter it |
+| Paid or incurred triangle at the valuation | `build_triangle(data, valuation, type)` | No |
+| What actually happened after the valuation | `actual_outstanding(data, valuation, by)` | Yes: the answer |
 
-Only the last reads past the valuation. Every function takes the full data and cuts it itself, so none can see the future by accident. The examples use the small data set `c5_s42_n200_inf0_cov3` at quarter 40, the end of the last accident quarter; any quarter works as a valuation, and an earlier one leaves more of the future to score against.
+The functions have the same names and arguments in all three languages.
+
+`cut_at_valuation()` and `build_triangle()` take the full data and stop at the valuation, so they cannot leak the future. `build_quarterly_snapshot()` runs to every claim’s settlement, so it serves both sides of the split: its rows up to the valuation for training, and what comes after for the hold-out. `actual_outstanding()` totals what was paid after the valuation, the answer to score against. The helpers give identical results in R, pandas and polars: the repository’s `checks_helpers.R` requires all three to agree to the last digit, column types included.
+
+The examples use the small data set `c5_s42_n200_inf0_cov3` at quarter 40, the end of the last accident quarter; any quarter works as a valuation, and an earlier one leaves more of the future to score against.
 
 ## R
 
 ``` r
-data = ReadSplice("c5_s42_n200_inf0_cov3")
+data = read_splice("c5_s42_n200_inf0_cov3")
 ```
 
 ## pandas
@@ -30,9 +34,9 @@ data_pd = sp.read_splice("c5_s42_n200_inf0_cov3")
 data_pl = sl.read_splice("c5_s42_n200_inf0_cov3")
 ```
 
-## The data at a valuation date
+## Training data: the tables at a valuation date
 
-`CutAtValuation()` keeps the claims notified by the valuation, and their payments and incurred rows up to it (time \<= valuation). It also drops the columns no one could know then:
+`cut_at_valuation()` guards the training side of the split. It gives SPLICE’s three tables as they stood at the valuation, so a model or a feature built from them cannot see the future by accident. It keeps the claims notified by the valuation, and their payments and incurred rows up to it (time \<= valuation). It also drops the columns no one could know then:
 
 - `claim_size` from every table, and `setldel` and `no_payment` from the claims: each gives away the claim’s future;
 - `payment_size`, the constant-dollar payment, since inflation is not known in advance;
@@ -43,7 +47,7 @@ It adds `notification_time`, `notification_period`, `settled` and `settlement_ti
 ## R
 
 ``` r
-cut = CutAtValuation(data, valuation = 40)
+cut = cut_at_valuation(data, valuation = 40)
 head(cut$claims)
 ```
 
@@ -111,182 +115,277 @@ shape: (5, 11)
 | 4 | 1 | 0.001381 | 0.391623 | 0.393004 | 1 | true | 12.927891 | "Y" | 3 | "0-15" |
 | 5 | 1 | 0.304098 | 0.140662 | 0.44476 | 1 | true | 1.195786 | "Y" | 5 | "50-65" |
 
-The full data keeps everything, `claim_no` included, so a model’s output for claim `claim_id` can be joined back to the claim’s full history to check a fit.
+Use the cut to build training data at the transaction level, or your own features. The full data keeps everything, `claim_no` included, and is where the hold-out comes from: a model’s output for claim `claim_id` can be joined back to the claim’s full history to score it.
 
 ## A quarterly snapshot of each claim
 
-`BuildQuarterly()` gives one row per reported claim per quarter end, from the quarter it is notified in to the quarter it settles in or the valuation: the claim as it stood at the end of each quarter, with claim-history features for claim-level models, such as a neural network or gradient boosting, that forecast each open claim from its latest row.
+`build_quarterly_snapshot()` gives one row per claim per quarter end, from the quarter it is notified in to the quarter it settles in: the claim as it stood at the end of each quarter, over its whole life, with claim-history features for claim-level models such as a neural network or gradient boosting. It takes no valuation. Its rows run past any valuation date and stop at settlement, so the table holds both sides of a split, and choosing the split is up to you.
 
 ## R
 
 ``` r
-quarterly = BuildQuarterly(data, valuation = 40)
-dim(quarterly)
+snapshot = build_quarterly_snapshot(data)
+dim(snapshot)
 ```
 
-    [1] 62036    28
+    [1] 79880    39
 
 ``` r
-head(quarterly[claim_id == 1])
+head(snapshot[claim_id == 1])
 ```
 
     Key: <claim_id>
-       claim_id occurrence_period notification_period quarter   dev settled cumpaid
-          <int>             <int>               <int>   <int> <int>  <lgcl>   <num>
-    1:        1                 1                   1       1     1   FALSE    0.00
-    2:        1                 1                   1       2     2   FALSE 2900.77
-    3:        1                 1                   1       3     3   FALSE 2900.77
-    4:        1                 1                   1       4     4   FALSE 2900.77
-    5:        1                 1                   1       5     5   FALSE 5910.17
-    6:        1                 1                   1       6     6   FALSE 8860.75
-            OCL incurred qtr_paid qtr_ce_change num_pmts n_ce_up first_ce
-          <num>    <num>    <num>         <num>    <int>   <int>    <num>
-    1: 140554.7 140554.7     0.00     140554.66        0       0 140554.7
-    2: 137653.9 140554.7  2900.77          0.01        1       0 140554.7
-    3: 137653.9 140554.7     0.00          0.00        1       0 140554.7
-    4: 180183.3 183084.1     0.00      42529.42        1       1 140554.7
-    5: 169261.5 175171.6  3009.40      -7912.46        2       1 140554.7
-    6: 161472.2 170332.9  2950.58      -4838.69        3       1 140554.7
-       paid_ratio delay_report delay_dev staleness staleness_ce
-            <num>        <num>     <num>     <num>        <num>
-    1: 0.00000000     0.208259  0.789468  0.789468     0.789468
-    2: 0.02063802     0.208259  1.789468  0.285576     1.789468
-    3: 0.02063802     0.208259  2.789468  1.285576     2.789468
-    4: 0.01584392     0.208259  3.789468  0.772448     0.772448
-    5: 0.03373931     0.208259  4.789468  0.684923     0.684923
-    6: 0.05202018     0.208259  5.789468  0.539504     0.539504
-       time_since_last_payment log1_cumpaid log1_incurred log1_qtr_paid
-                         <num>        <num>         <num>         <num>
-    1:                0.789468     0.000000      11.85336      0.000000
-    2:                0.285576     7.973076      11.85336      7.973076
-    3:                1.285576     7.973076      11.85336      0.000000
-    4:                2.285576     7.973076      12.11771      0.000000
-    5:                0.684923     8.684599      12.07353      8.009828
-    6:                0.539504     9.089500      12.04552      7.990096
-       slog1_qtr_ce_change    ce_growth legal_representation injury_severity
-                     <num>        <num>               <char>           <int>
-    1:        11.853358846 0.000000e+00                    Y               1
-    2:         0.009950331 7.114619e-08                    Y               1
-    3:         0.000000000 7.114619e-08                    Y               1
-    4:        10.657974864 2.643475e-01                    Y               1
-    5:        -8.976320386 2.201684e-01                    Y               1
-    6:        -8.484605948 1.921573e-01                    Y               1
-       age_of_claimant
-                <char>
-    1:            0-15
-    2:            0-15
-    3:            0-15
-    4:            0-15
-    5:            0-15
-    6:            0-15
+       claim_id occurrence_period notification_period quarter   dev occurrence_time
+          <int>             <int>               <int>   <int> <int>           <num>
+    1:        1                 1                   1       1     1        0.002273
+    2:        1                 1                   1       2     2        0.002273
+    3:        1                 1                   1       3     3        0.002273
+    4:        1                 1                   1       4     4        0.002273
+    5:        1                 1                   1       5     5        0.002273
+    6:        1                 1                   1       6     6        0.002273
+       notification_time delay_report settled cumpaid      OCL incurred qtr_paid
+                   <num>        <num>  <lgcl>   <num>    <num>    <num>    <num>
+    1:          0.210532     0.208259   FALSE    0.00 140554.7 140554.7     0.00
+    2:          0.210532     0.208259   FALSE 2900.77 137653.9 140554.7  2900.77
+    3:          0.210532     0.208259   FALSE 2900.77 137653.9 140554.7     0.00
+    4:          0.210532     0.208259   FALSE 2900.77 180183.3 183084.1     0.00
+    5:          0.210532     0.208259   FALSE 5910.17 169261.5 175171.6  3009.40
+    6:          0.210532     0.208259   FALSE 8860.75 161472.2 170332.9  2950.58
+       qtr_ce_change ce_direction first_ce paid_ratio num_pmts n_ce_changes n_ce_up
+               <num>        <int>    <num>      <num>    <int>        <int>   <int>
+    1:     140554.66            1 140554.7 0.00000000        0            0       0
+    2:          0.01            0 140554.7 0.02063802        1            0       0
+    3:          0.00            0 140554.7 0.02063802        1            0       0
+    4:      42529.42            1 140554.7 0.01584392        1            1       1
+    5:      -7912.46           -1 140554.7 0.03373931        2            2       1
+    6:      -4838.69           -1 140554.7 0.05202018        3            3       1
+       n_ce_down delay_dev staleness staleness_ce time_since_last_payment
+           <int>     <num>     <num>        <num>                   <num>
+    1:         0  0.789468  0.789468     0.789468                0.789468
+    2:         0  1.789468  0.285576     1.789468                0.285576
+    3:         0  2.789468  1.285576     2.789468                1.285576
+    4:         0  3.789468  0.772448     0.772448                2.285576
+    5:         1  4.789468  0.684923     0.684923                0.684923
+    6:         2  5.789468  0.539504     0.539504                0.539504
+       log1_cumpaid log1_incurred log1_ocl log1_qtr_paid slog1_qtr_ce_change
+              <num>         <num>    <num>         <num>               <num>
+    1:     0.000000      11.85336 11.85336      0.000000        11.853358846
+    2:     7.973076      11.85336 11.83251      7.973076         0.009950331
+    3:     7.973076      11.85336 11.83251      0.000000         0.000000000
+    4:     7.973076      12.11771 12.10174      0.000000        10.657974864
+    5:     8.684599      12.07353 12.03921      8.009828        -8.976320386
+    6:     9.089500      12.04552 11.99209      7.990096        -8.484605948
+          ce_growth legal_representation injury_severity age_of_claimant
+              <num>               <char>           <int>          <char>
+    1: 0.000000e+00                    Y               1            0-15
+    2: 7.114619e-08                    Y               1            0-15
+    3: 7.114619e-08                    Y               1            0-15
+    4: 2.643475e-01                    Y               1            0-15
+    5: 2.201684e-01                    Y               1            0-15
+    6: 1.921573e-01                    Y               1            0-15
+       settlement_time settlement_period  setldel ultimate claim_size_uninflated
+                 <num>             <int>    <num>    <num>                 <num>
+    1:        12.32789                13 12.11736 120971.5              78593.78
+    2:        12.32789                13 12.11736 120971.5              78593.78
+    3:        12.32789                13 12.11736 120971.5              78593.78
+    4:        12.32789                13 12.11736 120971.5              78593.78
+    5:        12.32789                13 12.11736 120971.5              78593.78
+    6:        12.32789                13 12.11736 120971.5              78593.78
 
 ## pandas
 
 ``` python
-quarterly_pd = sp.build_quarterly(data_pd, valuation=40)
-quarterly_pd.shape
+snapshot_pd = sp.build_quarterly_snapshot(data_pd)
+snapshot_pd.shape
 ```
 
-    (62036, 28)
+    (79880, 39)
 
 ``` python
-quarterly_pd[quarterly_pd["claim_id"] == 1].head(6)
+snapshot_pd[snapshot_pd["claim_id"] == 1].head(6)
 ```
 
-       claim_id  occurrence_period  notification_period  quarter  dev  settled  cumpaid        OCL   incurred  qtr_paid  \
-    0         1                  1                    1        1    1    False     0.00  140554.66  140554.66      0.00   
-    1         1                  1                    1        2    2    False  2900.77  137653.90  140554.67   2900.77   
-    2         1                  1                    1        3    3    False  2900.77  137653.90  140554.67      0.00   
-    3         1                  1                    1        4    4    False  2900.77  180183.32  183084.09      0.00   
-    4         1                  1                    1        5    5    False  5910.17  169261.46  175171.63   3009.40   
-    5         1                  1                    1        6    6    False  8860.75  161472.19  170332.94   2950.58   
+       claim_id  occurrence_period  notification_period  quarter  dev  occurrence_time  notification_time  delay_report  \
+    0         1                  1                    1        1    1         0.002273           0.210532      0.208259   
+    1         1                  1                    1        2    2         0.002273           0.210532      0.208259   
+    2         1                  1                    1        3    3         0.002273           0.210532      0.208259   
+    3         1                  1                    1        4    4         0.002273           0.210532      0.208259   
+    4         1                  1                    1        5    5         0.002273           0.210532      0.208259   
+    5         1                  1                    1        6    6         0.002273           0.210532      0.208259   
 
-       qtr_ce_change  num_pmts  n_ce_up   first_ce  paid_ratio  delay_report  delay_dev  staleness  staleness_ce  \
-    0      140554.66         0        0  140554.66    0.000000      0.208259   0.789468   0.789468      0.789468   
-    1           0.01         1        0  140554.66    0.020638      0.208259   1.789468   0.285576      1.789468   
-    2           0.00         1        0  140554.66    0.020638      0.208259   2.789468   1.285576      2.789468   
-    3       42529.42         1        1  140554.66    0.015844      0.208259   3.789468   0.772448      0.772448   
-    4       -7912.46         2        1  140554.66    0.033739      0.208259   4.789468   0.684923      0.684923   
-    5       -4838.69         3        1  140554.66    0.052020      0.208259   5.789468   0.539504      0.539504   
+       settled  cumpaid        OCL   incurred  qtr_paid  qtr_ce_change  ce_direction   first_ce  paid_ratio  num_pmts  \
+    0    False     0.00  140554.66  140554.66      0.00      140554.66             1  140554.66    0.000000         0   
+    1    False  2900.77  137653.90  140554.67   2900.77           0.01             0  140554.66    0.020638         1   
+    2    False  2900.77  137653.90  140554.67      0.00           0.00             0  140554.66    0.020638         1   
+    3    False  2900.77  180183.32  183084.09      0.00       42529.42             1  140554.66    0.015844         1   
+    4    False  5910.17  169261.46  175171.63   3009.40       -7912.46            -1  140554.66    0.033739         2   
+    5    False  8860.75  161472.19  170332.94   2950.58       -4838.69            -1  140554.66    0.052020         3   
 
-       time_since_last_payment  log1_cumpaid  log1_incurred  log1_qtr_paid  slog1_qtr_ce_change     ce_growth  \
-    0                 0.789468      0.000000      11.853359       0.000000            11.853359  0.000000e+00   
-    1                 0.285576      7.973076      11.853359       7.973076             0.009950  7.114619e-08   
-    2                 1.285576      7.973076      11.853359       0.000000             0.000000  7.114619e-08   
-    3                 2.285576      7.973076      12.117706       0.000000            10.657975  2.643475e-01   
-    4                 0.684923      8.684599      12.073527       8.009828            -8.976320  2.201684e-01   
-    5                 0.539504      9.089500      12.045516       7.990096            -8.484606  1.921573e-01   
+       n_ce_changes  n_ce_up  n_ce_down  delay_dev  staleness  staleness_ce  time_since_last_payment  log1_cumpaid  \
+    0             0        0          0   0.789468   0.789468      0.789468                 0.789468      0.000000   
+    1             0        0          0   1.789468   0.285576      1.789468                 0.285576      7.973076   
+    2             0        0          0   2.789468   1.285576      2.789468                 1.285576      7.973076   
+    3             1        1          0   3.789468   0.772448      0.772448                 2.285576      7.973076   
+    4             2        1          1   4.789468   0.684923      0.684923                 0.684923      8.684599   
+    5             3        1          2   5.789468   0.539504      0.539504                 0.539504      9.089500   
 
-      legal_representation  injury_severity age_of_claimant  
-    0                    Y                1            0-15  
-    1                    Y                1            0-15  
-    2                    Y                1            0-15  
-    3                    Y                1            0-15  
-    4                    Y                1            0-15  
-    5                    Y                1            0-15  
+       log1_incurred   log1_ocl  log1_qtr_paid  slog1_qtr_ce_change     ce_growth legal_representation  injury_severity  \
+    0      11.853359  11.853359       0.000000            11.853359  0.000000e+00                    Y                1   
+    1      11.853359  11.832505       7.973076             0.009950  7.114619e-08                    Y                1   
+    2      11.853359  11.832505       0.000000             0.000000  7.114619e-08                    Y                1   
+    3      12.117706  12.101736       0.000000            10.657975  2.643475e-01                    Y                1   
+    4      12.073527  12.039206       8.009828            -8.976320  2.201684e-01                    Y                1   
+    5      12.045516  11.992094       7.990096            -8.484606  1.921573e-01                    Y                1   
+
+      age_of_claimant  settlement_time  settlement_period    setldel   ultimate  claim_size_uninflated  
+    0            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+    1            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+    2            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+    3            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+    4            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+    5            0-15        12.327891                 13  12.117359  120971.53               78593.78  
 
 ## polars
 
 ``` python
-quarterly_pl = sl.build_quarterly(data_pl, valuation=40)
-quarterly_pl.shape
+snapshot_pl = sl.build_quarterly_snapshot(data_pl)
+snapshot_pl.shape
 ```
 
-    (62036, 28)
+    (79880, 39)
 
 ``` python
-quarterly_pl.filter(quarterly_pl["claim_id"] == 1).head(6)
+snapshot_pl.filter(snapshot_pl["claim_id"] == 1).head(6)
 ```
 
-shape: (6, 28)
+shape: (6, 39)
 
-| claim_id | occurrence_period | notification_period | quarter | dev | settled | cumpaid | OCL | incurred | qtr_paid | qtr_ce_change | num_pmts | n_ce_up | first_ce | paid_ratio | delay_report | delay_dev | staleness | staleness_ce | time_since_last_payment | log1_cumpaid | log1_incurred | log1_qtr_paid | slog1_qtr_ce_change | ce_growth | legal_representation | injury_severity | age_of_claimant |
-|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
-| i64 | i64 | i64 | i64 | i64 | bool | f64 | f64 | f64 | f64 | f64 | i64 | i64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | str | i64 | str |
-| 1 | 1 | 1 | 1 | 1 | false | 0.0 | 140554.66 | 140554.66 | 0.0 | 140554.66 | 0 | 0 | 140554.66 | 0.0 | 0.208259 | 0.789468 | 0.789468 | 0.789468 | 0.789468 | 0.0 | 11.853359 | 0.0 | 11.853359 | 0.0 | "Y" | 1 | "0-15" |
-| 1 | 1 | 1 | 2 | 2 | false | 2900.77 | 137653.9 | 140554.67 | 2900.77 | 0.01 | 1 | 0 | 140554.66 | 0.020638 | 0.208259 | 1.789468 | 0.285576 | 1.789468 | 0.285576 | 7.973076 | 11.853359 | 7.973076 | 0.00995 | 7.1146e-8 | "Y" | 1 | "0-15" |
-| 1 | 1 | 1 | 3 | 3 | false | 2900.77 | 137653.9 | 140554.67 | 0.0 | 0.0 | 1 | 0 | 140554.66 | 0.020638 | 0.208259 | 2.789468 | 1.285576 | 2.789468 | 1.285576 | 7.973076 | 11.853359 | 0.0 | 0.0 | 7.1146e-8 | "Y" | 1 | "0-15" |
-| 1 | 1 | 1 | 4 | 4 | false | 2900.77 | 180183.32 | 183084.09 | 0.0 | 42529.42 | 1 | 1 | 140554.66 | 0.015844 | 0.208259 | 3.789468 | 0.772448 | 0.772448 | 2.285576 | 7.973076 | 12.117706 | 0.0 | 10.657975 | 0.264347 | "Y" | 1 | "0-15" |
-| 1 | 1 | 1 | 5 | 5 | false | 5910.17 | 169261.46 | 175171.63 | 3009.4 | -7912.46 | 2 | 1 | 140554.66 | 0.033739 | 0.208259 | 4.789468 | 0.684923 | 0.684923 | 0.684923 | 8.684599 | 12.073527 | 8.009828 | -8.97632 | 0.220168 | "Y" | 1 | "0-15" |
-| 1 | 1 | 1 | 6 | 6 | false | 8860.75 | 161472.19 | 170332.94 | 2950.58 | -4838.69 | 3 | 1 | 140554.66 | 0.05202 | 0.208259 | 5.789468 | 0.539504 | 0.539504 | 0.539504 | 9.0895 | 12.045516 | 7.990096 | -8.484606 | 0.192157 | "Y" | 1 | "0-15" |
+| claim_id | occurrence_period | notification_period | quarter | dev | occurrence_time | notification_time | delay_report | settled | cumpaid | OCL | incurred | qtr_paid | qtr_ce_change | ce_direction | first_ce | paid_ratio | num_pmts | n_ce_changes | n_ce_up | n_ce_down | delay_dev | staleness | staleness_ce | time_since_last_payment | log1_cumpaid | log1_incurred | log1_ocl | log1_qtr_paid | slog1_qtr_ce_change | ce_growth | legal_representation | injury_severity | age_of_claimant | settlement_time | settlement_period | setldel | ultimate | claim_size_uninflated |
+|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
+| i64 | i64 | i64 | i64 | i64 | f64 | f64 | f64 | bool | f64 | f64 | f64 | f64 | f64 | i64 | f64 | f64 | i64 | i64 | i64 | i64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | f64 | str | i64 | str | f64 | i64 | f64 | f64 | f64 |
+| 1 | 1 | 1 | 1 | 1 | 0.002273 | 0.210532 | 0.208259 | false | 0.0 | 140554.66 | 140554.66 | 0.0 | 140554.66 | 1 | 140554.66 | 0.0 | 0 | 0 | 0 | 0 | 0.789468 | 0.789468 | 0.789468 | 0.789468 | 0.0 | 11.853359 | 11.853359 | 0.0 | 11.853359 | 0.0 | "Y" | 1 | "0-15" | 12.327891 | 13 | 12.117359 | 120971.53 | 78593.78 |
+| 1 | 1 | 1 | 2 | 2 | 0.002273 | 0.210532 | 0.208259 | false | 2900.77 | 137653.9 | 140554.67 | 2900.77 | 0.01 | 0 | 140554.66 | 0.020638 | 1 | 0 | 0 | 0 | 1.789468 | 0.285576 | 1.789468 | 0.285576 | 7.973076 | 11.853359 | 11.832505 | 7.973076 | 0.00995 | 7.1146e-8 | "Y" | 1 | "0-15" | 12.327891 | 13 | 12.117359 | 120971.53 | 78593.78 |
+| 1 | 1 | 1 | 3 | 3 | 0.002273 | 0.210532 | 0.208259 | false | 2900.77 | 137653.9 | 140554.67 | 0.0 | 0.0 | 0 | 140554.66 | 0.020638 | 1 | 0 | 0 | 0 | 2.789468 | 1.285576 | 2.789468 | 1.285576 | 7.973076 | 11.853359 | 11.832505 | 0.0 | 0.0 | 7.1146e-8 | "Y" | 1 | "0-15" | 12.327891 | 13 | 12.117359 | 120971.53 | 78593.78 |
+| 1 | 1 | 1 | 4 | 4 | 0.002273 | 0.210532 | 0.208259 | false | 2900.77 | 180183.32 | 183084.09 | 0.0 | 42529.42 | 1 | 140554.66 | 0.015844 | 1 | 1 | 1 | 0 | 3.789468 | 0.772448 | 0.772448 | 2.285576 | 7.973076 | 12.117706 | 12.101736 | 0.0 | 10.657975 | 0.264347 | "Y" | 1 | "0-15" | 12.327891 | 13 | 12.117359 | 120971.53 | 78593.78 |
+| 1 | 1 | 1 | 5 | 5 | 0.002273 | 0.210532 | 0.208259 | false | 5910.17 | 169261.46 | 175171.63 | 3009.4 | -7912.46 | -1 | 140554.66 | 0.033739 | 2 | 2 | 1 | 1 | 4.789468 | 0.684923 | 0.684923 | 0.684923 | 8.684599 | 12.073527 | 12.039206 | 8.009828 | -8.97632 | 0.220168 | "Y" | 1 | "0-15" | 12.327891 | 13 | 12.117359 | 120971.53 | 78593.78 |
+| 1 | 1 | 1 | 6 | 6 | 0.002273 | 0.210532 | 0.208259 | false | 8860.75 | 161472.19 | 170332.94 | 2950.58 | -4838.69 | -1 | 140554.66 | 0.05202 | 3 | 3 | 1 | 2 | 5.789468 | 0.539504 | 0.539504 | 0.539504 | 9.0895 | 12.045516 | 11.992094 | 7.990096 | -8.484606 | 0.192157 | "Y" | 1 | "0-15" | 12.327891 | 13 | 12.117359 | 120971.53 | 78593.78 |
 
 | Column | Meaning |
 |----|----|
 | `claim_id`, `occurrence_period`, `notification_period`, `quarter` | Keys. `quarter` is the quarter end the row describes. |
 | `dev` | Development quarter, `quarter - occurrence_period + 1` (1 = the accident quarter). |
+| `occurrence_time`, `notification_time` | When the claim occurred and was notified, in quarters. |
+| `delay_report` | Quarters from occurrence to notification. |
 | `settled` | Settled by the end of this quarter (`OCL` is then 0). |
 | `cumpaid`, `OCL`, `incurred` | Paid to date, the outstanding case estimate, and their sum. |
 | `qtr_paid` | Paid in this quarter. |
 | `qtr_ce_change` | Change in `incurred` over this quarter, signed (from 0 in the first quarter). |
-| `num_pmts` | Payments to date. |
-| `n_ce_up` | Revisions to date that raised the incurred estimate. |
+| `ce_direction` | Direction of this quarter’s change in the case estimate: 1 up, -1 down, 0 none (1 in the notification quarter). |
 | `first_ce` | The first case estimate, set at notification. |
 | `paid_ratio` | `cumpaid / max(incurred, 1)`. |
-| `delay_report` | Quarters from occurrence to notification. |
+| `num_pmts` | Payments to date. |
+| `n_ce_changes` | Revisions of the case estimate to date that changed `incurred`, not counting the first estimate. |
+| `n_ce_up`, `n_ce_down` | Those that raised it, and those that lowered it. |
 | `delay_dev` | Quarters from notification to this quarter end: the claim’s maturity. |
 | `staleness` | Quarters since the claim’s last transaction. |
 | `staleness_ce` | Quarters since the case estimate was last set or revised. |
 | `time_since_last_payment` | Quarters since the last payment; before the first payment, since notification. |
-| `log1_cumpaid`, `log1_incurred`, `log1_qtr_paid` | `log(1 + x)` of the money columns. |
+| `log1_cumpaid`, `log1_incurred`, `log1_ocl`, `log1_qtr_paid` | `log(1 + x)` of the money columns. |
 | `slog1_qtr_ce_change` | `sign(x) * log(1 + abs(x))` of `qtr_ce_change`: a log that keeps the sign. |
 | `ce_growth` | `log1_incurred - log(1 + first_ce)`: growth since the first estimate. |
 | covariates | Groups B to E. |
+| **The future**, the same on every row of a claim: |  |
+| `settlement_time`, `settlement_period` | When the claim settles: its last transaction, and that quarter. |
+| `setldel` | SPLICE’s settlement delay, from notification to settlement. |
+| `ultimate` | Everything the claim pays: its final `cumpaid`, and its final `incurred`. |
+| `claim_size_uninflated` | SPLICE’s `claim_size`: the size drawn before any inflation. |
 
-Some things to know before modelling with it:
+> **WARNING:**
+>
+> Every other column uses only what was known at the end of the row’s quarter, so the rows up to a valuation are exactly the claims as known then. The last five are each claim’s ending, copied to every row. Use them to choose rows and to score a forecast; never give them to a model.
 
-- **The forecast rows are the open claims’ rows at the valuation**: `quarter == 40` and `settled == FALSE`. The rows for a claim’s earlier quarters describe its past.
-- **Dates appear only as delays.** `quarter` and `occurrence_period` are keys, not features. A model given the calendar quarter learns a trend it must extrapolate past the valuation, and in a time-split fit, the occurrence quarter of a training claim says mostly how fast it settled.
-- **Time since the last payment** runs from notification before the first payment. Filled with 0 instead, it would equal the calendar date on every claim not yet paid, and smuggle the date back in.
-- **A claim’s target**, its ultimate cost, comes from `ActualOutstanding(by = "claim")` (below) when scoring. When fitting, it is known only for claims that settled by the valuation, which settled early and so are smaller than the claims still open: training on settled claims alone is biased toward small claims.
+### Splitting at a valuation
 
-## Triangles
-
-`BuildTriangle()` gives a paid or incurred triangle in long form: one row per occurrence quarter and development quarter up to the valuation, every cell present, with `incremental` and `cumulative`. The incurred triangle carries settled claims at their final paid amount.
+One way to set up a claim-level model at quarter 40: train on the claims settled by then, whose ultimate was known at the valuation, and forecast the claims still open.
 
 ## R
 
 ``` r
-paid = BuildTriangle(data, valuation = 40, type = "paid")
+v = 40
+known = snapshot[quarter <= v]                     # everything known at the valuation
+train = known[settlement_period <= v]              # claims whose ultimate was known by then
+holdout = known[quarter == v & settled == FALSE]   # the open claims, as they stood at the valuation
+head(holdout[, .(claim_id, quarter, cumpaid, OCL, ultimate)])
+```
+
+    Key: <claim_id>
+       claim_id quarter   cumpaid       OCL ultimate
+          <int>   <int>     <num>     <num>    <num>
+    1:       16      40  45572.40 591785.51 505285.2
+    2:       64      40 806018.79  59858.13 857849.6
+    3:       79      40 716547.61  86064.63 802612.2
+    4:      316      40 293514.43  27969.41 321483.8
+    5:      330      40  61509.17 624915.06 561589.1
+    6:      430      40  35187.82 197774.77 222227.2
+
+## pandas
+
+``` python
+v = 40
+known_pd = snapshot_pd[snapshot_pd["quarter"] <= v]
+train_pd = known_pd[known_pd["settlement_period"] <= v]
+holdout_pd = known_pd[(known_pd["quarter"] == v) & ~known_pd["settled"]]
+holdout_pd[["claim_id", "quarter", "cumpaid", "OCL", "ultimate"]].head(6)
+```
+
+          claim_id  quarter    cumpaid        OCL   ultimate
+    211         16       40   45572.40  591785.51  505285.21
+    751         64       40  806018.79   59858.13  857849.57
+    905         79       40  716547.61   86064.63  802612.24
+    3574       316       40  293514.43   27969.41  321483.84
+    3760       330       40   61509.17  624915.06  561589.14
+    5032       430       40   35187.82  197774.77  222227.25
+
+## polars
+
+``` python
+v = 40
+known_pl = snapshot_pl.filter(snapshot_pl["quarter"] <= v)
+train_pl = known_pl.filter(known_pl["settlement_period"] <= v)
+holdout_pl = known_pl.filter((known_pl["quarter"] == v) & ~known_pl["settled"])
+holdout_pl.select("claim_id", "quarter", "cumpaid", "OCL", "ultimate").head(6)
+```
+
+shape: (6, 5)
+
+| claim_id | quarter | cumpaid   | OCL       | ultimate  |
+|----------|---------|-----------|-----------|-----------|
+| i64      | i64     | f64       | f64       | f64       |
+| 16       | 40      | 45572.4   | 591785.51 | 505285.21 |
+| 64       | 40      | 806018.79 | 59858.13  | 857849.57 |
+| 79       | 40      | 716547.61 | 86064.63  | 802612.24 |
+| 316      | 40      | 293514.43 | 27969.41  | 321483.84 |
+| 330      | 40      | 61509.17  | 624915.06 | 561589.14 |
+| 430      | 40      | 35187.82  | 197774.77 | 222227.25 |
+
+The training rows describe 5,955 settled claims in 46,829 quarters. The hold-out is the 1,741 claims open at quarter 40: forecast each from its row, and score against its `ultimate`, which no one knew then. The snapshot runs on to quarter 92; the rows after the valuation show how each open claim actually developed, for a model that forecasts quarter by quarter.
+
+Some things to know before modelling with it:
+
+- **`ultimate` is a target only for claims settled by the valuation.** On a claim still open, it is the answer.
+- **Training on settled claims alone is biased toward small claims.** The claims settled by the valuation settled early, and so are smaller than the claims still open: here their median ultimate is \$136,179, against \$361,668 for the open claims.
+- **Dates are in the table: use them with care.** `quarter`, `occurrence_period`, `occurrence_time` and `notification_time` are calendar dates. A model given the calendar quarter learns a trend it must extrapolate past the valuation, and in a time-split fit the occurrence date of a training claim says mostly how fast it settled. The delays carry the same timing without the trend.
+- **Time since the last payment** runs from notification before the first payment. Filled with 0 instead, it would equal the calendar date on every claim not yet paid, and smuggle the date back in.
+- **The changes in the case estimate** (`ce_direction`, `n_ce_changes`, `n_ce_up`, `n_ce_down`) come from `incurred.csv`’s own `incurred`, which a payment never moves. `incurred` in the snapshot is paid plus case estimate in whole cents, so `qtr_ce_change` can be a cent or two off zero in a quarter with only payments (at most \$0.01 in this data set).
+
+## Triangles
+
+`build_triangle()` gives a paid or incurred triangle in long form: one row per occurrence quarter and development quarter up to the valuation, every cell present, with `incremental` and `cumulative`. The incurred triangle carries settled claims at their final paid amount.
+
+## R
+
+``` r
+paid = build_triangle(data, valuation = 40, type = "paid")
 head(paid)
 ```
 
@@ -379,7 +478,7 @@ shape: (5, 6)
 
 ## What actually happened: scoring a forecast
 
-`ActualOutstanding()` is the answer: the payments actually made after the valuation, by occurrence quarter or by claim. It is the only helper that reads past the valuation, so keep it out of anything that fits a model. Claims occurring after the valuation are left out.
+`actual_outstanding()` is the answer: the payments actually made after the valuation, by occurrence quarter or by claim. It is all hold-out, so keep it out of anything that fits a model. Claims occurring after the valuation are left out. Unlike the snapshot’s hold-out above, it includes the claims not yet reported at the valuation, the IBNR.
 
 - `by = "occurrence"` gives one row per occurrence quarter: the counts of reported and unreported claims, paid to date, the case estimate, the outstanding on reported claims, the outstanding on claims not yet reported (the IBNR), their total and the ultimate.
 - `by = "claim"` gives one row per claim reported by the valuation: paid to date, case estimate, outstanding and ultimate.
@@ -387,7 +486,7 @@ shape: (5, 6)
 ## R
 
 ``` r
-actual = ActualOutstanding(data, valuation = 40, by = "occurrence")
+actual = actual_outstanding(data, valuation = 40, by = "occurrence")
 tail(actual)
 ```
 
@@ -410,7 +509,7 @@ tail(actual)
     6:             10663172               63069520    73732692 73854095
 
 ``` r
-by_claim = ActualOutstanding(data, valuation = 40, by = "claim")
+by_claim = actual_outstanding(data, valuation = 40, by = "claim")
 head(by_claim)
 ```
 

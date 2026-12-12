@@ -284,8 +284,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <div id="quarto-announcement" data-announcement-id="c3598384dea2fdc1e8b0a3796b142e8a" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p>This is a work in progress, treat all results as draft</p>
+    <div id="quarto-announcement" data-announcement-id="425ccb34d640a3dbe9cb721981f54bb1" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft and subject to change</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
@@ -448,6 +448,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><strong>Time is in quarters</strong>, measured continuously from the start of the first occurrence quarter. Time 3.2 is a fifth of the way through quarter 4: <strong>quarter <em>q</em> is the interval (<em>q</em> - 1, <em>q</em>]</strong>, and a <code>_period</code> column is the <code>ceiling()</code> of its time. Delays (<code>notidel</code>, <code>setldel</code>, <code>payment_delay</code>, <code>txn_delay</code>) are in quarters too.</li>
 <li><strong>Money is in dollars at a reference claim size of 200,000</strong> (SynthETIC’s <code>ref_claim</code>), rounded to the cent. <code>payment_inflated</code> is the amount actually paid; <code>claim_size</code> and <code>payment_size</code> are in constant dollars, before inflation (base and superimposed). The case-estimate columns (<code>incurred</code>, <code>OCL</code>, <code>cumpaid</code>) are in paid (inflated) dollars.</li>
+<li><strong>Every data set was simulated with SPLICE 1.1.2 and SynthETIC 1.1.2</strong> (each zip’s <code>metadata.json</code> below records the versions). Other versions may give different data from the same seed.</li>
 <li><strong>The CSVs are rounded</strong>: money to the cent and every other number to 6 decimal places, which makes the zips about 40% smaller. So they differ from SPLICE’s own output by less than a cent, a loading of exactly 1 can read 0.9999999, and sums that are exact in SPLICE can be a few cents out (table below). The rounding moves no time across a quarter end.</li>
 </ul>
 </section>
@@ -695,7 +696,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="what-the-helpers-add" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-helpers-add">What the helpers add</h2>
-<p><code>ReadSplice()</code> adds <code>claim_id</code>, numbering claims in the order they were notified, to all three tables. <code>CutAtValuation()</code> drops <code>claim_no</code> (whose gaps would reveal how many claims are not yet reported) and the columns no one could know at the valuation: <code>claim_size</code> everywhere, <code>setldel</code> and <code>no_payment</code> from the claims, <code>payment_size</code> from the payments. It adds <code>notification_time</code>, <code>notification_period</code>, <code>settled</code> and <code>settlement_time</code> (empty while the claim is open). See <a href="./reserving.html">using the data for reserving</a> for the quarterly snapshot and triangles.</p>
+<p><code>read_splice()</code> adds <code>claim_id</code>, numbering claims in the order they were notified, to all three tables. <code>cut_at_valuation()</code> drops <code>claim_no</code> (whose gaps would reveal how many claims are not yet reported) and the columns no one could know at the valuation: <code>claim_size</code> everywhere, <code>setldel</code> and <code>no_payment</code> from the claims, <code>payment_size</code> from the payments. It adds <code>notification_time</code>, <code>notification_period</code>, <code>settled</code> and <code>settlement_time</code> (empty while the claim is open). The helpers add money in whole cents and return dollars, so R, pandas and polars agree exactly; the snapshot’s <code>incurred</code> is paid to date plus case estimate, which can differ from the CSV’s <code>incurred</code> by a cent or two. <code>build_quarterly_snapshot()</code> keeps each claim’s future instead, in five columns, for choosing hold-outs and scoring. See <a href="./reserving.html">using the data for reserving</a> for the quarterly snapshot and triangles.</p>
 </section>
 <section id="metadata.json" class="level2">
 <h2 class="anchored" data-anchor-id="metadata.json">metadata.json</h2>

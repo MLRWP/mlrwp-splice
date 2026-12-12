@@ -1,5 +1,8 @@
 ---
 title: "SPLICE data sets for reserving research"
+date-modified: today
+language:
+  title-block-modified: "Last updated"
 ---
 
 {{< include _setup.qmd >}}
@@ -39,6 +42,35 @@ and packages the results. Please cite their papers whenever you use the data:
   100, 296-308. [doi:10.1016/j.insmatheco.2021.06.004](https://doi.org/10.1016/j.insmatheco.2021.06.004).
   [CRAN](https://CRAN.R-project.org/package=SynthETIC).
 
+## Versions and rounding
+
+```{r}
+#| label: versions
+#| include: false
+meta = lapply(file.path(data_dir, paste0(catalogue$id, ".zip")), function(z) {
+  jsonlite::fromJSON(unzip(z, "metadata.json", exdir = tempfile()))
+})
+versions = unique(rbindlist(lapply(meta, function(m) as.data.table(m$versions))))
+rounding = unique(rbindlist(lapply(meta, function(m) m$csv_rounding[c("money_digits", "other_digits")])))
+stopifnot(nrow(versions) == 1, nrow(rounding) == 1)
+```
+
+::: {.callout-important}
+## Made with SPLICE `r versions$SPLICE` and SynthETIC `r versions$SynthETIC`, and rounded
+
+- **Versions.** Every data set was simulated with **SPLICE `r versions$SPLICE`** and **SynthETIC
+  `r versions$SynthETIC`**, in R `r versions$R` with data.table `r versions[["data.table"]]`.
+  Each zip's `metadata.json` records them. Other versions of SPLICE or SynthETIC may simulate
+  different data from the same seed, so use these to reproduce a data set exactly. SynthETIC
+  1.1.1 and earlier cannot reproduce covariates from a seed at all (see [traps](traps.qmd)).
+- **Rounding.** The CSVs are rounded to keep the zips small: money to the cent, every other number
+  to `r rounding$other_digits` decimal places. They differ from SPLICE's own output by less than a
+  cent, and totals that are exact in SPLICE can be a few cents out; no time moves across a quarter
+  end. The helpers add money in whole cents, so R, pandas and polars agree exactly, and compute a
+  claim's incurred as paid to date plus case estimate, which can differ from the CSV's `incurred`
+  by a cent or two. The [data dictionary](data-dictionary.qmd) has the details.
+:::
+
 ## What this website provides
 
 - **`r n_sets` data sets** in `r n_groups` groups (below). Each is one zip of SPLICE's three tables
@@ -47,18 +79,19 @@ and packages the results. Please cite their papers whenever you use the data:
 - **The R code that makes them**, so you can reproduce any set exactly or simulate your own. It
   does two things SPLICE's own `generate_data()` cannot: switch economic inflation off while
   keeping superimposed inflation, and use a single covariate.
-- **Helpers in R, pandas and polars** that read a data set, cut it at a valuation date, build a
-  quarterly snapshot of each claim with claim-history features, build paid and incurred triangles,
-  and give the actual outstanding to score a forecast against. The three give identical results.
+- **Helpers in R, pandas and polars** that read a data set, cut it at a valuation date for
+  training, build a quarterly snapshot of each claim over its whole life with claim-history
+  features, build paid and incurred triangles, and give the actual outstanding to score a forecast
+  against. The three give identical results.
 - **This site**, which explains SPLICE to a new user and shows each step in all three languages.
 
 ::: {.callout-warning}
 ## The files hold the future
 
 Each data set holds every claim's full history, to settlement, including payments long after the
-last accident quarter. For realistic models, cut the data at a
-valuation date first, and score against what happened after it: the [quick start](quick-start.qmd)
-shows how.
+last accident quarter. That future is the hold-out: for realistic models, split the data at a
+valuation date, train only on what was known then, and score against what happened after it. The
+[quick start](quick-start.qmd) shows how.
 :::
 
 ## The data sets
@@ -117,7 +150,12 @@ Here is a suggested order to explore the data sets:
 
 ## Quarterly snapshots
 
-Each data zip also includes a quarterly snapshot of each claim, with the claim-level features that can be derived from the claim history. The helper functions will create these snapshots for you if you wish to simulate additional SPLICE data sets. An example of the data and the columns is shown [here](/reserving.html#a-quarterly-snapshot-of-each-claim)
+The zips hold SPLICE's three tables; the helpers turn them into a quarterly snapshot of each claim.
+`build_quarterly_snapshot()`, the same in R, pandas and polars, gives one row per claim per quarter
+from notification to settlement, with the claim-level features that can be derived from its
+history, and the claim's future for choosing hold-outs and scoring. It works the same on any data
+set, including ones you simulate yourself. An example of the data and the columns is in [using the
+data for reserving](reserving.qmd#a-quarterly-snapshot-of-each-claim).
 
 
 ## Licence

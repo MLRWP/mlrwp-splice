@@ -6,7 +6,7 @@ Things that have gone wrong, silently or with a misleading message, in simulatin
 
 ### The files hold the future
 
-Every claim’s full history to settlement is in the files. Fitting to a whole file, or to any table not cut at the valuation, uses information no one has at the valuation date. Cut first (`CutAtValuation()`), and keep the actual outstanding (`ActualOutstanding()`) out of anything that fits a model.
+Every claim’s full history to settlement is in the files: that is the hold-out a forecast is scored against. Fitting to a whole file, or to any table not cut at the valuation, uses information no one has at the valuation date. Build training data with `cut_at_valuation()`, or from the quarterly snapshot’s rows up to the valuation without its five future columns (`settlement_time`, `settlement_period`, `setldel`, `ultimate`, `claim_size_uninflated`). Keep those columns and the actual outstanding (`actual_outstanding()`) out of anything that fits a model.
 
 ### Claim numbers give away the unreported claims
 
@@ -33,7 +33,7 @@ The CSVs are rounded to the cent and 6 decimal places, so `incurred` can differ 
 
 ### Dividing money in polars
 
-polars divides a column by a constant by multiplying by its reciprocal, which is not always the same as dividing. Cents to dollars:
+polars divides a column by a constant by multiplying by its reciprocal, which is not always the same as dividing. to_cents to dollars:
 
 ``` python
 import numpy as np
@@ -66,11 +66,11 @@ if (is.null(base_inflation_vector)) {
 
 ### generate_data() has no inflation argument
 
-SPLICE’s `generate_data()` always uses the complexity’s own economic inflation, 2% a year on complexities 2 to 5, so it cannot simulate them without it. `SimulateSplice()` takes a `base_rate` argument instead; every data set here except group F was simulated with it set to 0.
+SPLICE’s `generate_data()` always uses the complexity’s own economic inflation, 2% a year on complexities 2 to 5, so it cannot simulate them without it. `simulate_splice()` takes a `base_rate` argument instead; every data set here except group F was simulated with it set to 0.
 
 ### The inflation vector is counted in quarters
 
-Its length is `floor(n_periods * time_unit * 4) * 2` (twice the number of quarters in the occurrence periods), not the number of periods. On quarterly periods that is `2 * n_periods`; on annual periods, `8 * n_periods`. `InflationLength()` gives it. A wrong length stops with an error rather than giving wrong data.
+Its length is `floor(n_periods * time_unit * 4) * 2` (twice the number of quarters in the occurrence periods), not the number of periods. On quarterly periods that is `2 * n_periods`; on annual periods, `8 * n_periods`. `inflation_length()` gives it. A wrong length stops with an error rather than giving wrong data.
 
 ### One covariate fails with a misleading error
 
@@ -78,11 +78,11 @@ A SynthETIC covariates object with a single factor fails with
 
     Covariates data is missing covariate factors.
 
-although the data has its factor: with one factor, the table of level combinations collapses to a vector and loses the factor’s name. Add a second factor with a single level, which every claim takes and so changes nothing. `BuildSingleCovariate()` adds one, named `dummy`, and `AttachCovariates()` drops it again.
+although the data has its factor: with one factor, the table of level combinations collapses to a vector and loses the factor’s name. Add a second factor with a single level, which every claim takes and so changes nothing. `build_single_covariate()` adds one, named `dummy`, and `attach_covariates()` drops it again.
 
 ### The seed was discarded with covariates (SynthETIC 1.1.1 and earlier)
 
-Up to SynthETIC 1.1.1, simulating covariates re-seeded the random number generator from the clock, so any simulation with covariates was irreproducible: two runs with the same seed gave different data, with no warning. SynthETIC 1.1.2 (August 2026) fixed it; this site was built with 1.1.2. Check `packageVersion("SynthETIC")` before relying on a seed with covariates; `SimulateSplice()` refuses covariates under an older version. `CheckReproducible()` runs a simulation twice and compares every table, and is the only check that catches this kind of failure.
+Up to SynthETIC 1.1.1, simulating covariates re-seeded the random number generator from the clock, so any simulation with covariates was irreproducible: two runs with the same seed gave different data, with no warning. SynthETIC 1.1.2 (August 2026) fixed it; this site was built with 1.1.2. Check `packageVersion("SynthETIC")` before relying on a seed with covariates; `simulate_splice()` refuses covariates under an older version. `check_reproducible()` runs a simulation twice and compares every table, and is the only check that catches this kind of failure.
 
 ### “More than 3% of the payments were outside the bound”
 

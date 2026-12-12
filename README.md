@@ -24,12 +24,24 @@ Please cite their papers whenever you use the data:
   individual insurance claim simulator with feature control. *Insurance: Mathematics and Economics*
   100, 296-308. <https://doi.org/10.1016/j.insmatheco.2021.06.004>
 
+## Versions and rounding
+
+- **Every data set was simulated with SPLICE 1.1.2 and SynthETIC 1.1.2**, in R 4.5.3 with
+  data.table 1.18.6.1; each zip's `metadata.json` records them. Other versions may simulate
+  different data from the same seed, so use these to reproduce a data set exactly. SynthETIC 1.1.1
+  and earlier cannot reproduce covariates from a seed at all.
+- **The CSVs are rounded**: money to the cent, every other number to 6 decimal places. They differ
+  from SPLICE's own output by less than a cent, and totals that are exact in SPLICE can be a few
+  cents out. The helpers add money in whole cents, so R, pandas and polars agree exactly, and
+  compute incurred as paid to date plus case estimate, which can differ from the CSV's `incurred`
+  by a cent or two.
+
 ## First: the files hold the future
 
 Each data set holds every claim's full history to settlement, including payments long after the
-last accident quarter. A model fitted to a whole file has seen the answer. Cut the data at a
-valuation date first, fit to what was known then, and score against what happened after it. The
-helpers below do each step.
+last accident quarter. That future is the hold-out: a model fitted to a whole file has seen the
+answer. Split the data at a valuation date, train only on what was known then, and score against
+what happened after it. The helpers below do each step.
 
 ## Quick start
 
@@ -43,11 +55,11 @@ column names) and `metadata.json`. The helpers download a zip by its id, check i
 ```r
 library(data.table)
 source("reserving_functions.R")
-data = ReadSplice("c5_s42_n200_inf0_cov3")
-cut = CutAtValuation(data, valuation = 40)            # what is known at the end of quarter 40
-quarterly = BuildQuarterly(data, valuation = 40)      # one row per claim per quarter, with history features
-paid = BuildTriangle(data, valuation = 40, type = "paid")
-actual = ActualOutstanding(data, valuation = 40)      # what was actually paid after quarter 40
+data = read_splice("c5_s42_n200_inf0_cov3")
+cut = cut_at_valuation(data, valuation = 40)            # training data: what is known at the end of quarter 40
+snapshot = build_quarterly_snapshot(data)               # one row per claim per quarter to settlement, future included
+paid = build_triangle(data, valuation = 40, type = "paid")
+actual = actual_outstanding(data, valuation = 40)      # hold-out: what was actually paid after quarter 40
 ```
 
 **pandas** ([`python/splice_pandas.py`](python/splice_pandas.py); needs pandas and numpy)
@@ -56,7 +68,7 @@ actual = ActualOutstanding(data, valuation = 40)      # what was actually paid a
 import splice_pandas as sp
 data = sp.read_splice("c5_s42_n200_inf0_cov3")
 cut = sp.cut_at_valuation(data, valuation=40)
-quarterly = sp.build_quarterly(data, valuation=40)
+snapshot = sp.build_quarterly_snapshot(data)
 actual = sp.actual_outstanding(data, valuation=40)
 ```
 
@@ -66,11 +78,14 @@ actual = sp.actual_outstanding(data, valuation=40)
 import splice_polars as sl
 data = sl.read_splice("c5_s42_n200_inf0_cov3")
 cut = sl.cut_at_valuation(data, valuation=40)
-quarterly = sl.build_quarterly(data, valuation=40)
+snapshot = sl.build_quarterly_snapshot(data)
 actual = sl.actual_outstanding(data, valuation=40)
 ```
 
-The three give identical results; [`checks_helpers.R`](checks_helpers.R) requires it. Versions are
+The files hold every claim's future, which is the hold-out: train only on what was known at the
+valuation (the cut, or the snapshot's rows up to it without its five future columns), and score
+against what came after. The three give identical results; [`checks_helpers.R`](checks_helpers.R)
+requires it. Versions are
 in [`python/requirements.txt`](python/requirements.txt).
 
 ## The data sets
@@ -112,7 +127,7 @@ Rscript build_catalogue.R                                                      #
 ```
 
 Needs R with data.table, SPLICE 1.1.2, SynthETIC 1.1.2 or later, digest, jsonlite and here. The
-simulation (`SimulateSplice()` in [`R/splice_functions.R`](R/splice_functions.R)) follows SPLICE's
+simulation (`simulate_splice()` in [`R/splice_functions.R`](R/splice_functions.R)) follows SPLICE's
 `generate_data()`, and adds what it cannot do: switch economic inflation off while keeping
 superimposed inflation, and use a single covariate. Each zip's `metadata.json` holds a SHA-256 of
 each CSV, so you can check a re-simulation against the published data. See the website's

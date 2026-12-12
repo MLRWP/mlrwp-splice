@@ -284,8 +284,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <div id="quarto-announcement" data-announcement-id="c3598384dea2fdc1e8b0a3796b142e8a" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p>This is a work in progress, treat all results as draft</p>
+    <div id="quarto-announcement" data-announcement-id="425ccb34d640a3dbe9cb721981f54bb1" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft and subject to change</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
@@ -460,7 +460,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="using-the-data">Using the data</h2>
 <section id="the-files-hold-the-future" class="level3">
 <h3 class="anchored" data-anchor-id="the-files-hold-the-future">The files hold the future</h3>
-<p>Every claim’s full history to settlement is in the files. Fitting to a whole file, or to any table not cut at the valuation, uses information no one has at the valuation date. Cut first (<code>CutAtValuation()</code>), and keep the actual outstanding (<code>ActualOutstanding()</code>) out of anything that fits a model.</p>
+<p>Every claim’s full history to settlement is in the files: that is the hold-out a forecast is scored against. Fitting to a whole file, or to any table not cut at the valuation, uses information no one has at the valuation date. Build training data with <code>cut_at_valuation()</code>, or from the quarterly snapshot’s rows up to the valuation without its five future columns (<code>settlement_time</code>, <code>settlement_period</code>, <code>setldel</code>, <code>ultimate</code>, <code>claim_size_uninflated</code>). Keep those columns and the actual outstanding (<code>actual_outstanding()</code>) out of anything that fits a model.</p>
 </section>
 <section id="claim-numbers-give-away-the-unreported-claims" class="level3">
 <h3 class="anchored" data-anchor-id="claim-numbers-give-away-the-unreported-claims">Claim numbers give away the unreported claims</h3>
@@ -488,7 +488,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="dividing-money-in-polars" class="level3">
 <h3 class="anchored" data-anchor-id="dividing-money-in-polars">Dividing money in polars</h3>
-<p>polars divides a column by a constant by multiplying by its reciprocal, which is not always the same as dividing. Cents to dollars:</p>
+<p>polars divides a column by a constant by multiplying by its reciprocal, which is not always the same as dividing. to_cents to dollars:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
@@ -517,21 +517,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="generate_data-has-no-inflation-argument" class="level3">
 <h3 class="anchored" data-anchor-id="generate_data-has-no-inflation-argument">generate_data() has no inflation argument</h3>
-<p>SPLICE’s <code>generate_data()</code> always uses the complexity’s own economic inflation, 2% a year on complexities 2 to 5, so it cannot simulate them without it. <code>SimulateSplice()</code> takes a <code>base_rate</code> argument instead; every data set here except group F was simulated with it set to 0.</p>
+<p>SPLICE’s <code>generate_data()</code> always uses the complexity’s own economic inflation, 2% a year on complexities 2 to 5, so it cannot simulate them without it. <code>simulate_splice()</code> takes a <code>base_rate</code> argument instead; every data set here except group F was simulated with it set to 0.</p>
 </section>
 <section id="the-inflation-vector-is-counted-in-quarters" class="level3">
 <h3 class="anchored" data-anchor-id="the-inflation-vector-is-counted-in-quarters">The inflation vector is counted in quarters</h3>
-<p>Its length is <code>floor(n_periods * time_unit * 4) * 2</code> (twice the number of quarters in the occurrence periods), not the number of periods. On quarterly periods that is <code>2 * n_periods</code>; on annual periods, <code>8 * n_periods</code>. <code>InflationLength()</code> gives it. A wrong length stops with an error rather than giving wrong data.</p>
+<p>Its length is <code>floor(n_periods * time_unit * 4) * 2</code> (twice the number of quarters in the occurrence periods), not the number of periods. On quarterly periods that is <code>2 * n_periods</code>; on annual periods, <code>8 * n_periods</code>. <code>inflation_length()</code> gives it. A wrong length stops with an error rather than giving wrong data.</p>
 </section>
 <section id="one-covariate-fails-with-a-misleading-error" class="level3">
 <h3 class="anchored" data-anchor-id="one-covariate-fails-with-a-misleading-error">One covariate fails with a misleading error</h3>
 <p>A SynthETIC covariates object with a single factor fails with</p>
 <pre><code>Covariates data is missing covariate factors.</code></pre>
-<p>although the data has its factor: with one factor, the table of level combinations collapses to a vector and loses the factor’s name. Add a second factor with a single level, which every claim takes and so changes nothing. <code>BuildSingleCovariate()</code> adds one, named <code>dummy</code>, and <code>AttachCovariates()</code> drops it again.</p>
+<p>although the data has its factor: with one factor, the table of level combinations collapses to a vector and loses the factor’s name. Add a second factor with a single level, which every claim takes and so changes nothing. <code>build_single_covariate()</code> adds one, named <code>dummy</code>, and <code>attach_covariates()</code> drops it again.</p>
 </section>
 <section id="the-seed-was-discarded-with-covariates-synthetic-1.1.1-and-earlier" class="level3">
 <h3 class="anchored" data-anchor-id="the-seed-was-discarded-with-covariates-synthetic-1.1.1-and-earlier">The seed was discarded with covariates (SynthETIC 1.1.1 and earlier)</h3>
-<p>Up to SynthETIC 1.1.1, simulating covariates re-seeded the random number generator from the clock, so any simulation with covariates was irreproducible: two runs with the same seed gave different data, with no warning. SynthETIC 1.1.2 (August 2026) fixed it; this site was built with 1.1.2. Check <code>packageVersion("SynthETIC")</code> before relying on a seed with covariates; <code>SimulateSplice()</code> refuses covariates under an older version. <code>CheckReproducible()</code> runs a simulation twice and compares every table, and is the only check that catches this kind of failure.</p>
+<p>Up to SynthETIC 1.1.1, simulating covariates re-seeded the random number generator from the clock, so any simulation with covariates was irreproducible: two runs with the same seed gave different data, with no warning. SynthETIC 1.1.2 (August 2026) fixed it; this site was built with 1.1.2. Check <code>packageVersion("SynthETIC")</code> before relying on a seed with covariates; <code>simulate_splice()</code> refuses covariates under an older version. <code>check_reproducible()</code> runs a simulation twice and compares every table, and is the only check that catches this kind of failure.</p>
 </section>
 <section id="more-than-3-of-the-payments-were-outside-the-bound" class="level3">
 <h3 class="anchored" data-anchor-id="more-than-3-of-the-payments-were-outside-the-bound">“More than 3% of the payments were outside the bound”</h3>

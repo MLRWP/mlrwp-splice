@@ -32,7 +32,7 @@ dash_to_linetype = c(solid = "solid", dot = "dotted", dash = "dashed", dashdot =
 #               light to dark in model order, for an ordered ladder (M1 -> M9) where the order
 #               itself is the message
 #   gradient_ends  light and dark ends of the gradient (the light end keeps >= 2:1 on white)
-ReservingStyle = function(series, actual = "Actual", benchmarks = intersect(series, names(benchmark_dash)),
+reserving_style = function(series, actual = "Actual", benchmarks = intersect(series, names(benchmark_dash)),
                           palette = c("diverging", "gradient"), gradient_ends = c("#86b6ef", "#0d366b")) {
   palette = match.arg(palette)
   stopifnot(actual %in% series, !anyDuplicated(series))
@@ -65,14 +65,14 @@ ReservingStyle = function(series, actual = "Actual", benchmarks = intersect(seri
 ## ---- periods ----
 # Calendar period from accident and development period. dev_base is the development index of the
 # accident period itself: 0 if development counts from 0, 1 if from 1. State which, on the axis.
-CalendarPeriod = function(accident, development, dev_base = 1) accident + development - dev_base
+calendar_period = function(accident, development, dev_base = 1) accident + development - dev_base
 
 # Totals along each axis. `d` is LONG: one row per cell (or claim) and series, with a `value` column,
 # a `series` column, an optional `view` column (a dropdown entry: portfolio, data set, ...), and one
 # column per axis named in `axes`. Returns axis, period, series, value [, view].
 #   axes  named: display title = column, e.g. c("Accident quarter" = "acc", "Development quarter" = "dev",
 #         "Calendar quarter" = "cal")
-PeriodTotals = function(d, axes) {
+period_totals = function(d, axes) {
   keys = c(intersect("view", names(d)), "series")
   rbindlist(lapply(names(axes), function(a) {
     d[, .(value = sum(value)), by = c(keys, period = axes[[a]])][, axis := a]
@@ -80,10 +80,10 @@ PeriodTotals = function(d, axes) {
 }
 
 # Actual / expected per period for each non-actual series, with `share`, the period's share of the
-# actual dollars on its axis (ReservingPlot shows it on hover). Periods holding less than min_share of
+# actual dollars on its axis (reserving_plot shows it on hover). Periods holding less than min_share of
 # the actual dollars are dropped: a band with 0.1% of the dollars can show any ratio at all. Always
 # show the dollar plot beside an A/E plot.
-AeTotals = function(pt, actual = "Actual", min_share = 0.005) {
+ae_totals = function(pt, actual = "Actual", min_share = 0.005) {
   keys = intersect(c("view", "axis", "period"), names(pt))
   act = pt[series == actual, c(keys, "value"), with = FALSE]
   setnames(act, "value", "actual")
@@ -96,16 +96,16 @@ AeTotals = function(pt, actual = "Actual", min_share = 0.005) {
 ## ---- interactive ----
 # One panel per axis, one line per series. Clicking a legend entry shows or hides that series in
 # every panel; double-clicking isolates it. Hover shows every visible series at that period.
-#   pt         PeriodTotals() or AeTotals() output (with AeTotals, hover adds each period's share of the
+#   pt         period_totals() or ae_totals() output (with ae_totals, hover adds each period's share of the
 #              actual dollars)
-#   style      ReservingStyle() output, covering every series in pt
+#   style      reserving_style() output, covering every series in pt
 #   initial    "all": every series drawn; "actual": only the actuals drawn, the rest listed in the
 #              legend to click on (better with many models)
 #   scale      divide values by this (1e6 for $m); y_title says so
 #   ref        a horizontal reference line (1 for an A/E plot)
 #   valuation  a vertical line at this calendar period, on the axis whose title contains "alendar"
 #   ncol       panels per row
-ReservingPlot = function(pt, style, y_title = "Paid ($m)", scale = 1e6, initial = c("all", "actual"),
+reserving_plot = function(pt, style, y_title = "Paid ($m)", scale = 1e6, initial = c("all", "actual"),
                          ref = NULL, valuation = NULL, ncol = 2, height = 650, digits = 1) {
   initial = match.arg(initial)
   stopifnot(all(unique(pt$series) %in% style$series))
@@ -117,7 +117,7 @@ ReservingPlot = function(pt, style, y_title = "Paid ($m)", scale = 1e6, initial 
                  if ("share" %in% names(pt)) " (period holds %{customdata:.1%} of actual)" else "", "<extra></extra>")
 
   meta = list() # one entry per trace, in the order traces are added: the dropdown needs this
-  Visible = function(v, s) {
+  visible_state = function(v, s) {
     if (is.na(v)) TRUE else if (v != 1) FALSE else if (initial == "actual" && s != actual) "legendonly" else TRUE
   }
   plots = lapply(axes, function(a) {
@@ -133,7 +133,7 @@ ReservingPlot = function(pt, style, y_title = "Paid ($m)", scale = 1e6, initial 
       meta[[length(meta) + 1]] <<- list(view = v, series = s, group = group)
       args = list(pl, x = d$period, y = d$value / scale, type = "scatter", mode = "lines", name = s,
                   legendgroup = group, legendrank = match(s, style$series), showlegend = first,
-                  visible = Visible(v, s), hovertemplate = hover,
+                  visible = visible_state(v, s), hovertemplate = hover,
                   line = list(color = st$colour, dash = st$dash, width = st$width))
       if ("share" %in% names(d)) args$customdata = d$share
       # Markers only on the actuals; plotly warns about a marker on a lines-only trace
@@ -160,9 +160,13 @@ ReservingPlot = function(pt, style, y_title = "Paid ($m)", scale = 1e6, initial 
                                    yanchor = "bottom", showarrow = FALSE, font = list(size = 15))))
   })
 
+  # The top margin keeps the top row's panel titles clear of plotly's toolbar, which sits in it at the
+  # top right; the toolbar loses the logo and the selection tools, which do nothing here.
   p = subplot(plots, nrows = ceiling(length(axes) / ncol), titleY = TRUE, margin = c(0.05, 0.05, 0.08, 0.08)) |>
     layout(hovermode = "x unified", legend = list(tracegroupgap = 0, title = list(text = "Click to show / hide")),
-           paper_bgcolor = "#ffffff", plot_bgcolor = "#ffffff", font = list(color = "#222222"))
+           margin = list(t = 70), paper_bgcolor = "#ffffff", plot_bgcolor = "#ffffff",
+           font = list(color = "#222222")) |>
+    config(displaylogo = FALSE, modeBarButtonsToRemove = c("select2d", "lasso2d"))
   if (length(views) > 1) {
     buttons = lapply(seq_along(views), function(v) {
       visible = lapply(meta, function(m) if (is.na(m$view)) TRUE else if (m$view != v) FALSE else

@@ -3,9 +3,11 @@
 The same functions as R/reserving_functions.R and python/splice_polars.py, which give identical
 results (checks_helpers.R). Copy this one file into a project; it needs pandas and numpy only.
 
-    from splice_pandas import read_splice, cut_at_valuation, build_quarterly, build_triangle, actual_outstanding
+    from splice_pandas import (read_splice, cut_at_valuation, build_quarterly_snapshot, build_triangle,
+                               actual_outstanding)
     data = read_splice("c5_s42_n1500_inf0_cov0")
-    quarterly = build_quarterly(data, valuation=40)
+    train = cut_at_valuation(data, valuation=40)      # what is known at the end of quarter 40
+    snapshot = build_quarterly_snapshot(data)         # every claim's whole life, future included
 
 Conventions:
   - Time is in quarters. Quarter q is the interval (q - 1, q]; a valuation at quarter v is the end of
@@ -165,51 +167,67 @@ def cut_at_valuation(data, valuation):
 # The quarterly snapshot -----------------------------------------------------------------------
 
 
-def build_quarterly(data, valuation):
-    """One row per reported claim per quarter end, notification quarter to settlement or valuation.
+def build_quarterly_snapshot(data):
+    """One row per claim per quarter end, from its notification quarter to its settlement quarter.
 
-    The claim as it stood at the end of each quarter, from the data cut at the valuation. Columns:
+    The claim as it stood at the end of each quarter, over its whole life. There is no valuation: the
+    table runs past any valuation date, and choosing the rows to train and test on is the modeller's
+    job. Every column except the last five uses only what was known at the row's quarter end, so the
+    rows with quarter <= v are exactly the claims as known at valuation v. Columns:
 
       claim_id, occurrence_period, notification_period, quarter, dev   keys (dev = quarter -
                           occurrence_period + 1)
+      occurrence_time, notification_time   when the claim occurred and was notified
+      delay_report        notidel: occurrence to notification
       settled             settled by the end of this quarter (OCL is then 0)
       cumpaid, OCL, incurred   paid to date, outstanding case estimate, and their sum
       qtr_paid            paid in this quarter
       qtr_ce_change       the change in incurred over this quarter (signed; from 0 in the first
                           quarter)
-      num_pmts            payments to date
-      n_ce_up             upward case-estimate revisions to date (an M row that raised incurred)
+      ce_direction        the direction of the quarter's change in the case estimate: 1 up, -1
+                          down, 0 none (1 in the notification quarter, measured from 0)
       first_ce            the first case estimate, set at notification
       paid_ratio          cumpaid / max(incurred, 1)
-      delay_report        notidel: occurrence to notification
+      num_pmts            payments to date
+      n_ce_changes        case-estimate revisions to date that changed incurred (not counting the
+                          first estimate); n_ce_up raised it, n_ce_down lowered it
       delay_dev           quarter - notification_time: the claim's maturity
       staleness           quarter - the latest transaction's time
       staleness_ce        quarter - the time the case estimate was last set or revised
       time_since_last_payment  quarter - the last payment's time; before the first payment the
                           clock runs from NOTIFICATION, so it never equals the calendar date
-      log1_cumpaid        log1p(cumpaid)
-      log1_incurred       log1p(incurred)
-      log1_qtr_paid       log1p(qtr_paid)
+      log1_cumpaid, log1_incurred, log1_ocl, log1_qtr_paid   log1p of cumpaid, incurred, OCL,
+                          qtr_paid
       slog1_qtr_ce_change sign(qtr_ce_change) * log1p(abs(qtr_ce_change)): the signed log change
       ce_growth           log1p(incurred) - log1p(first_ce): growth since the first estimate
-      and the covariate columns, if any.
+      the covariate columns, if any
+      and the claim's future, the same on every row of a claim, for scoring and choosing
+      hold-outs. Never give them to a model:
+      settlement_time, settlement_period   when the claim settles (its last incurred row)
+      setldel             SPLICE's settlement delay, notification to settlement
+      ultimate            everything the claim pays: its final cumpaid and final incurred
+      claim_size_uninflated  SPLICE's claim_size: the size drawn before any inflation
 
-    Calendar quarter and occurrence period are keys, not features: dates enter a model only as
-    delays. Rows with settled == False are the rows of an open-claims model.
+    The changes in the case estimate (ce_direction, n_ce_*) are read from incurred.csv's own
+    incurred column, which a payment never moves. incurred here is paid + OCL in whole cents, so
+    qtr_ce_change can be a cent or two off zero in a quarter with only payments. Calendar quarter
+    and occurrence period are keys; a model given them learns a trend it must extrapolate.
     """
-    cut = cut_at_valuation(data, valuation)
-
-    txn = cut["incurred"][["claim_id", "txn_time", "txn_type"]].copy()
-    txn["ocl_cents"] = _cents(cut["incurred"]["OCL"])
+    inc = data["incurred"].sort_values(["claim_id", "txn_time"], ignore_index=True)
+    txn = inc[["claim_id", "txn_time", "txn_type"]].copy()
+    txn["ocl_cents"] = _cents(inc["OCL"])
+    txn["csv_cents"] = _cents(inc["incurred"])
     g = txn.groupby("claim_id", sort=False)
     first_row = g.cumcount() == 0
     txn["is_payment"] = txn["txn_type"].str.contains("P", regex=False)
-    is_m = txn["txn_type"].str.contains("M", regex=False)
-    txn["is_revision"] = first_row | is_m
+    txn["is_revision"] = first_row | txn["txn_type"].str.contains("M", regex=False)
+    txn["ce_move"] = (txn["csv_cents"] - g["csv_cents"].shift(fill_value=0.0)).where(~first_row, 0.0)
+    assert (txn.loc[~txn["is_revision"], "ce_move"] == 0).all()
     txn["num_pmts"] = txn.groupby("claim_id", sort=False)["is_payment"].cumsum().astype("int64")
 
-    pay = cut["payments"][["claim_id", "pmt_no", "payment_time"]].copy()
-    pay["cum_cents"] = pd.Series(_cents(cut["payments"]["payment_inflated"])).groupby(pay["claim_id"]).cumsum()
+    pay_src = data["payments"].sort_values(["claim_id", "pmt_no"], ignore_index=True)
+    pay = pay_src[["claim_id", "pmt_no", "payment_time"]].copy()
+    pay["cum_cents"] = pd.Series(_cents(pay_src["payment_inflated"])).groupby(pay["claim_id"]).cumsum()
     assert (pay["pmt_no"] == pay.groupby("claim_id").cumcount() + 1).all()
     txn = txn.merge(
         pay.rename(columns={"pmt_no": "num_pmts", "cum_cents": "cumpaid_cents", "payment_time": "pmt_time"}),
@@ -218,18 +236,22 @@ def build_quarterly(data, valuation):
     assert (txn.loc[txn["is_payment"], "pmt_time"] == txn.loc[txn["is_payment"], "txn_time"]).all()
 
     txn["incurred_cents"] = txn["cumpaid_cents"] + txn["ocl_cents"]
-    g = txn.groupby("claim_id", sort=False)
-    lag_incurred = g["incurred_cents"].shift(fill_value=0.0)
-    txn["last_payment_time"] = txn["txn_time"].where(txn["is_payment"]).groupby(txn["claim_id"]).ffill()
-    txn["last_revision_time"] = txn["txn_time"].where(txn["is_revision"]).groupby(txn["claim_id"]).ffill()
-    up = (~first_row) & is_m & (txn["incurred_cents"] > lag_incurred)
-    txn["n_ce_up"] = up.groupby(txn["claim_id"]).cumsum().astype("int64")
-    txn["first_ce_cents"] = g["incurred_cents"].transform("first")
+    by = txn["claim_id"]
+    txn["last_payment_time"] = txn["txn_time"].where(txn["is_payment"]).groupby(by).ffill()
+    txn["last_revision_time"] = txn["txn_time"].where(txn["is_revision"]).groupby(by).ffill()
+    txn["n_ce_up"] = (txn["ce_move"] > 0).groupby(by).cumsum().astype("int64")
+    txn["n_ce_down"] = (txn["ce_move"] < 0).groupby(by).cumsum().astype("int64")
+    txn["first_ce_cents"] = txn.groupby("claim_id", sort=False)["incurred_cents"].transform("first")
+    ultimate = (pay.groupby("claim_id", as_index=False)["cum_cents"].last()
+                .rename(columns={"cum_cents": "ultimate_cents"}))
 
     # The quarter ends, and the latest row at or before each
-    claims = cut["claims"]
-    last_quarter = np.where(claims["settled"], np.ceil(claims["settlement_time"].fillna(0)), valuation).astype("int64")
-    n = last_quarter - claims["notification_period"].to_numpy() + 1
+    timing = _claim_timing(data)[["claim_no", "notification_time", "settlement_time"]]
+    claims = data["claims"].merge(timing, on="claim_no").merge(ultimate, on="claim_id", how="left")
+    claims["ultimate_cents"] = claims["ultimate_cents"].fillna(0.0)
+    claims["notification_period"] = np.ceil(claims["notification_time"]).astype("int64")
+    claims["settlement_period"] = np.ceil(claims["settlement_time"]).astype("int64")
+    n = claims["settlement_period"].to_numpy() - claims["notification_period"].to_numpy() + 1
     grid = pd.DataFrame({"claim_id": np.repeat(claims["claim_id"].to_numpy(), n)})
     start = np.repeat(claims["notification_period"].to_numpy(), n)
     grid["quarter"] = start + grid.groupby("claim_id").cumcount().to_numpy()
@@ -244,10 +266,14 @@ def build_quarterly(data, valuation):
     g = dt.groupby("claim_id", sort=False)
     qtr_paid_cents = dt["cumpaid_cents"] - g["cumpaid_cents"].shift(fill_value=0.0)
     qtr_ce_change_cents = dt["incurred_cents"] - g["incurred_cents"].shift(fill_value=0.0)
+    qtr_csv_change = dt["csv_cents"] - g["csv_cents"].shift(fill_value=0.0)
+    # A claim's last row is its settlement: paid in full, nothing outstanding
+    last = g.tail(1)
+    assert (last["ocl_cents"] == 0).all() and (last["incurred_cents"] == last["ultimate_cents"]).all()
 
-    covariate_cols = [c for c in cut["claims"].columns if c not in (
-        "claim_id", "occurrence_period", "occurrence_time", "notidel", "notification_time",
-        "notification_period", "settled", "settlement_time")]
+    covariate_cols = [c for c in data["claims"].columns if c not in (
+        "claim_no", "claim_id", "occurrence_period", "occurrence_time", "claim_size", "notidel",
+        "setldel", "no_payment")]
     quarter = dt["quarter"]
     out = pd.DataFrame({
         "claim_id": dt["claim_id"],
@@ -255,17 +281,22 @@ def build_quarterly(data, valuation):
         "notification_period": dt["notification_period"],
         "quarter": quarter,
         "dev": quarter - dt["occurrence_period"] + 1,
-        "settled": dt["settlement_time"].notna() & (dt["settlement_time"] <= quarter),
+        "occurrence_time": dt["occurrence_time"],
+        "notification_time": dt["notification_time"],
+        "delay_report": dt["notidel"],
+        "settled": dt["settlement_time"] <= quarter,
         "cumpaid": dt["cumpaid_cents"] / 100,
         "OCL": dt["ocl_cents"] / 100,
         "incurred": dt["incurred_cents"] / 100,
         "qtr_paid": qtr_paid_cents / 100,
         "qtr_ce_change": qtr_ce_change_cents / 100,
-        "num_pmts": dt["num_pmts"],
-        "n_ce_up": dt["n_ce_up"],
+        "ce_direction": np.sign(qtr_csv_change).astype("int64"),
         "first_ce": dt["first_ce_cents"] / 100,
         "paid_ratio": (dt["cumpaid_cents"] / 100) / np.maximum(dt["incurred_cents"] / 100, 1),
-        "delay_report": dt["notidel"],
+        "num_pmts": dt["num_pmts"],
+        "n_ce_changes": dt["n_ce_up"] + dt["n_ce_down"],
+        "n_ce_up": dt["n_ce_up"],
+        "n_ce_down": dt["n_ce_down"],
         "delay_dev": quarter - dt["notification_time"],
         "staleness": quarter - dt["txn_time"],
         "staleness_ce": quarter - dt["last_revision_time"],
@@ -273,11 +304,17 @@ def build_quarterly(data, valuation):
     })
     out["log1_cumpaid"] = np.log1p(out["cumpaid"])
     out["log1_incurred"] = np.log1p(out["incurred"])
+    out["log1_ocl"] = np.log1p(out["OCL"])
     out["log1_qtr_paid"] = np.log1p(out["qtr_paid"])
     out["slog1_qtr_ce_change"] = np.sign(out["qtr_ce_change"]) * np.log1p(np.abs(out["qtr_ce_change"]))
     out["ce_growth"] = np.log1p(out["incurred"]) - np.log1p(out["first_ce"])
     for c in covariate_cols:
         out[c] = dt[c]
+    out["settlement_time"] = dt["settlement_time"]
+    out["settlement_period"] = dt["settlement_period"]
+    out["setldel"] = dt["setldel"]
+    out["ultimate"] = dt["ultimate_cents"] / 100
+    out["claim_size_uninflated"] = dt["claim_size"]
     return out
 
 
@@ -300,7 +337,8 @@ def build_triangle(data, valuation, type="paid"):
                                "cents": _cents(pay["payment_inflated"])})
                  .groupby(["occurrence_period", "quarter"], as_index=False)["cents"].sum())
     elif type == "incurred":
-        q = build_quarterly(data, valuation)
+        q = build_quarterly_snapshot(data)
+        q = q[q["quarter"] <= v].reset_index(drop=True)
         c = pd.Series(_cents(q["incurred"]))
         q = q.assign(cents=c - c.groupby(q["claim_id"]).shift(fill_value=0.0))
         moves = q.groupby(["occurrence_period", "quarter"], as_index=False)["cents"].sum()

@@ -53,7 +53,7 @@ website:
   announcement:
     icon: info-circle
     dismissable: true
-    content: "This is a work in progress, treat all results as draft"
+    content: "This is a work in progress, treat all results as draft and subject to change"
     type: danger
     position: above-navbar  
 

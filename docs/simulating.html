@@ -284,8 +284,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <div id="quarto-announcement" data-announcement-id="c3598384dea2fdc1e8b0a3796b142e8a" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p>This is a work in progress, treat all results as draft</p>
+    <div id="quarto-announcement" data-announcement-id="425ccb34d640a3dbe9cb721981f54bb1" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft and subject to change</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
@@ -541,7 +541,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="beyond-the-presets" class="level2">
 <h2 class="anchored" data-anchor-id="beyond-the-presets">Beyond the presets</h2>
-<p><code>simulate.R</code> covers the five complexities, with or without economic inflation and the two covariate choices. <code>SimulateSplice()</code> in <code>R/splice_functions.R</code> goes further. It runs SPLICE’s modules directly, as <code>generate_data()</code> does, and adds two arguments that <code>generate_data()</code> does not have:</p>
+<p><code>simulate.R</code> covers the five complexities, with or without economic inflation and the two covariate choices. <code>simulate_splice()</code> in <code>R/splice_functions.R</code> goes further. It runs SPLICE’s modules directly, as <code>generate_data()</code> does, and adds two arguments that <code>generate_data()</code> does not have:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SynthETIC)</span>
@@ -549,7 +549,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/splice_functions.R"</span>)</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set_parameters</span>(<span class="at">ref_claim =</span> <span class="dv">200000</span>, <span class="at">time_unit =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">4</span>) <span class="co"># first: the modules read these</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">=</span> <span class="fu">SimulateSplice</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">=</span> <span class="fu">simulate_splice</span>(</span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_claims_per_period =</span> <span class="dv">1500</span>,</span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_periods =</span> <span class="dv">40</span>,</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">complexity =</span> <span class="dv">5</span>,</span>
@@ -559,18 +559,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
-<li><strong><code>base_rate</code></strong> sets economic inflation: <code>0</code> for none (keeping superimposed inflation), <code>NA</code> for SPLICE’s own rate for the complexity, a single rate a quarter (0.01 for about 4% a year), or a vector of quarterly rates of length <code>InflationLength(n_periods)</code> for a rate that changes.</li>
-<li><strong><code>covariates_obj</code></strong> takes any SynthETIC covariates object. <code>BuildSingleCovariate()</code> makes one with a single factor, which SynthETIC cannot simulate on its own (see the <a href="./traps.html">traps</a>):</li>
+<li><strong><code>base_rate</code></strong> sets economic inflation: <code>0</code> for none (keeping superimposed inflation), <code>NA</code> for SPLICE’s own rate for the complexity, a single rate a quarter (0.01 for about 4% a year), or a vector of quarterly rates of length <code>inflation_length(n_periods)</code> for a rate that changes.</li>
+<li><strong><code>covariates_obj</code></strong> takes any SynthETIC covariates object. <code>build_single_covariate()</code> makes one with a single factor, which SynthETIC cannot simulate on its own (see the <a href="./traps.html">traps</a>):</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cov <span class="ot">=</span> <span class="fu">BuildSingleCovariate</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cov <span class="ot">=</span> <span class="fu">build_single_covariate</span>(</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">"region"</span>,</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">relativities =</span> <span class="fu">c</span>(<span class="at">north =</span> <span class="fl">0.8</span>, <span class="at">south =</span> <span class="dv">1</span>, <span class="at">west =</span> <span class="fl">1.5</span>), <span class="co"># size relativities</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">level_mix =</span> <span class="fu">c</span>(<span class="at">north =</span> <span class="fl">0.5</span>, <span class="at">south =</span> <span class="fl">0.3</span>, <span class="at">west =</span> <span class="fl">0.2</span>) <span class="co"># how often each level occurs</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">=</span> <span class="fu">SimulateSplice</span>(<span class="at">n_claims_per_period =</span> <span class="dv">50</span>, <span class="at">n_periods =</span> <span class="dv">40</span>, <span class="at">complexity =</span> <span class="dv">1</span>, <span class="at">random_seed =</span> <span class="dv">7</span>L,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">=</span> <span class="fu">simulate_splice</span>(<span class="at">n_claims_per_period =</span> <span class="dv">50</span>, <span class="at">n_periods =</span> <span class="dv">40</span>, <span class="at">complexity =</span> <span class="dv">1</span>, <span class="at">random_seed =</span> <span class="dv">7</span>L,</span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                     <span class="at">covariates_obj =</span> cov)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>claims <span class="ot">=</span> <span class="fu">AttachCovariates</span>(raw)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>claims <span class="ot">=</span> <span class="fu">attach_covariates</span>(raw)</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>claims[, .(<span class="at">claims =</span> .N, <span class="at">mean_size =</span> <span class="fu">round</span>(<span class="fu">mean</span>(claim_size))), keyby <span class="ot">=</span> region]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Key: &lt;region&gt;
@@ -581,8 +581,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 3:   west    413    236254</code></pre>
 </div>
 </div>
-<p>The returned list has SPLICE’s <code>claim_dataset</code>, <code>payment_dataset</code> and <code>incurred_dataset</code> (and <code>covariates_data</code>); <code>AttachCovariates()</code> joins the covariates onto the claims.</p>
-<p>To change anything else (the claim size distribution, the delays’ dependence on size, the revision rules), replace the module’s function as the SynthETIC and SPLICE vignettes show (<code>vignette("SynthETIC-demo", package = "SynthETIC")</code>, <code>vignette("SPLICE-demo", package = "SPLICE")</code>), and run the modules in <code>SimulateSplice()</code>’s order. Check the result as the repository does: <code>CheckReproducible()</code> runs a simulation twice and compares every table, <code>CheckInflation()</code> shows the inflation loading by claim size, and <code>CheckCovariate()</code> claim size by covariate level.</p>
+<p>The returned list has SPLICE’s <code>claim_dataset</code>, <code>payment_dataset</code> and <code>incurred_dataset</code> (and <code>covariates_data</code>); <code>attach_covariates()</code> joins the covariates onto the claims.</p>
+<p>To change anything else (the claim size distribution, the delays’ dependence on size, the revision rules), replace the module’s function as the SynthETIC and SPLICE vignettes show (<code>vignette("SynthETIC-demo", package = "SynthETIC")</code>, <code>vignette("SPLICE-demo", package = "SPLICE")</code>), and run the modules in <code>simulate_splice()</code>’s order. Check the result as the repository does: <code>check_reproducible()</code> runs a simulation twice and compares every table, <code>check_inflation()</code> shows the inflation loading by claim size, and <code>check_covariate()</code> claim size by covariate level.</p>
 </section>
 <section id="session-information" class="level2">
 <h2 class="anchored" data-anchor-id="session-information">Session information</h2>

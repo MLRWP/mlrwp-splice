@@ -249,8 +249,8 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <div id="quarto-announcement" data-announcement-id="c3598384dea2fdc1e8b0a3796b142e8a" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p>This is a work in progress, treat all results as draft</p>
+    <div id="quarto-announcement" data-announcement-id="425ccb34d640a3dbe9cb721981f54bb1" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft and subject to change</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
@@ -374,6 +374,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#built-on-splice-and-synthetic" id="toc-built-on-splice-and-synthetic" class="nav-link active" data-scroll-target="#built-on-splice-and-synthetic">Built on SPLICE and SynthETIC</a></li>
+  <li><a href="#versions-and-rounding" id="toc-versions-and-rounding" class="nav-link" data-scroll-target="#versions-and-rounding">Versions and rounding</a></li>
   <li><a href="#what-this-website-provides" id="toc-what-this-website-provides" class="nav-link" data-scroll-target="#what-this-website-provides">What this website provides</a></li>
   <li><a href="#the-data-sets" id="toc-the-data-sets" class="nav-link" data-scroll-target="#the-data-sets">The data sets</a></li>
   <li><a href="#which-data-set-to-start-with" id="toc-which-data-set-to-start-with" class="nav-link" data-scroll-target="#which-data-set-to-start-with">Which data set to start with</a></li>
@@ -398,6 +399,12 @@ ul.task-list li input[type="checkbox"] {
 
     
   
+    <div>
+    <div class="quarto-title-meta-heading">Last updated</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">December 12, 2026</p>
+    </div>
+  </div>
     
   </div>
   
@@ -415,12 +422,31 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>SynthETIC</strong>, by Benjamin Avanzi, Greg Taylor, Melantha Wang and Bernard Wong (R package also by William Ho, with Patrick Laub). Avanzi, B., Taylor, G., Wang, M., Wong, B. (2021). SynthETIC: An individual insurance claim simulator with feature control. <em>Insurance: Mathematics and Economics</em> 100, 296-308. <a href="https://doi.org/10.1016/j.insmatheco.2021.06.004">doi:10.1016/j.insmatheco.2021.06.004</a>. <a href="https://CRAN.R-project.org/package=SynthETIC">CRAN</a>.</li>
 </ul>
 </section>
+<section id="versions-and-rounding" class="level2">
+<h2 class="anchored" data-anchor-id="versions-and-rounding">Versions and rounding</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Made with SPLICE 1.1.2 and SynthETIC 1.1.2, and rounded
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Versions.</strong> Every data set was simulated with <strong>SPLICE 1.1.2</strong> and <strong>SynthETIC 1.1.2</strong>, in R 4.5.3 with data.table 1.18.6.1. Each zip’s <code>metadata.json</code> records them. Other versions of SPLICE or SynthETIC may simulate different data from the same seed, so use these to reproduce a data set exactly. SynthETIC 1.1.1 and earlier cannot reproduce covariates from a seed at all (see <a href="./traps.html">traps</a>).</li>
+<li><strong>Rounding.</strong> The CSVs are rounded to keep the zips small: money to the cent, every other number to 6 decimal places. They differ from SPLICE’s own output by less than a cent, and totals that are exact in SPLICE can be a few cents out; no time moves across a quarter end. The helpers add money in whole cents, so R, pandas and polars agree exactly, and compute a claim’s incurred as paid to date plus case estimate, which can differ from the CSV’s <code>incurred</code> by a cent or two. The <a href="./data-dictionary.html">data dictionary</a> has the details.</li>
+</ul>
+</div>
+</div>
+</section>
 <section id="what-this-website-provides" class="level2">
 <h2 class="anchored" data-anchor-id="what-this-website-provides">What this website provides</h2>
 <ul>
 <li><strong>19 data sets</strong> in 6 groups (below). Each is one zip of SPLICE’s three tables as CSV files: claims, payments and incurred (case estimate) histories, 366 MB in all. The zips are published as assets of a GitHub release, so each has a permanent download link.</li>
 <li><strong>The R code that makes them</strong>, so you can reproduce any set exactly or simulate your own. It does two things SPLICE’s own <code>generate_data()</code> cannot: switch economic inflation off while keeping superimposed inflation, and use a single covariate.</li>
-<li><strong>Helpers in R, pandas and polars</strong> that read a data set, cut it at a valuation date, build a quarterly snapshot of each claim with claim-history features, build paid and incurred triangles, and give the actual outstanding to score a forecast against. The three give identical results.</li>
+<li><strong>Helpers in R, pandas and polars</strong> that read a data set, cut it at a valuation date for training, build a quarterly snapshot of each claim over its whole life with claim-history features, build paid and incurred triangles, and give the actual outstanding to score a forecast against. The three give identical results.</li>
 <li><strong>This site</strong>, which explains SPLICE to a new user and shows each step in all three languages.</li>
 </ul>
 <div class="callout callout-style-default callout-warning callout-titled">
@@ -433,7 +459,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Each data set holds every claim’s full history, to settlement, including payments long after the last accident quarter. For realistic models, cut the data at a valuation date first, and score against what happened after it: the <a href="./quick-start.html">quick start</a> shows how.</p>
+<p>Each data set holds every claim’s full history, to settlement, including payments long after the last accident quarter. That future is the hold-out: for realistic models, split the data at a valuation date, train only on what was known then, and score against what happened after it. The <a href="./quick-start.html">quick start</a> shows how.</p>
 </div>
 </div>
 </section>
@@ -544,7 +570,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="quarterly-snapshots" class="level2">
 <h2 class="anchored" data-anchor-id="quarterly-snapshots">Quarterly snapshots</h2>
-<p>Each data zip also includes a quarterly snapshot of each claim, with the claim-level features that can be derived from the claim history. The helper functions will create these snapshots for you if you wish to simulate additional SPLICE data sets. An example of the data and the columns is shown <a href="./reserving.html#a-quarterly-snapshot-of-each-claim">here</a></p>
+<p>The zips hold SPLICE’s three tables; the helpers turn them into a quarterly snapshot of each claim. <code>build_quarterly_snapshot()</code>, the same in R, pandas and polars, gives one row per claim per quarter from notification to settlement, with the claim-level features that can be derived from its history, and the claim’s future for choosing hold-outs and scoring. It works the same on any data set, including ones you simulate yourself. An example of the data and the columns is in <a href="./reserving.html#a-quarterly-snapshot-of-each-claim">using the data for reserving</a>.</p>
 </section>
 <section id="licence" class="level2">
 <h2 class="anchored" data-anchor-id="licence">Licence</h2>

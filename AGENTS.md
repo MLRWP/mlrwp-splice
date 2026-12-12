@@ -14,8 +14,8 @@ new user. Built for the Machine Learning in Reserving Working Party. Repository
 
 | Path | What |
 |---|---|
-| `R/splice_functions.R` | `SimulateSplice()` and the covariate, check and export functions. Definitions only. |
-| `R/reserving_functions.R` | The R helpers: `ReadSplice()`, `CutAtValuation()`, `BuildQuarterly()`, `BuildTriangle()`, `ActualOutstanding()`. Definitions only. |
+| `R/splice_functions.R` | `simulate_splice()` and the covariate, check and export functions. Definitions only. |
+| `R/reserving_functions.R` | The R helpers: `read_splice()`, `cut_at_valuation()`, `build_quarterly_snapshot()`, `build_triangle()`, `actual_outstanding()`. Definitions only. |
 | `python/splice_pandas.py`, `python/splice_polars.py` | The same helpers in pandas and polars. |
 | `python/requirements.txt` | The Python versions the helpers are checked against. |
 | `simulate.R` | Entry point: one data set from arguments. |
@@ -70,8 +70,9 @@ cd skills && zip -r -X ../data/mlrwp-splice.zip mlrwp-splice   # the skill zip; 
   repeated in `build_catalogue.R`, `R/reserving_functions.R` and both Python files. Change all four.
 - **Python pins** are in `python/requirements.txt`, `checks_helpers.R` and `website/_setup.qmd`.
   Change all three.
-- **R style**: `=` for assignment; `CamelCase` function names, `snake_case` for everything else.
-  Files in `R/` hold definitions only: no `library()` or `source()` calls. Entry points take
+- **R style**: `=` for assignment; `snake_case` for everything, function names included, so the R
+  helpers have the same names as the Python ones. (This departs on purpose from a CamelCase
+  convention for R functions; do not change it back.) Files in `R/` hold definitions only: no `library()` or `source()` calls. Entry points take
   `name=value` arguments and refuse unknown ones. Paths through `here::here()`. Do not run
   `air format` (it enforces `<-`). Keep source files ASCII.
 - **The skill describes the code, so check it when the code changes**: function names, arguments,
@@ -122,16 +123,24 @@ A release is a git tag on `main` with the assets attached: the 19 data set zips,
 - A new tag means changing the default `release` in `build_catalogue.R`, `R/reserving_functions.R`
   and both Python files, and the tag named in `README.md`, `website/` (citing, AI assistant) and
   the skill; then rebuild `catalogue.csv`'s links and re-render the site.
+- The SPLICE, SynthETIC, R and data.table versions are typed into `README.md`, `CHANGELOG.md` and
+  the skill; the website reads them from the zips' `metadata.json`. A rebuild under new versions
+  means updating those three by hand.
 - Old releases stay as they were, so work that names a version can still be reproduced.
 
 ## Facts that are easy to get wrong
 
+- The files hold the future, which is the hold-out. `cut_at_valuation()` and `build_triangle()` stop
+  at the valuation; `build_quarterly_snapshot()` runs every claim to settlement, and its last five
+  columns (`settlement_time`, `settlement_period`, `setldel`, `ultimate`, `claim_size_uninflated`)
+  are the claim's ending on every row. Every other snapshot column uses only what was known at the
+  row's quarter end, so `quarter <= v` reproduces the claims as known at valuation v.
 - The CSVs are rounded: money to the cent, other numbers to 6 decimal places. They differ from
   SPLICE's in-memory output by less than a cent.
 - Time is in quarters; quarter *q* is (*q* - 1, *q*], and anything at time <= *v* is known at
   valuation *v*. Notification and settlement times come from a claim's first and last incurred rows.
 - `claim_no` runs quarter by quarter of occurrence. The helpers add `claim_id`, in notification
   order; the cut drops `claim_no`, whose gaps count the unreported claims.
-- `SimulateSplice()` equals SPLICE's `generate_data()` apart from the economic inflation rate
-  (verified with `CheckAgainstStock()`). Never pass a NULL base-inflation vector to SPLICE: it
+- `simulate_splice()` equals SPLICE's `generate_data()` apart from the economic inflation rate
+  (verified with `check_against_stock()`). Never pass a NULL base-inflation vector to SPLICE: it
   discards superimposed inflation too. One covariate needs the inert `dummy` factor.

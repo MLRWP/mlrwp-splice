@@ -17,13 +17,13 @@ The first release.
   under R 4.5.3. Each zip holds `claims.csv`, `payments.csv`, `incurred.csv` and `metadata.json`;
   money is rounded to the cent and other numbers to 6 decimal places. `checksums.txt` holds each
   zip's SHA-256.
-- `simulate.R` and `build_catalogue.R`, and `R/splice_functions.R` with `SimulateSplice()`, which
+- `simulate.R` and `build_catalogue.R`, and `R/splice_functions.R` with `simulate_splice()`, which
   can switch economic inflation off while keeping superimposed inflation and can use a single
   covariate.
 - Helpers in R (`R/reserving_functions.R`), pandas and polars (`python/`): read a data set, cut it
-  at a valuation date, build a quarterly snapshot with claim-history features, build paid and
-  incurred triangles, and give the actual outstanding. `checks_helpers.R` requires the three to
-  agree exactly.
+  at a valuation date for training, build a quarterly snapshot of each claim to settlement with
+  claim-history features and its future for hold-outs, build paid and incurred triangles, and give
+  the actual outstanding. `checks_helpers.R` requires the three to agree exactly.
 - The website, <https://mlrwp.github.io/mlrwp-splice/>.
 - An Agent Skill for AI assistants, `skills/mlrwp-splice/`, also attached to the release as
   `mlrwp-splice.zip`.

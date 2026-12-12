@@ -6,6 +6,7 @@ Each zip holds three CSV files, SPLICE’s three tables with SPLICE’s own colu
 
 - **Time is in quarters**, measured continuously from the start of the first occurrence quarter. Time 3.2 is a fifth of the way through quarter 4: **quarter *q* is the interval (*q* - 1, *q*\]**, and a `_period` column is the `ceiling()` of its time. Delays (`notidel`, `setldel`, `payment_delay`, `txn_delay`) are in quarters too.
 - **Money is in dollars at a reference claim size of 200,000** (SynthETIC’s `ref_claim`), rounded to the cent. `payment_inflated` is the amount actually paid; `claim_size` and `payment_size` are in constant dollars, before inflation (base and superimposed). The case-estimate columns (`incurred`, `OCL`, `cumpaid`) are in paid (inflated) dollars.
+- **Every data set was simulated with SPLICE 1.1.2 and SynthETIC 1.1.2** (each zip’s `metadata.json` below records the versions). Other versions may give different data from the same seed.
 - **The CSVs are rounded**: money to the cent and every other number to 6 decimal places, which makes the zips about 40% smaller. So they differ from SPLICE’s own output by less than a cent, a loading of exactly 1 can read 0.9999999, and sums that are exact in SPLICE can be a few cents out (table below). The rounding moves no time across a quarter end.
 
 ## claims.csv: one row per claim
@@ -78,7 +79,7 @@ The helpers take notification and settlement times from the incurred rows rather
 
 ## What the helpers add
 
-`ReadSplice()` adds `claim_id`, numbering claims in the order they were notified, to all three tables. `CutAtValuation()` drops `claim_no` (whose gaps would reveal how many claims are not yet reported) and the columns no one could know at the valuation: `claim_size` everywhere, `setldel` and `no_payment` from the claims, `payment_size` from the payments. It adds `notification_time`, `notification_period`, `settled` and `settlement_time` (empty while the claim is open). See [using the data for reserving](reserving.llms.md) for the quarterly snapshot and triangles.
+`read_splice()` adds `claim_id`, numbering claims in the order they were notified, to all three tables. `cut_at_valuation()` drops `claim_no` (whose gaps would reveal how many claims are not yet reported) and the columns no one could know at the valuation: `claim_size` everywhere, `setldel` and `no_payment` from the claims, `payment_size` from the payments. It adds `notification_time`, `notification_period`, `settled` and `settlement_time` (empty while the claim is open). The helpers add money in whole cents and return dollars, so R, pandas and polars agree exactly; the snapshot’s `incurred` is paid to date plus case estimate, which can differ from the CSV’s `incurred` by a cent or two. `build_quarterly_snapshot()` keeps each claim’s future instead, in five columns, for choosing hold-outs and scoring. See [using the data for reserving](reserving.llms.md) for the quarterly snapshot and triangles.
 
 ## metadata.json
 

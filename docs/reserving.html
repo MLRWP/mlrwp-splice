@@ -284,8 +284,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <div id="quarto-announcement" data-announcement-id="c3598384dea2fdc1e8b0a3796b142e8a" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p>This is a work in progress, treat all results as draft</p>
+    <div id="quarto-announcement" data-announcement-id="425ccb34d640a3dbe9cb721981f54bb1" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft and subject to change</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
@@ -408,8 +408,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-data-at-a-valuation-date" id="toc-the-data-at-a-valuation-date" class="nav-link active" data-scroll-target="#the-data-at-a-valuation-date">The data at a valuation date</a></li>
-  <li><a href="#a-quarterly-snapshot-of-each-claim" id="toc-a-quarterly-snapshot-of-each-claim" class="nav-link" data-scroll-target="#a-quarterly-snapshot-of-each-claim">A quarterly snapshot of each claim</a></li>
+  <li><a href="#training-data-the-tables-at-a-valuation-date" id="toc-training-data-the-tables-at-a-valuation-date" class="nav-link active" data-scroll-target="#training-data-the-tables-at-a-valuation-date">Training data: the tables at a valuation date</a></li>
+  <li><a href="#a-quarterly-snapshot-of-each-claim" id="toc-a-quarterly-snapshot-of-each-claim" class="nav-link" data-scroll-target="#a-quarterly-snapshot-of-each-claim">A quarterly snapshot of each claim</a>
+  <ul class="collapse">
+  <li><a href="#splitting-at-a-valuation" id="toc-splitting-at-a-valuation" class="nav-link" data-scroll-target="#splitting-at-a-valuation">Splitting at a valuation</a></li>
+  </ul></li>
   <li><a href="#triangles" id="toc-triangles" class="nav-link" data-scroll-target="#triangles">Triangles</a></li>
   <li><a href="#what-actually-happened-scoring-a-forecast" id="toc-what-actually-happened-scoring-a-forecast" class="nav-link" data-scroll-target="#what-actually-happened-scoring-a-forecast">What actually happened: scoring a forecast</a></li>
   <li><a href="#session-information" id="toc-session-information" class="nav-link" data-scroll-target="#session-information">Session information</a></li>
@@ -439,7 +442,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>The data sets hold every claim’s full history, to settlement. Reserving works from what is known at a valuation date, so the first step is always the same: <strong>cut the data at the valuation, fit to the cut, and score against what happened after it.</strong> The helpers do each step, in R, pandas and polars, with identical results: the repository’s <code>checks_helpers.R</code> requires all three to agree to the last digit, column types included.</p>
+<p>The data sets hold every claim’s full history, to settlement. That is what makes them useful for research: the future is there to test a model against. Reserving works from what is known at a valuation date, so split the data there. <strong>Train on what was known at the valuation, and hold out what happened after it to score the forecast.</strong> Choosing the split is the modeller’s job; keeping the future out of the training data is what the helpers make easy.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -449,45 +452,47 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <thead>
 <tr class="header">
 <th>Step</th>
-<th>R</th>
-<th>pandas and polars</th>
+<th>R, pandas and polars</th>
+<th>Reads past the valuation</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Read a data set</td>
-<td><code>ReadSplice(id)</code></td>
 <td><code>read_splice(id)</code></td>
+<td></td>
 </tr>
 <tr class="even">
-<td>Keep what is known at the valuation</td>
-<td><code>CutAtValuation(data, valuation)</code></td>
+<td>Training data: the tables as known at the valuation</td>
 <td><code>cut_at_valuation(data, valuation)</code></td>
+<td>No</td>
 </tr>
 <tr class="odd">
-<td>One row per claim per quarter, with history features</td>
-<td><code>BuildQuarterly(data, valuation)</code></td>
-<td><code>build_quarterly(data, valuation)</code></td>
+<td>Every claim, quarter by quarter, to settlement</td>
+<td><code>build_quarterly_snapshot(data)</code></td>
+<td>Yes: filter it</td>
 </tr>
 <tr class="even">
-<td>Paid or incurred triangle</td>
-<td><code>BuildTriangle(data, valuation, type)</code></td>
+<td>Paid or incurred triangle at the valuation</td>
 <td><code>build_triangle(data, valuation, type)</code></td>
+<td>No</td>
 </tr>
 <tr class="odd">
-<td>What actually happened next</td>
-<td><code>ActualOutstanding(data, valuation, by)</code></td>
+<td>What actually happened after the valuation</td>
 <td><code>actual_outstanding(data, valuation, by)</code></td>
+<td>Yes: the answer</td>
 </tr>
 </tbody>
 </table>
-<p>Only the last reads past the valuation. Every function takes the full data and cuts it itself, so none can see the future by accident. The examples use the small data set <code>c5_s42_n200_inf0_cov3</code> at quarter 40, the end of the last accident quarter; any quarter works as a valuation, and an earlier one leaves more of the future to score against.</p>
+<p>The functions have the same names and arguments in all three languages.</p>
+<p><code>cut_at_valuation()</code> and <code>build_triangle()</code> take the full data and stop at the valuation, so they cannot leak the future. <code>build_quarterly_snapshot()</code> runs to every claim’s settlement, so it serves both sides of the split: its rows up to the valuation for training, and what comes after for the hold-out. <code>actual_outstanding()</code> totals what was paid after the valuation, the answer to score against. The helpers give identical results in R, pandas and polars: the repository’s <code>checks_helpers.R</code> requires all three to agree to the last digit, column types included.</p>
+<p>The examples use the small data set <code>c5_s42_n200_inf0_cov3</code> at quarter 40, the end of the last accident quarter; any quarter works as a valuation, and an earlier one leaves more of the future to score against.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">polars</a></li></ul>
 <div class="tab-content" data-group="language">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">=</span> <span class="fu">ReadSplice</span>(<span class="st">"c5_s42_n200_inf0_cov3"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">=</span> <span class="fu">read_splice</span>(<span class="st">"c5_s42_n200_inf0_cov3"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
@@ -502,9 +507,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<section id="the-data-at-a-valuation-date" class="level2">
-<h2 class="anchored" data-anchor-id="the-data-at-a-valuation-date">The data at a valuation date</h2>
-<p><code>CutAtValuation()</code> keeps the claims notified by the valuation, and their payments and incurred rows up to it (time &lt;= valuation). It also drops the columns no one could know then:</p>
+<section id="training-data-the-tables-at-a-valuation-date" class="level2">
+<h2 class="anchored" data-anchor-id="training-data-the-tables-at-a-valuation-date">Training data: the tables at a valuation date</h2>
+<p><code>cut_at_valuation()</code> guards the training side of the split. It gives SPLICE’s three tables as they stood at the valuation, so a model or a feature built from them cannot see the future by accident. It keeps the claims notified by the valuation, and their payments and incurred rows up to it (time &lt;= valuation). It also drops the columns no one could know then:</p>
 <ul>
 <li><code>claim_size</code> from every table, and <code>setldel</code> and <code>no_payment</code> from the claims: each gives away the claim’s future;</li>
 <li><code>payment_size</code>, the constant-dollar payment, since inflation is not known in advance;</li>
@@ -516,7 +521,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="tab-content" data-group="language">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cut <span class="ot">=</span> <span class="fu">CutAtValuation</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cut <span class="ot">=</span> <span class="fu">cut_at_valuation</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(cut<span class="sc">$</span>claims)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   claim_id occurrence_period occurrence_time  notidel notification_time
@@ -683,126 +688,142 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>The full data keeps everything, <code>claim_no</code> included, so a model’s output for claim <code>claim_id</code> can be joined back to the claim’s full history to check a fit.</p>
+<p>Use the cut to build training data at the transaction level, or your own features. The full data keeps everything, <code>claim_no</code> included, and is where the hold-out comes from: a model’s output for claim <code>claim_id</code> can be joined back to the claim’s full history to score it.</p>
 </section>
 <section id="a-quarterly-snapshot-of-each-claim" class="level2">
 <h2 class="anchored" data-anchor-id="a-quarterly-snapshot-of-each-claim">A quarterly snapshot of each claim</h2>
-<p><code>BuildQuarterly()</code> gives one row per reported claim per quarter end, from the quarter it is notified in to the quarter it settles in or the valuation: the claim as it stood at the end of each quarter, with claim-history features for claim-level models, such as a neural network or gradient boosting, that forecast each open claim from its latest row.</p>
+<p><code>build_quarterly_snapshot()</code> gives one row per claim per quarter end, from the quarter it is notified in to the quarter it settles in: the claim as it stood at the end of each quarter, over its whole life, with claim-history features for claim-level models such as a neural network or gradient boosting. It takes no valuation. Its rows run past any valuation date and stop at settlement, so the table holds both sides of a split, and choosing the split is up to you.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-3" role="tab" aria-controls="tabset-3-3" aria-selected="false" href="">polars</a></li></ul>
 <div class="tab-content" data-group="language">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>quarterly <span class="ot">=</span> <span class="fu">BuildQuarterly</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(quarterly)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>snapshot <span class="ot">=</span> <span class="fu">build_quarterly_snapshot</span>(data)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(snapshot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 62036    28</code></pre>
+<pre><code>[1] 79880    39</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(quarterly[claim_id <span class="sc">==</span> <span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(snapshot[claim_id <span class="sc">==</span> <span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Key: &lt;claim_id&gt;
-   claim_id occurrence_period notification_period quarter   dev settled cumpaid
-      &lt;int&gt;             &lt;int&gt;               &lt;int&gt;   &lt;int&gt; &lt;int&gt;  &lt;lgcl&gt;   &lt;num&gt;
-1:        1                 1                   1       1     1   FALSE    0.00
-2:        1                 1                   1       2     2   FALSE 2900.77
-3:        1                 1                   1       3     3   FALSE 2900.77
-4:        1                 1                   1       4     4   FALSE 2900.77
-5:        1                 1                   1       5     5   FALSE 5910.17
-6:        1                 1                   1       6     6   FALSE 8860.75
-        OCL incurred qtr_paid qtr_ce_change num_pmts n_ce_up first_ce
-      &lt;num&gt;    &lt;num&gt;    &lt;num&gt;         &lt;num&gt;    &lt;int&gt;   &lt;int&gt;    &lt;num&gt;
-1: 140554.7 140554.7     0.00     140554.66        0       0 140554.7
-2: 137653.9 140554.7  2900.77          0.01        1       0 140554.7
-3: 137653.9 140554.7     0.00          0.00        1       0 140554.7
-4: 180183.3 183084.1     0.00      42529.42        1       1 140554.7
-5: 169261.5 175171.6  3009.40      -7912.46        2       1 140554.7
-6: 161472.2 170332.9  2950.58      -4838.69        3       1 140554.7
-   paid_ratio delay_report delay_dev staleness staleness_ce
-        &lt;num&gt;        &lt;num&gt;     &lt;num&gt;     &lt;num&gt;        &lt;num&gt;
-1: 0.00000000     0.208259  0.789468  0.789468     0.789468
-2: 0.02063802     0.208259  1.789468  0.285576     1.789468
-3: 0.02063802     0.208259  2.789468  1.285576     2.789468
-4: 0.01584392     0.208259  3.789468  0.772448     0.772448
-5: 0.03373931     0.208259  4.789468  0.684923     0.684923
-6: 0.05202018     0.208259  5.789468  0.539504     0.539504
-   time_since_last_payment log1_cumpaid log1_incurred log1_qtr_paid
-                     &lt;num&gt;        &lt;num&gt;         &lt;num&gt;         &lt;num&gt;
-1:                0.789468     0.000000      11.85336      0.000000
-2:                0.285576     7.973076      11.85336      7.973076
-3:                1.285576     7.973076      11.85336      0.000000
-4:                2.285576     7.973076      12.11771      0.000000
-5:                0.684923     8.684599      12.07353      8.009828
-6:                0.539504     9.089500      12.04552      7.990096
-   slog1_qtr_ce_change    ce_growth legal_representation injury_severity
-                 &lt;num&gt;        &lt;num&gt;               &lt;char&gt;           &lt;int&gt;
-1:        11.853358846 0.000000e+00                    Y               1
-2:         0.009950331 7.114619e-08                    Y               1
-3:         0.000000000 7.114619e-08                    Y               1
-4:        10.657974864 2.643475e-01                    Y               1
-5:        -8.976320386 2.201684e-01                    Y               1
-6:        -8.484605948 1.921573e-01                    Y               1
-   age_of_claimant
-            &lt;char&gt;
-1:            0-15
-2:            0-15
-3:            0-15
-4:            0-15
-5:            0-15
-6:            0-15</code></pre>
+   claim_id occurrence_period notification_period quarter   dev occurrence_time
+      &lt;int&gt;             &lt;int&gt;               &lt;int&gt;   &lt;int&gt; &lt;int&gt;           &lt;num&gt;
+1:        1                 1                   1       1     1        0.002273
+2:        1                 1                   1       2     2        0.002273
+3:        1                 1                   1       3     3        0.002273
+4:        1                 1                   1       4     4        0.002273
+5:        1                 1                   1       5     5        0.002273
+6:        1                 1                   1       6     6        0.002273
+   notification_time delay_report settled cumpaid      OCL incurred qtr_paid
+               &lt;num&gt;        &lt;num&gt;  &lt;lgcl&gt;   &lt;num&gt;    &lt;num&gt;    &lt;num&gt;    &lt;num&gt;
+1:          0.210532     0.208259   FALSE    0.00 140554.7 140554.7     0.00
+2:          0.210532     0.208259   FALSE 2900.77 137653.9 140554.7  2900.77
+3:          0.210532     0.208259   FALSE 2900.77 137653.9 140554.7     0.00
+4:          0.210532     0.208259   FALSE 2900.77 180183.3 183084.1     0.00
+5:          0.210532     0.208259   FALSE 5910.17 169261.5 175171.6  3009.40
+6:          0.210532     0.208259   FALSE 8860.75 161472.2 170332.9  2950.58
+   qtr_ce_change ce_direction first_ce paid_ratio num_pmts n_ce_changes n_ce_up
+           &lt;num&gt;        &lt;int&gt;    &lt;num&gt;      &lt;num&gt;    &lt;int&gt;        &lt;int&gt;   &lt;int&gt;
+1:     140554.66            1 140554.7 0.00000000        0            0       0
+2:          0.01            0 140554.7 0.02063802        1            0       0
+3:          0.00            0 140554.7 0.02063802        1            0       0
+4:      42529.42            1 140554.7 0.01584392        1            1       1
+5:      -7912.46           -1 140554.7 0.03373931        2            2       1
+6:      -4838.69           -1 140554.7 0.05202018        3            3       1
+   n_ce_down delay_dev staleness staleness_ce time_since_last_payment
+       &lt;int&gt;     &lt;num&gt;     &lt;num&gt;        &lt;num&gt;                   &lt;num&gt;
+1:         0  0.789468  0.789468     0.789468                0.789468
+2:         0  1.789468  0.285576     1.789468                0.285576
+3:         0  2.789468  1.285576     2.789468                1.285576
+4:         0  3.789468  0.772448     0.772448                2.285576
+5:         1  4.789468  0.684923     0.684923                0.684923
+6:         2  5.789468  0.539504     0.539504                0.539504
+   log1_cumpaid log1_incurred log1_ocl log1_qtr_paid slog1_qtr_ce_change
+          &lt;num&gt;         &lt;num&gt;    &lt;num&gt;         &lt;num&gt;               &lt;num&gt;
+1:     0.000000      11.85336 11.85336      0.000000        11.853358846
+2:     7.973076      11.85336 11.83251      7.973076         0.009950331
+3:     7.973076      11.85336 11.83251      0.000000         0.000000000
+4:     7.973076      12.11771 12.10174      0.000000        10.657974864
+5:     8.684599      12.07353 12.03921      8.009828        -8.976320386
+6:     9.089500      12.04552 11.99209      7.990096        -8.484605948
+      ce_growth legal_representation injury_severity age_of_claimant
+          &lt;num&gt;               &lt;char&gt;           &lt;int&gt;          &lt;char&gt;
+1: 0.000000e+00                    Y               1            0-15
+2: 7.114619e-08                    Y               1            0-15
+3: 7.114619e-08                    Y               1            0-15
+4: 2.643475e-01                    Y               1            0-15
+5: 2.201684e-01                    Y               1            0-15
+6: 1.921573e-01                    Y               1            0-15
+   settlement_time settlement_period  setldel ultimate claim_size_uninflated
+             &lt;num&gt;             &lt;int&gt;    &lt;num&gt;    &lt;num&gt;                 &lt;num&gt;
+1:        12.32789                13 12.11736 120971.5              78593.78
+2:        12.32789                13 12.11736 120971.5              78593.78
+3:        12.32789                13 12.11736 120971.5              78593.78
+4:        12.32789                13 12.11736 120971.5              78593.78
+5:        12.32789                13 12.11736 120971.5              78593.78
+6:        12.32789                13 12.11736 120971.5              78593.78</code></pre>
 </div>
 </div>
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>quarterly_pd <span class="op">=</span> sp.build_quarterly(data_pd, valuation<span class="op">=</span><span class="dv">40</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>quarterly_pd.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>snapshot_pd <span class="op">=</span> sp.build_quarterly_snapshot(data_pd)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>snapshot_pd.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>(62036, 28)</code></pre>
+<pre><code>(79880, 39)</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>quarterly_pd[quarterly_pd[<span class="st">"claim_id"</span>] <span class="op">==</span> <span class="dv">1</span>].head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>snapshot_pd[snapshot_pd[<span class="st">"claim_id"</span>] <span class="op">==</span> <span class="dv">1</span>].head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>   claim_id  occurrence_period  notification_period  quarter  dev  settled  cumpaid        OCL   incurred  qtr_paid  \
-0         1                  1                    1        1    1    False     0.00  140554.66  140554.66      0.00   
-1         1                  1                    1        2    2    False  2900.77  137653.90  140554.67   2900.77   
-2         1                  1                    1        3    3    False  2900.77  137653.90  140554.67      0.00   
-3         1                  1                    1        4    4    False  2900.77  180183.32  183084.09      0.00   
-4         1                  1                    1        5    5    False  5910.17  169261.46  175171.63   3009.40   
-5         1                  1                    1        6    6    False  8860.75  161472.19  170332.94   2950.58   
+<pre><code>   claim_id  occurrence_period  notification_period  quarter  dev  occurrence_time  notification_time  delay_report  \
+0         1                  1                    1        1    1         0.002273           0.210532      0.208259   
+1         1                  1                    1        2    2         0.002273           0.210532      0.208259   
+2         1                  1                    1        3    3         0.002273           0.210532      0.208259   
+3         1                  1                    1        4    4         0.002273           0.210532      0.208259   
+4         1                  1                    1        5    5         0.002273           0.210532      0.208259   
+5         1                  1                    1        6    6         0.002273           0.210532      0.208259   
 
-   qtr_ce_change  num_pmts  n_ce_up   first_ce  paid_ratio  delay_report  delay_dev  staleness  staleness_ce  \
-0      140554.66         0        0  140554.66    0.000000      0.208259   0.789468   0.789468      0.789468   
-1           0.01         1        0  140554.66    0.020638      0.208259   1.789468   0.285576      1.789468   
-2           0.00         1        0  140554.66    0.020638      0.208259   2.789468   1.285576      2.789468   
-3       42529.42         1        1  140554.66    0.015844      0.208259   3.789468   0.772448      0.772448   
-4       -7912.46         2        1  140554.66    0.033739      0.208259   4.789468   0.684923      0.684923   
-5       -4838.69         3        1  140554.66    0.052020      0.208259   5.789468   0.539504      0.539504   
+   settled  cumpaid        OCL   incurred  qtr_paid  qtr_ce_change  ce_direction   first_ce  paid_ratio  num_pmts  \
+0    False     0.00  140554.66  140554.66      0.00      140554.66             1  140554.66    0.000000         0   
+1    False  2900.77  137653.90  140554.67   2900.77           0.01             0  140554.66    0.020638         1   
+2    False  2900.77  137653.90  140554.67      0.00           0.00             0  140554.66    0.020638         1   
+3    False  2900.77  180183.32  183084.09      0.00       42529.42             1  140554.66    0.015844         1   
+4    False  5910.17  169261.46  175171.63   3009.40       -7912.46            -1  140554.66    0.033739         2   
+5    False  8860.75  161472.19  170332.94   2950.58       -4838.69            -1  140554.66    0.052020         3   
 
-   time_since_last_payment  log1_cumpaid  log1_incurred  log1_qtr_paid  slog1_qtr_ce_change     ce_growth  \
-0                 0.789468      0.000000      11.853359       0.000000            11.853359  0.000000e+00   
-1                 0.285576      7.973076      11.853359       7.973076             0.009950  7.114619e-08   
-2                 1.285576      7.973076      11.853359       0.000000             0.000000  7.114619e-08   
-3                 2.285576      7.973076      12.117706       0.000000            10.657975  2.643475e-01   
-4                 0.684923      8.684599      12.073527       8.009828            -8.976320  2.201684e-01   
-5                 0.539504      9.089500      12.045516       7.990096            -8.484606  1.921573e-01   
+   n_ce_changes  n_ce_up  n_ce_down  delay_dev  staleness  staleness_ce  time_since_last_payment  log1_cumpaid  \
+0             0        0          0   0.789468   0.789468      0.789468                 0.789468      0.000000   
+1             0        0          0   1.789468   0.285576      1.789468                 0.285576      7.973076   
+2             0        0          0   2.789468   1.285576      2.789468                 1.285576      7.973076   
+3             1        1          0   3.789468   0.772448      0.772448                 2.285576      7.973076   
+4             2        1          1   4.789468   0.684923      0.684923                 0.684923      8.684599   
+5             3        1          2   5.789468   0.539504      0.539504                 0.539504      9.089500   
 
-  legal_representation  injury_severity age_of_claimant  
-0                    Y                1            0-15  
-1                    Y                1            0-15  
-2                    Y                1            0-15  
-3                    Y                1            0-15  
-4                    Y                1            0-15  
-5                    Y                1            0-15  </code></pre>
+   log1_incurred   log1_ocl  log1_qtr_paid  slog1_qtr_ce_change     ce_growth legal_representation  injury_severity  \
+0      11.853359  11.853359       0.000000            11.853359  0.000000e+00                    Y                1   
+1      11.853359  11.832505       7.973076             0.009950  7.114619e-08                    Y                1   
+2      11.853359  11.832505       0.000000             0.000000  7.114619e-08                    Y                1   
+3      12.117706  12.101736       0.000000            10.657975  2.643475e-01                    Y                1   
+4      12.073527  12.039206       8.009828            -8.976320  2.201684e-01                    Y                1   
+5      12.045516  11.992094       7.990096            -8.484606  1.921573e-01                    Y                1   
+
+  age_of_claimant  settlement_time  settlement_period    setldel   ultimate  claim_size_uninflated  
+0            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+1            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+2            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+3            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+4            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+5            0-15        12.327891                 13  12.117359  120971.53               78593.78  </code></pre>
 </div>
 </div>
 </div>
 <div id="tabset-3-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-3-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>quarterly_pl <span class="op">=</span> sl.build_quarterly(data_pl, valuation<span class="op">=</span><span class="dv">40</span>)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>quarterly_pl.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>snapshot_pl <span class="op">=</span> sl.build_quarterly_snapshot(data_pl)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>snapshot_pl.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>(62036, 28)</code></pre>
+<pre><code>(79880, 39)</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>quarterly_pl.<span class="bu">filter</span>(quarterly_pl[<span class="st">"claim_id"</span>] <span class="op">==</span> <span class="dv">1</span>).head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>snapshot_pl.<span class="bu">filter</span>(snapshot_pl[<span class="st">"claim_id"</span>] <span class="op">==</span> <span class="dv">1</span>).head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div><style>
 .dataframe > thead > tr,
@@ -811,7 +832,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   white-space: pre-wrap;
 }
 </style>
-<small>shape: (6, 28)</small>
+<small>shape: (6, 39)</small>
 <table class="dataframe caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
@@ -820,29 +841,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <th data-quarto-table-cell-role="th">notification_period</th>
 <th data-quarto-table-cell-role="th">quarter</th>
 <th data-quarto-table-cell-role="th">dev</th>
+<th data-quarto-table-cell-role="th">occurrence_time</th>
+<th data-quarto-table-cell-role="th">notification_time</th>
+<th data-quarto-table-cell-role="th">delay_report</th>
 <th data-quarto-table-cell-role="th">settled</th>
 <th data-quarto-table-cell-role="th">cumpaid</th>
 <th data-quarto-table-cell-role="th">OCL</th>
 <th data-quarto-table-cell-role="th">incurred</th>
 <th data-quarto-table-cell-role="th">qtr_paid</th>
 <th data-quarto-table-cell-role="th">qtr_ce_change</th>
-<th data-quarto-table-cell-role="th">num_pmts</th>
-<th data-quarto-table-cell-role="th">n_ce_up</th>
+<th data-quarto-table-cell-role="th">ce_direction</th>
 <th data-quarto-table-cell-role="th">first_ce</th>
 <th data-quarto-table-cell-role="th">paid_ratio</th>
-<th data-quarto-table-cell-role="th">delay_report</th>
+<th data-quarto-table-cell-role="th">num_pmts</th>
+<th data-quarto-table-cell-role="th">n_ce_changes</th>
+<th data-quarto-table-cell-role="th">n_ce_up</th>
+<th data-quarto-table-cell-role="th">n_ce_down</th>
 <th data-quarto-table-cell-role="th">delay_dev</th>
 <th data-quarto-table-cell-role="th">staleness</th>
 <th data-quarto-table-cell-role="th">staleness_ce</th>
 <th data-quarto-table-cell-role="th">time_since_last_payment</th>
 <th data-quarto-table-cell-role="th">log1_cumpaid</th>
 <th data-quarto-table-cell-role="th">log1_incurred</th>
+<th data-quarto-table-cell-role="th">log1_ocl</th>
 <th data-quarto-table-cell-role="th">log1_qtr_paid</th>
 <th data-quarto-table-cell-role="th">slog1_qtr_ce_change</th>
 <th data-quarto-table-cell-role="th">ce_growth</th>
 <th data-quarto-table-cell-role="th">legal_representation</th>
 <th data-quarto-table-cell-role="th">injury_severity</th>
 <th data-quarto-table-cell-role="th">age_of_claimant</th>
+<th data-quarto-table-cell-role="th">settlement_time</th>
+<th data-quarto-table-cell-role="th">settlement_period</th>
+<th data-quarto-table-cell-role="th">setldel</th>
+<th data-quarto-table-cell-role="th">ultimate</th>
+<th data-quarto-table-cell-role="th">claim_size_uninflated</th>
 </tr>
 <tr class="even">
 <td>i64</td>
@@ -850,6 +882,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>i64</td>
 <td>i64</td>
 <td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
 <td>bool</td>
 <td>f64</td>
 <td>f64</td>
@@ -857,9 +892,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>f64</td>
 <td>f64</td>
 <td>i64</td>
+<td>f64</td>
+<td>f64</td>
 <td>i64</td>
-<td>f64</td>
-<td>f64</td>
+<td>i64</td>
+<td>i64</td>
+<td>i64</td>
 <td>f64</td>
 <td>f64</td>
 <td>f64</td>
@@ -873,6 +911,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>str</td>
 <td>i64</td>
 <td>str</td>
+<td>f64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
 </tr>
 </thead>
 <tbody>
@@ -882,22 +925,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>1</td>
 <td>1</td>
 <td>1</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
 <td>false</td>
 <td>0.0</td>
 <td>140554.66</td>
 <td>140554.66</td>
 <td>0.0</td>
 <td>140554.66</td>
-<td>0</td>
-<td>0</td>
+<td>1</td>
 <td>140554.66</td>
 <td>0.0</td>
-<td>0.208259</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
 <td>0.789468</td>
 <td>0.789468</td>
 <td>0.789468</td>
 <td>0.789468</td>
 <td>0.0</td>
+<td>11.853359</td>
 <td>11.853359</td>
 <td>0.0</td>
 <td>11.853359</td>
@@ -905,6 +954,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>"Y"</td>
 <td>1</td>
 <td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
 </tr>
 <tr class="even">
 <td>1</td>
@@ -912,29 +966,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>1</td>
 <td>2</td>
 <td>2</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
 <td>false</td>
 <td>2900.77</td>
 <td>137653.9</td>
 <td>140554.67</td>
 <td>2900.77</td>
 <td>0.01</td>
-<td>1</td>
 <td>0</td>
 <td>140554.66</td>
 <td>0.020638</td>
-<td>0.208259</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
 <td>1.789468</td>
 <td>0.285576</td>
 <td>1.789468</td>
 <td>0.285576</td>
 <td>7.973076</td>
 <td>11.853359</td>
+<td>11.832505</td>
 <td>7.973076</td>
 <td>0.00995</td>
 <td>7.1146e-8</td>
 <td>"Y"</td>
 <td>1</td>
 <td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
 </tr>
 <tr class="odd">
 <td>1</td>
@@ -942,29 +1007,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>1</td>
 <td>3</td>
 <td>3</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
 <td>false</td>
 <td>2900.77</td>
 <td>137653.9</td>
 <td>140554.67</td>
 <td>0.0</td>
 <td>0.0</td>
-<td>1</td>
 <td>0</td>
 <td>140554.66</td>
 <td>0.020638</td>
-<td>0.208259</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
 <td>2.789468</td>
 <td>1.285576</td>
 <td>2.789468</td>
 <td>1.285576</td>
 <td>7.973076</td>
 <td>11.853359</td>
+<td>11.832505</td>
 <td>0.0</td>
 <td>0.0</td>
 <td>7.1146e-8</td>
 <td>"Y"</td>
 <td>1</td>
 <td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
 </tr>
 <tr class="even">
 <td>1</td>
@@ -972,6 +1048,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>1</td>
 <td>4</td>
 <td>4</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
 <td>false</td>
 <td>2900.77</td>
 <td>180183.32</td>
@@ -979,22 +1058,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>0.0</td>
 <td>42529.42</td>
 <td>1</td>
-<td>1</td>
 <td>140554.66</td>
 <td>0.015844</td>
-<td>0.208259</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
 <td>3.789468</td>
 <td>0.772448</td>
 <td>0.772448</td>
 <td>2.285576</td>
 <td>7.973076</td>
 <td>12.117706</td>
+<td>12.101736</td>
 <td>0.0</td>
 <td>10.657975</td>
 <td>0.264347</td>
 <td>"Y"</td>
 <td>1</td>
 <td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
 </tr>
 <tr class="odd">
 <td>1</td>
@@ -1002,29 +1089,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>1</td>
 <td>5</td>
 <td>5</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
 <td>false</td>
 <td>5910.17</td>
 <td>169261.46</td>
 <td>175171.63</td>
 <td>3009.4</td>
 <td>-7912.46</td>
-<td>2</td>
-<td>1</td>
+<td>-1</td>
 <td>140554.66</td>
 <td>0.033739</td>
-<td>0.208259</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
 <td>4.789468</td>
 <td>0.684923</td>
 <td>0.684923</td>
 <td>0.684923</td>
 <td>8.684599</td>
 <td>12.073527</td>
+<td>12.039206</td>
 <td>8.009828</td>
 <td>-8.97632</td>
 <td>0.220168</td>
 <td>"Y"</td>
 <td>1</td>
 <td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
 </tr>
 <tr class="even">
 <td>1</td>
@@ -1032,29 +1130,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>1</td>
 <td>6</td>
 <td>6</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
 <td>false</td>
 <td>8860.75</td>
 <td>161472.19</td>
 <td>170332.94</td>
 <td>2950.58</td>
 <td>-4838.69</td>
-<td>3</td>
-<td>1</td>
+<td>-1</td>
 <td>140554.66</td>
 <td>0.05202</td>
-<td>0.208259</td>
+<td>3</td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
 <td>5.789468</td>
 <td>0.539504</td>
 <td>0.539504</td>
 <td>0.539504</td>
 <td>9.0895</td>
 <td>12.045516</td>
+<td>11.992094</td>
 <td>7.990096</td>
 <td>-8.484606</td>
 <td>0.192157</td>
 <td>"Y"</td>
 <td>1</td>
 <td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
 </tr>
 </tbody>
 </table>
@@ -1085,6 +1194,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Development quarter, <code>quarter - occurrence_period + 1</code> (1 = the accident quarter).</td>
 </tr>
 <tr class="odd">
+<td><code>occurrence_time</code>, <code>notification_time</code></td>
+<td>When the claim occurred and was notified, in quarters.</td>
+</tr>
+<tr class="even">
+<td><code>delay_report</code></td>
+<td>Quarters from occurrence to notification.</td>
+</tr>
+<tr class="odd">
 <td><code>settled</code></td>
 <td>Settled by the end of this quarter (<code>OCL</code> is then 0).</td>
 </tr>
@@ -1101,77 +1218,245 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Change in <code>incurred</code> over this quarter, signed (from 0 in the first quarter).</td>
 </tr>
 <tr class="odd">
-<td><code>num_pmts</code></td>
-<td>Payments to date.</td>
+<td><code>ce_direction</code></td>
+<td>Direction of this quarter’s change in the case estimate: 1 up, -1 down, 0 none (1 in the notification quarter).</td>
 </tr>
 <tr class="even">
-<td><code>n_ce_up</code></td>
-<td>Revisions to date that raised the incurred estimate.</td>
-</tr>
-<tr class="odd">
 <td><code>first_ce</code></td>
 <td>The first case estimate, set at notification.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>paid_ratio</code></td>
 <td><code>cumpaid / max(incurred, 1)</code>.</td>
 </tr>
+<tr class="even">
+<td><code>num_pmts</code></td>
+<td>Payments to date.</td>
+</tr>
 <tr class="odd">
-<td><code>delay_report</code></td>
-<td>Quarters from occurrence to notification.</td>
+<td><code>n_ce_changes</code></td>
+<td>Revisions of the case estimate to date that changed <code>incurred</code>, not counting the first estimate.</td>
 </tr>
 <tr class="even">
+<td><code>n_ce_up</code>, <code>n_ce_down</code></td>
+<td>Those that raised it, and those that lowered it.</td>
+</tr>
+<tr class="odd">
 <td><code>delay_dev</code></td>
 <td>Quarters from notification to this quarter end: the claim’s maturity.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>staleness</code></td>
 <td>Quarters since the claim’s last transaction.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>staleness_ce</code></td>
 <td>Quarters since the case estimate was last set or revised.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>time_since_last_payment</code></td>
 <td>Quarters since the last payment; before the first payment, since notification.</td>
 </tr>
-<tr class="even">
-<td><code>log1_cumpaid</code>, <code>log1_incurred</code>, <code>log1_qtr_paid</code></td>
+<tr class="odd">
+<td><code>log1_cumpaid</code>, <code>log1_incurred</code>, <code>log1_ocl</code>, <code>log1_qtr_paid</code></td>
 <td><code>log(1 + x)</code> of the money columns.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>slog1_qtr_ce_change</code></td>
 <td><code>sign(x) * log(1 + abs(x))</code> of <code>qtr_ce_change</code>: a log that keeps the sign.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>ce_growth</code></td>
 <td><code>log1_incurred - log(1 + first_ce)</code>: growth since the first estimate.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>covariates</td>
 <td>Groups B to E.</td>
 </tr>
+<tr class="odd">
+<td><strong>The future</strong>, the same on every row of a claim:</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>settlement_time</code>, <code>settlement_period</code></td>
+<td>When the claim settles: its last transaction, and that quarter.</td>
+</tr>
+<tr class="odd">
+<td><code>setldel</code></td>
+<td>SPLICE’s settlement delay, from notification to settlement.</td>
+</tr>
+<tr class="even">
+<td><code>ultimate</code></td>
+<td>Everything the claim pays: its final <code>cumpaid</code>, and its final <code>incurred</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>claim_size_uninflated</code></td>
+<td>SPLICE’s <code>claim_size</code>: the size drawn before any inflation.</td>
+</tr>
 </tbody>
 </table>
-<p>Some things to know before modelling with it:</p>
-<ul>
-<li><strong>The forecast rows are the open claims’ rows at the valuation</strong>: <code>quarter == 40</code> and <code>settled == FALSE</code>. The rows for a claim’s earlier quarters describe its past.</li>
-<li><strong>Dates appear only as delays.</strong> <code>quarter</code> and <code>occurrence_period</code> are keys, not features. A model given the calendar quarter learns a trend it must extrapolate past the valuation, and in a time-split fit, the occurrence quarter of a training claim says mostly how fast it settled.</li>
-<li><strong>Time since the last payment</strong> runs from notification before the first payment. Filled with 0 instead, it would equal the calendar date on every claim not yet paid, and smuggle the date back in.</li>
-<li><strong>A claim’s target</strong>, its ultimate cost, comes from <code>ActualOutstanding(by = "claim")</code> (below) when scoring. When fitting, it is known only for claims that settled by the valuation, which settled early and so are smaller than the claims still open: training on settled claims alone is biased toward small claims.</li>
-</ul>
-</section>
-<section id="triangles" class="level2">
-<h2 class="anchored" data-anchor-id="triangles">Triangles</h2>
-<p><code>BuildTriangle()</code> gives a paid or incurred triangle in long form: one row per occurrence quarter and development quarter up to the valuation, every cell present, with <code>incremental</code> and <code>cumulative</code>. The incurred triangle carries settled claims at their final paid amount.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>The last five columns are the future
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Every other column uses only what was known at the end of the row’s quarter, so the rows up to a valuation are exactly the claims as known then. The last five are each claim’s ending, copied to every row. Use them to choose rows and to score a forecast; never give them to a model.</p>
+</div>
+</div>
+<section id="splitting-at-a-valuation" class="level3">
+<h3 class="anchored" data-anchor-id="splitting-at-a-valuation">Splitting at a valuation</h3>
+<p>One way to set up a claim-level model at quarter 40: train on the claims settled by then, whose ultimate was known at the valuation, and forecast the claims still open.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-3" role="tab" aria-controls="tabset-4-3" aria-selected="false" href="">polars</a></li></ul>
 <div class="tab-content" data-group="language">
 <div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">=</span> <span class="fu">BuildTriangle</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">type =</span> <span class="st">"paid"</span>)</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(paid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">=</span> <span class="dv">40</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>known <span class="ot">=</span> snapshot[quarter <span class="sc">&lt;=</span> v]                     <span class="co"># everything known at the valuation</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>train <span class="ot">=</span> known[settlement_period <span class="sc">&lt;=</span> v]              <span class="co"># claims whose ultimate was known by then</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>holdout <span class="ot">=</span> known[quarter <span class="sc">==</span> v <span class="sc">&amp;</span> settled <span class="sc">==</span> <span class="cn">FALSE</span>]   <span class="co"># the open claims, as they stood at the valuation</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(holdout[, .(claim_id, quarter, cumpaid, OCL, ultimate)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;claim_id&gt;
+   claim_id quarter   cumpaid       OCL ultimate
+      &lt;int&gt;   &lt;int&gt;     &lt;num&gt;     &lt;num&gt;    &lt;num&gt;
+1:       16      40  45572.40 591785.51 505285.2
+2:       64      40 806018.79  59858.13 857849.6
+3:       79      40 716547.61  86064.63 802612.2
+4:      316      40 293514.43  27969.41 321483.8
+5:      330      40  61509.17 624915.06 561589.1
+6:      430      40  35187.82 197774.77 222227.2</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="dv">40</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>known_pd <span class="op">=</span> snapshot_pd[snapshot_pd[<span class="st">"quarter"</span>] <span class="op">&lt;=</span> v]</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>train_pd <span class="op">=</span> known_pd[known_pd[<span class="st">"settlement_period"</span>] <span class="op">&lt;=</span> v]</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>holdout_pd <span class="op">=</span> known_pd[(known_pd[<span class="st">"quarter"</span>] <span class="op">==</span> v) <span class="op">&amp;</span> <span class="op">~</span>known_pd[<span class="st">"settled"</span>]]</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>holdout_pd[[<span class="st">"claim_id"</span>, <span class="st">"quarter"</span>, <span class="st">"cumpaid"</span>, <span class="st">"OCL"</span>, <span class="st">"ultimate"</span>]].head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      claim_id  quarter    cumpaid        OCL   ultimate
+211         16       40   45572.40  591785.51  505285.21
+751         64       40  806018.79   59858.13  857849.57
+905         79       40  716547.61   86064.63  802612.24
+3574       316       40  293514.43   27969.41  321483.84
+3760       330       40   61509.17  624915.06  561589.14
+5032       430       40   35187.82  197774.77  222227.25</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-4-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-3-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="dv">40</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>known_pl <span class="op">=</span> snapshot_pl.<span class="bu">filter</span>(snapshot_pl[<span class="st">"quarter"</span>] <span class="op">&lt;=</span> v)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>train_pl <span class="op">=</span> known_pl.<span class="bu">filter</span>(known_pl[<span class="st">"settlement_period"</span>] <span class="op">&lt;=</span> v)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>holdout_pl <span class="op">=</span> known_pl.<span class="bu">filter</span>((known_pl[<span class="st">"quarter"</span>] <span class="op">==</span> v) <span class="op">&amp;</span> <span class="op">~</span>known_pl[<span class="st">"settled"</span>])</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>holdout_pl.select(<span class="st">"claim_id"</span>, <span class="st">"quarter"</span>, <span class="st">"cumpaid"</span>, <span class="st">"OCL"</span>, <span class="st">"ultimate"</span>).head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">claim_id</th>
+<th data-quarto-table-cell-role="th">quarter</th>
+<th data-quarto-table-cell-role="th">cumpaid</th>
+<th data-quarto-table-cell-role="th">OCL</th>
+<th data-quarto-table-cell-role="th">ultimate</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>16</td>
+<td>40</td>
+<td>45572.4</td>
+<td>591785.51</td>
+<td>505285.21</td>
+</tr>
+<tr class="even">
+<td>64</td>
+<td>40</td>
+<td>806018.79</td>
+<td>59858.13</td>
+<td>857849.57</td>
+</tr>
+<tr class="odd">
+<td>79</td>
+<td>40</td>
+<td>716547.61</td>
+<td>86064.63</td>
+<td>802612.24</td>
+</tr>
+<tr class="even">
+<td>316</td>
+<td>40</td>
+<td>293514.43</td>
+<td>27969.41</td>
+<td>321483.84</td>
+</tr>
+<tr class="odd">
+<td>330</td>
+<td>40</td>
+<td>61509.17</td>
+<td>624915.06</td>
+<td>561589.14</td>
+</tr>
+<tr class="even">
+<td>430</td>
+<td>40</td>
+<td>35187.82</td>
+<td>197774.77</td>
+<td>222227.25</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The training rows describe 5,955 settled claims in 46,829 quarters. The hold-out is the 1,741 claims open at quarter 40: forecast each from its row, and score against its <code>ultimate</code>, which no one knew then. The snapshot runs on to quarter 92; the rows after the valuation show how each open claim actually developed, for a model that forecasts quarter by quarter.</p>
+<p>Some things to know before modelling with it:</p>
+<ul>
+<li><strong><code>ultimate</code> is a target only for claims settled by the valuation.</strong> On a claim still open, it is the answer.</li>
+<li><strong>Training on settled claims alone is biased toward small claims.</strong> The claims settled by the valuation settled early, and so are smaller than the claims still open: here their median ultimate is $136,179, against $361,668 for the open claims.</li>
+<li><strong>Dates are in the table: use them with care.</strong> <code>quarter</code>, <code>occurrence_period</code>, <code>occurrence_time</code> and <code>notification_time</code> are calendar dates. A model given the calendar quarter learns a trend it must extrapolate past the valuation, and in a time-split fit the occurrence date of a training claim says mostly how fast it settled. The delays carry the same timing without the trend.</li>
+<li><strong>Time since the last payment</strong> runs from notification before the first payment. Filled with 0 instead, it would equal the calendar date on every claim not yet paid, and smuggle the date back in.</li>
+<li><strong>The changes in the case estimate</strong> (<code>ce_direction</code>, <code>n_ce_changes</code>, <code>n_ce_up</code>, <code>n_ce_down</code>) come from <code>incurred.csv</code>’s own <code>incurred</code>, which a payment never moves. <code>incurred</code> in the snapshot is paid plus case estimate in whole cents, so <code>qtr_ce_change</code> can be a cent or two off zero in a quarter with only payments (at most $0.01 in this data set).</li>
+</ul>
+</section>
+</section>
+<section id="triangles" class="level2">
+<h2 class="anchored" data-anchor-id="triangles">Triangles</h2>
+<p><code>build_triangle()</code> gives a paid or incurred triangle in long form: one row per occurrence quarter and development quarter up to the valuation, every cell present, with <code>incremental</code> and <code>cumulative</code>. The incurred triangle carries settled claims at their final paid amount.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-3" role="tab" aria-controls="tabset-5-3" aria-selected="false" href="">polars</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">=</span> <span class="fu">build_triangle</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">type =</span> <span class="st">"paid"</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(paid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Key: &lt;occurrence_period, dev&gt;
    occurrence_period   dev incremental cumulative
@@ -1183,10 +1468,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 5:                 1     5   814412.54 2505765.63
 6:                 1     6   941179.83 3446945.46</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># As a matrix: occurrence quarters down, development quarters across. (Each cell is one row, so</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co"># dcast does not need to aggregate.)</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>wide <span class="ot">=</span> <span class="fu">dcast</span>(paid, occurrence_period <span class="sc">~</span> dev, <span class="at">value.var =</span> <span class="st">"cumulative"</span>)</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>wide[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># As a matrix: occurrence quarters down, development quarters across. (Each cell is one row, so</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># dcast does not need to aggregate.)</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>wide <span class="ot">=</span> <span class="fu">dcast</span>(paid, occurrence_period <span class="sc">~</span> dev, <span class="at">value.var =</span> <span class="st">"cumulative"</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>wide[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Key: &lt;occurrence_period&gt;
    occurrence_period        1         2         3       4       5
@@ -1199,10 +1484,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>paid_pd <span class="op">=</span> sp.build_triangle(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, <span class="bu">type</span><span class="op">=</span><span class="st">"paid"</span>)</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>paid_pd.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>paid_pd <span class="op">=</span> sp.build_triangle(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, <span class="bu">type</span><span class="op">=</span><span class="st">"paid"</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>paid_pd.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   occurrence_period  dev  incremental  cumulative
 0                  1    1     20287.03    20287.03
@@ -1211,8 +1496,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 3                  1    4   1049889.38  1691353.09
 4                  1    5    814412.54  2505765.63</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>wide_pd <span class="op">=</span> paid_pd.pivot(index<span class="op">=</span><span class="st">"occurrence_period"</span>, columns<span class="op">=</span><span class="st">"dev"</span>, values<span class="op">=</span><span class="st">"cumulative"</span>)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>wide_pd.iloc[:<span class="dv">5</span>, :<span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>wide_pd <span class="op">=</span> paid_pd.pivot(index<span class="op">=</span><span class="st">"occurrence_period"</span>, columns<span class="op">=</span><span class="st">"dev"</span>, values<span class="op">=</span><span class="st">"cumulative"</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>wide_pd.iloc[:<span class="dv">5</span>, :<span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>dev                       1          2           3           4           5
 occurrence_period                                                         
@@ -1224,10 +1509,10 @@ occurrence_period
 </div>
 </div>
 </div>
-<div id="tabset-4-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-3-tab">
+<div id="tabset-5-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-3-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>paid_pl <span class="op">=</span> sl.build_triangle(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, <span class="bu">type</span><span class="op">=</span><span class="st">"paid"</span>)</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>paid_pl.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>paid_pl <span class="op">=</span> sl.build_triangle(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, <span class="bu">type</span><span class="op">=</span><span class="st">"paid"</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>paid_pl.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div><style>
 .dataframe > thead > tr,
@@ -1287,8 +1572,8 @@ occurrence_period
 </table>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>wide_pl <span class="op">=</span> paid_pl.pivot(on<span class="op">=</span><span class="st">"dev"</span>, index<span class="op">=</span><span class="st">"occurrence_period"</span>, values<span class="op">=</span><span class="st">"cumulative"</span>)</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>wide_pl[:<span class="dv">5</span>, :<span class="dv">6</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>wide_pl <span class="op">=</span> paid_pl.pivot(on<span class="op">=</span><span class="st">"dev"</span>, index<span class="op">=</span><span class="st">"occurrence_period"</span>, values<span class="op">=</span><span class="st">"cumulative"</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>wide_pl[:<span class="dv">5</span>, :<span class="dv">6</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div><style>
 .dataframe > thead > tr,
@@ -1369,18 +1654,18 @@ occurrence_period
 </section>
 <section id="what-actually-happened-scoring-a-forecast" class="level2">
 <h2 class="anchored" data-anchor-id="what-actually-happened-scoring-a-forecast">What actually happened: scoring a forecast</h2>
-<p><code>ActualOutstanding()</code> is the answer: the payments actually made after the valuation, by occurrence quarter or by claim. It is the only helper that reads past the valuation, so keep it out of anything that fits a model. Claims occurring after the valuation are left out.</p>
+<p><code>actual_outstanding()</code> is the answer: the payments actually made after the valuation, by occurrence quarter or by claim. It is all hold-out, so keep it out of anything that fits a model. Claims occurring after the valuation are left out. Unlike the snapshot’s hold-out above, it includes the claims not yet reported at the valuation, the IBNR.</p>
 <ul>
 <li><code>by = "occurrence"</code> gives one row per occurrence quarter: the counts of reported and unreported claims, paid to date, the case estimate, the outstanding on reported claims, the outstanding on claims not yet reported (the IBNR), their total and the ultimate.</li>
 <li><code>by = "claim"</code> gives one row per claim reported by the valuation: paid to date, case estimate, outstanding and ultimate.</li>
 </ul>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-3" role="tab" aria-controls="tabset-5-3" aria-selected="false" href="">polars</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-3" role="tab" aria-controls="tabset-6-3" aria-selected="false" href="">polars</a></li></ul>
 <div class="tab-content" data-group="language">
-<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>actual <span class="ot">=</span> <span class="fu">ActualOutstanding</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">by =</span> <span class="st">"occurrence"</span>)</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(actual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>actual <span class="ot">=</span> <span class="fu">actual_outstanding</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">by =</span> <span class="st">"occurrence"</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(actual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Key: &lt;occurrence_period&gt;
    occurrence_period n_reported n_unreported paid_to_date case_estimate
@@ -1400,8 +1685,8 @@ occurrence_period
 5:             39606384               37856307    77462691 78512454
 6:             10663172               63069520    73732692 73854095</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>by_claim <span class="ot">=</span> <span class="fu">ActualOutstanding</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">by =</span> <span class="st">"claim"</span>)</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(by_claim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>by_claim <span class="ot">=</span> <span class="fu">actual_outstanding</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">by =</span> <span class="st">"claim"</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(by_claim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   claim_id occurrence_period settled paid_to_date case_estimate outstanding
       &lt;int&gt;             &lt;int&gt;  &lt;lgcl&gt;        &lt;num&gt;         &lt;num&gt;       &lt;num&gt;
@@ -1422,10 +1707,10 @@ occurrence_period
 </div>
 </div>
 </div>
-<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>actual_pd <span class="op">=</span> sp.actual_outstanding(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"occurrence"</span>)</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>actual_pd.tail()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>actual_pd <span class="op">=</span> sp.actual_outstanding(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"occurrence"</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>actual_pd.tail()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    occurrence_period  n_reported  n_unreported  paid_to_date  case_estimate  outstanding_reported  \
 35                 36         180            14    8970493.72    31364391.95           61207798.50   
@@ -1441,8 +1726,8 @@ occurrence_period
 38             37856306.92  77462691.24  78512453.54  
 39             63069519.59  73732691.59  73854095.03  </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>by_claim_pd <span class="op">=</span> sp.actual_outstanding(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"claim"</span>)</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>by_claim_pd.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>by_claim_pd <span class="op">=</span> sp.actual_outstanding(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"claim"</span>)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>by_claim_pd.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   claim_id  occurrence_period  settled  paid_to_date  case_estimate  outstanding   ultimate
 0         1                  1     True     120971.53            0.0          0.0  120971.53
@@ -1453,10 +1738,10 @@ occurrence_period
 </div>
 </div>
 </div>
-<div id="tabset-5-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-3-tab">
+<div id="tabset-6-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-3-tab">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>actual_pl <span class="op">=</span> sl.actual_outstanding(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"occurrence"</span>)</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>actual_pl.tail()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>actual_pl <span class="op">=</span> sl.actual_outstanding(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"occurrence"</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>actual_pl.tail()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div><style>
 .dataframe > thead > tr,
@@ -1551,8 +1836,8 @@ occurrence_period
 </table>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>by_claim_pl <span class="op">=</span> sl.actual_outstanding(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"claim"</span>)</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>by_claim_pl.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>by_claim_pl <span class="op">=</span> sl.actual_outstanding(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"claim"</span>)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>by_claim_pl.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div><style>
 .dataframe > thead > tr,
@@ -1648,7 +1933,7 @@ occurrence_period
 <section id="session-information" class="level2">
 <h2 class="anchored" data-anchor-id="session-information">Session information</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>R version 4.5.3 (2026-03-11)
 Platform: aarch64-apple-darwin20
@@ -1685,12 +1970,12 @@ loaded via a namespace (and not attached):
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys, numpy, pandas, polars</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sys.version)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys, numpy, pandas, polars</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sys.version)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>3.12.13 (main, Mar 25 2026, 03:16:06) [Clang 22.1.1 ]</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"numpy"</span>, numpy.__version__, <span class="st">"| pandas"</span>, pandas.__version__, <span class="st">"| polars"</span>, polars.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"numpy"</span>, numpy.__version__, <span class="st">"| pandas"</span>, pandas.__version__, <span class="st">"| polars"</span>, polars.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>numpy 2.5.5 | pandas 3.1.2 | polars 2.2.0</code></pre>
 </div>

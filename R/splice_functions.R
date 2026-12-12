@@ -7,10 +7,10 @@
 #   library(data.table); library(SynthETIC); library(SPLICE)
 #   set_parameters(ref_claim = 200000, time_unit = 1 / 4)   # BEFORE any simulation call
 #
-# SimulateSplice() reproduces the body of SPLICE::generate_data() (SPLICE 1.1.2, GPL-3; package by
+# simulate_splice() reproduces the body of SPLICE::generate_data() (SPLICE 1.1.2, GPL-3; package by
 # Benjamin Avanzi, Greg Taylor, Melantha Wang and William Ho) with one change: the base (economic)
 # inflation rate is an argument. Everything else is stock, and with base_rate = NA it returns
-# exactly what generate_data() returns, with or without covariates (CheckAgainstStock()).
+# exactly what generate_data() returns, with or without covariates (check_against_stock()).
 #
 # Requires SynthETIC >= 1.1.2 when covariates are used. In SynthETIC 1.1.1 and earlier,
 # simulate_covariates() called set.seed(NULL), which re-seeds R from the system clock, so every
@@ -22,7 +22,7 @@
 # The length SynthETIC and SPLICE demand of a base inflation vector. It is counted in QUARTERS, not
 # periods - floor(I * time_unit * 4) * 2 - so it is n_periods * 2 only when time_unit is 1/4. Call
 # set_parameters() first.
-InflationLength = function(n_periods) {
+inflation_length = function(n_periods) {
   floor(n_periods * return_parameters()[2] * 4) * 2
 }
 
@@ -31,13 +31,13 @@ InflationLength = function(n_periods) {
 # n_periods            number of occurrence periods, in time units.
 # complexity           SPLICE scenario 1-5. 1 is chain-ladder conforming; 5 is the irregular one.
 # random_seed          set once, at the top, as generate_data() does.
-# covariates_obj       NULL, or a SynthETIC `covariates` object (see ExampleCovariates(),
-#                      SeverityCovariate(), BuildSingleCovariate()).
+# covariates_obj       NULL, or a SynthETIC `covariates` object (see example_covariates(),
+#                      severity_covariate(), build_single_covariate()).
 # base_rate            base (economic) inflation PER TIME UNIT:
 #                        0         none; superimposed inflation is kept (the default)
 #                        NA        SPLICE's own rate for this complexity (what generate_data() uses)
 #                        a scalar  that rate in every period
-#                        a vector  used as is; length InflationLength(n_periods)
+#                        a vector  used as is; length inflation_length(n_periods)
 #
 # The inflation vector is never NULL. A NULL base_inflation_vector makes SPLICE's claim_history()
 # set `inflated = FALSE`, which builds the incurred history from UN-inflated payments and so drops
@@ -45,7 +45,7 @@ InflationLength = function(n_periods) {
 #
 # Returns the list generate_data() returns: claim_dataset, payment_dataset, incurred_dataset, and
 # covariates_data when covariates are used.
-SimulateSplice = function(
+simulate_splice = function(
   n_claims_per_period,
   n_periods = 40,
   complexity = 1,
@@ -61,7 +61,7 @@ SimulateSplice = function(
   }
   params = SPLICE:::get_params(as.character(complexity))
 
-  n_quarters = InflationLength(n_periods)
+  n_quarters = inflation_length(n_periods)
   if (length(base_rate) > 1) {
     stopifnot(length(base_rate) == n_quarters)
     inflation_vector = base_rate
@@ -155,7 +155,7 @@ SimulateSplice = function(
 
 # SynthETIC's example object, test_covariates_obj: legal representation (Y, N), injury severity
 # (1-6) and age of claimant (0-15, 15-30, 30-50, 50-65, over 65), with interactions.
-ExampleCovariates = function() {
+example_covariates = function() {
   SynthETIC::test_covariates_obj
 }
 
@@ -171,8 +171,8 @@ ExampleCovariates = function() {
 # THE `dummy` FACTOR IS INERT BUT REQUIRED. With a single factor, simulate_covariates() drops the
 # one-column table of level combinations to a vector, loses the factor name, and fails with
 # "Covariates data is missing covariate factors." A second factor with one level is taken by every
-# claim, so it cannot change the mix or the sizes. AttachCovariates() drops it.
-BuildSingleCovariate = function(name, relativities, level_mix = NULL) {
+# claim, so it cannot change the mix or the sizes. attach_covariates() drops it.
+build_single_covariate = function(name, relativities, level_mix = NULL) {
   levels = names(relativities)
   stopifnot(!is.null(levels), !anyDuplicated(levels))
   if (is.null(level_mix)) {
@@ -200,28 +200,28 @@ BuildSingleCovariate = function(name, relativities, level_mix = NULL) {
 # Injury severity alone, with the example object's own main effects for it (its level mix and size
 # relativities), and its interactions with legal representation and age dropped. Read from
 # test_covariates_obj rather than typed in, so the two cannot disagree.
-SeverityCovariate = function() {
-  example = ExampleCovariates()
+severity_covariate = function() {
+  example = example_covariates()
   name = "Injury Severity"
-  Diagonal = function(rel) {
+  main_effects = function(rel) {
     d = rel[rel$factor_i == name & rel$factor_j == name & rel$level_ik == rel$level_jl, ]
     setNames(d$relativity, d$level_ik)
   }
-  BuildSingleCovariate(
+  build_single_covariate(
     name = name,
-    relativities = Diagonal(example$relativity_sev),
-    level_mix = Diagonal(example$relativity_freq)
+    relativities = main_effects(example$relativity_sev),
+    level_mix = main_effects(example$relativity_freq)
   )
 }
 
 
 # The covariates object for a catalogue row: 0 none, 1 injury severity, 3 the example's three.
-CovariatesFor = function(n_covariates) {
+covariates_for = function(n_covariates) {
   switch(
     as.character(n_covariates),
     "0" = NULL,
-    "1" = SeverityCovariate(),
-    "3" = ExampleCovariates(),
+    "1" = severity_covariate(),
+    "3" = example_covariates(),
     stop("n_covariates must be 0, 1 or 3")
   )
 }
@@ -231,7 +231,7 @@ CovariatesFor = function(n_covariates) {
 # per claim IN claim_dataset ORDER and no key, so the join is by row position. Column names are made
 # snake_case ("Injury Severity" -> injury_severity) and the inert `dummy` factor is dropped. Levels
 # are kept as text.
-AttachCovariates = function(raw) {
+attach_covariates = function(raw) {
   clm = as.data.table(raw$claim_dataset)
   if (is.null(raw$covariates_data)) {
     return(clm)
@@ -260,9 +260,9 @@ AttachCovariates = function(raw) {
 # claims_per_quarter  Poisson mean claims a quarter.
 # inflation           0: no economic inflation (superimposed inflation kept); 1: SPLICE's own rate
 #                     for the complexity (0 for complexity 1).
-# covariates          0 none, 1 injury severity, 3 SynthETIC's example three (CovariatesFor()).
+# covariates          0 none, 1 injury severity, 3 SynthETIC's example three (covariates_for()).
 
-DatasetId = function(complexity, seed, claims_per_quarter, inflation, covariates) {
+dataset_id = function(complexity, seed, claims_per_quarter, inflation, covariates) {
   sprintf(
     "c%d_s%d_n%d_inf%d_cov%d",
     as.integer(complexity), as.integer(seed), as.integer(claims_per_quarter),
@@ -274,17 +274,17 @@ DatasetId = function(complexity, seed, claims_per_quarter, inflation, covariates
 # Simulate one data set. SynthETIC's warnings (such as "More than 3% of the payments were outside
 # the bound") are collected rather than printed, and returned with the data so they can be logged
 # and recorded in the metadata.
-SimulateDataset = function(complexity, seed, claims_per_quarter, inflation, covariates) {
+simulate_dataset = function(complexity, seed, claims_per_quarter, inflation, covariates) {
   stopifnot(inflation %in% c(0, 1), covariates %in% c(0, 1, 3))
   collected = new.env()
   collected$warnings = character(0)
   raw = withCallingHandlers(
-    SimulateSplice(
+    simulate_splice(
       n_claims_per_period = claims_per_quarter,
       n_periods = 40,
       complexity = complexity,
       random_seed = as.integer(seed),
-      covariates_obj = CovariatesFor(covariates),
+      covariates_obj = covariates_for(covariates),
       base_rate = if (inflation == 1) NA else 0
     ),
     warning = function(w) {
@@ -294,7 +294,7 @@ SimulateDataset = function(complexity, seed, claims_per_quarter, inflation, cova
   )
   base_rate = if (inflation == 1) SPLICE:::get_params(as.character(complexity))$base_rate else 0
   params = list(
-    id = DatasetId(complexity, seed, claims_per_quarter, inflation, covariates),
+    id = dataset_id(complexity, seed, claims_per_quarter, inflation, covariates),
     complexity = as.integer(complexity),
     seed = as.integer(seed),
     claims_per_quarter = as.integer(claims_per_quarter),
@@ -309,7 +309,7 @@ SimulateDataset = function(complexity, seed, claims_per_quarter, inflation, cova
 }
 
 
-# The money columns of SPLICE's three tables. RoundForCsv() writes these to the cent.
+# The money columns of SPLICE's three tables. round_for_csv() writes these to the cent.
 money_columns = c("claim_size", "payment_size", "payment_inflated", "incurred", "OCL", "cumpaid")
 
 # Round a table for the CSV (agreed 2026-12-10, to near halve the zips): money to the cent, every
@@ -317,7 +317,7 @@ money_columns = c("claim_size", "payment_size", "payment_inflated", "incurred", 
 # occurrence_period are untouched. The published CSVs therefore differ from SPLICE's output by
 # under a cent; for example payment_inflated / payment_size can read 0.9999999 where SPLICE's own
 # value is exactly 1, and incurred can differ from cumpaid + OCL by a cent. Returns a rounded copy.
-RoundForCsv = function(dt) {
+round_for_csv = function(dt) {
   dt = copy(as.data.table(dt))
   for (col in names(dt)) {
     if (is.double(dt[[col]])) {
@@ -331,15 +331,15 @@ RoundForCsv = function(dt) {
 # Write one data set as <out_dir>/<id>.zip holding claims.csv, payments.csv, incurred.csv and
 # metadata.json. Returns one summary row: id, row counts, zip size and the zip's sha256.
 #
-# The CSVs hold SPLICE's tables with SPLICE's column names, rounded by RoundForCsv(); claims.csv has
-# the covariate columns added (AttachCovariates()). eol and scipen are pinned so the CSVs, and so
+# The CSVs hold SPLICE's tables with SPLICE's column names, rounded by round_for_csv(); claims.csv has
+# the covariate columns added (attach_covariates()). eol and scipen are pinned so the CSVs, and so
 # their hashes in metadata.json, are the same on every platform.
-WriteDataset = function(sim, out_dir) {
+write_dataset = function(sim, out_dir) {
   id = sim$params$id
   tables = list(
-    claims.csv = RoundForCsv(AttachCovariates(sim$raw)),
-    payments.csv = RoundForCsv(sim$raw$payment_dataset),
-    incurred.csv = RoundForCsv(sim$raw$incurred_dataset)
+    claims.csv = round_for_csv(attach_covariates(sim$raw)),
+    payments.csv = round_for_csv(sim$raw$payment_dataset),
+    incurred.csv = round_for_csv(sim$raw$incurred_dataset)
   )
 
   work = file.path(tempdir(), id)
@@ -396,10 +396,10 @@ WriteDataset = function(sim, out_dir) {
 #
 # Each catches a failure that is otherwise silent.
 
-# With base_rate = NA, SimulateSplice() must return exactly what generate_data() returns. Run after
-# any package update: it is what licenses calling SimulateSplice() "generate_data() with an
+# With base_rate = NA, simulate_splice() must return exactly what generate_data() returns. Run after
+# any package update: it is what licenses calling simulate_splice() "generate_data() with an
 # inflation argument".
-CheckAgainstStock = function(n_claims_per_period, n_periods = 40, complexity = 1,
+check_against_stock = function(n_claims_per_period, n_periods = 40, complexity = 1,
                              random_seed = 42L, covariates_obj = NULL) {
   stock = NULL
   invisible(utils::capture.output(
@@ -408,7 +408,7 @@ CheckAgainstStock = function(n_claims_per_period, n_periods = 40, complexity = 1
       verbose = FALSE, covariates_obj = covariates_obj
     ))
   ))
-  ours = suppressWarnings(SimulateSplice(
+  ours = suppressWarnings(simulate_splice(
     n_claims_per_period, n_periods, complexity = complexity, random_seed = random_seed,
     covariates_obj = covariates_obj, base_rate = NA
   ))
@@ -424,10 +424,10 @@ CheckAgainstStock = function(n_claims_per_period, n_periods = 40, complexity = 1
 # this is the only check that catches a broken seed. The pause matters: a seed that has fallen back
 # to the clock can draw the same clock seed twice when two small runs finish within one tick, and
 # the check would pass on irreproducible data.
-CheckReproducible = function(..., random_seed = 42L, gap = 1.1) {
-  a = SimulateSplice(..., random_seed = random_seed)
+check_reproducible = function(..., random_seed = 42L, gap = 1.1) {
+  a = simulate_splice(..., random_seed = random_seed)
   Sys.sleep(gap)
-  b = SimulateSplice(..., random_seed = random_seed)
+  b = simulate_splice(..., random_seed = random_seed)
   tables = c("claim_dataset", "payment_dataset", "incurred_dataset", "covariates_data")
   data.table(
     table = tables,
@@ -442,7 +442,7 @@ CheckReproducible = function(..., random_seed = 42L, gap = 1.1) {
 #   - complexity 4: above 1 at every size (10% p.a. on all payments after payment time 30);
 #   - complexity 5: exactly 1 on claims at or above ref_claim, above 1 on small claims.
 # A loading above 1 on a large complexity-5 claim is base inflation that should not be there.
-CheckInflation = function(raw, ref_claim = return_parameters()[1]) {
+check_inflation = function(raw, ref_claim = return_parameters()[1]) {
   pay = as.data.table(raw$payment_dataset)
   pay[, loading := payment_inflated / payment_size]
   data.table(
@@ -455,8 +455,8 @@ CheckInflation = function(raw, ref_claim = return_parameters()[1]) {
 
 # Claim size by covariate level. Relativities multiply a lognormal draw and are rescaled to keep
 # the total, so they will not show exactly, but their ordering and rough spacing must.
-CheckCovariate = function(raw, column) {
-  clm = AttachCovariates(raw)
+check_covariate = function(raw, column) {
+  clm = attach_covariates(raw)
   clm[, .(
     n_claims = .N,
     share = .N / nrow(clm),

@@ -49,7 +49,7 @@ Rscript build_catalogue.R only=c3_s42_n1500_inf0_cov3
 
 ## Beyond the presets
 
-`simulate.R` covers the five complexities, with or without economic inflation and the two covariate choices. `SimulateSplice()` in `R/splice_functions.R` goes further. It runs SPLICE’s modules directly, as `generate_data()` does, and adds two arguments that `generate_data()` does not have:
+`simulate.R` covers the five complexities, with or without economic inflation and the two covariate choices. `simulate_splice()` in `R/splice_functions.R` goes further. It runs SPLICE’s modules directly, as `generate_data()` does, and adds two arguments that `generate_data()` does not have:
 
 ``` r
 library(data.table)
@@ -58,7 +58,7 @@ library(SPLICE)
 source("R/splice_functions.R")
 set_parameters(ref_claim = 200000, time_unit = 1 / 4) # first: the modules read these
 
-raw = SimulateSplice(
+raw = simulate_splice(
   n_claims_per_period = 1500,
   n_periods = 40,
   complexity = 5,
@@ -68,18 +68,18 @@ raw = SimulateSplice(
 )
 ```
 
-- **`base_rate`** sets economic inflation: `0` for none (keeping superimposed inflation), `NA` for SPLICE’s own rate for the complexity, a single rate a quarter (0.01 for about 4% a year), or a vector of quarterly rates of length `InflationLength(n_periods)` for a rate that changes.
-- **`covariates_obj`** takes any SynthETIC covariates object. `BuildSingleCovariate()` makes one with a single factor, which SynthETIC cannot simulate on its own (see the [traps](traps.llms.md)):
+- **`base_rate`** sets economic inflation: `0` for none (keeping superimposed inflation), `NA` for SPLICE’s own rate for the complexity, a single rate a quarter (0.01 for about 4% a year), or a vector of quarterly rates of length `inflation_length(n_periods)` for a rate that changes.
+- **`covariates_obj`** takes any SynthETIC covariates object. `build_single_covariate()` makes one with a single factor, which SynthETIC cannot simulate on its own (see the [traps](traps.llms.md)):
 
 ``` r
-cov = BuildSingleCovariate(
+cov = build_single_covariate(
   name = "region",
   relativities = c(north = 0.8, south = 1, west = 1.5), # size relativities
   level_mix = c(north = 0.5, south = 0.3, west = 0.2) # how often each level occurs
 )
-raw = SimulateSplice(n_claims_per_period = 50, n_periods = 40, complexity = 1, random_seed = 7L,
+raw = simulate_splice(n_claims_per_period = 50, n_periods = 40, complexity = 1, random_seed = 7L,
                      covariates_obj = cov)
-claims = AttachCovariates(raw)
+claims = attach_covariates(raw)
 claims[, .(claims = .N, mean_size = round(mean(claim_size))), keyby = region]
 ```
 
@@ -90,9 +90,9 @@ claims[, .(claims = .N, mean_size = round(mean(claim_size))), keyby = region]
     2:  south    626    164295
     3:   west    413    236254
 
-The returned list has SPLICE’s `claim_dataset`, `payment_dataset` and `incurred_dataset` (and `covariates_data`); `AttachCovariates()` joins the covariates onto the claims.
+The returned list has SPLICE’s `claim_dataset`, `payment_dataset` and `incurred_dataset` (and `covariates_data`); `attach_covariates()` joins the covariates onto the claims.
 
-To change anything else (the claim size distribution, the delays’ dependence on size, the revision rules), replace the module’s function as the SynthETIC and SPLICE vignettes show (`vignette("SynthETIC-demo", package = "SynthETIC")`, `vignette("SPLICE-demo", package = "SPLICE")`), and run the modules in `SimulateSplice()`’s order. Check the result as the repository does: `CheckReproducible()` runs a simulation twice and compares every table, `CheckInflation()` shows the inflation loading by claim size, and `CheckCovariate()` claim size by covariate level.
+To change anything else (the claim size distribution, the delays’ dependence on size, the revision rules), replace the module’s function as the SynthETIC and SPLICE vignettes show (`vignette("SynthETIC-demo", package = "SynthETIC")`, `vignette("SPLICE-demo", package = "SPLICE")`), and run the modules in `simulate_splice()`’s order. Check the result as the repository does: `check_reproducible()` runs a simulation twice and compares every table, `check_inflation()` shows the inflation loading by claim size, and `check_covariate()` claim size by covariate level.
 
 ## Session information
 

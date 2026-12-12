@@ -34,7 +34,7 @@ input_cols = c(
 
 set_parameters(ref_claim = 200000, time_unit = 1 / 4)
 started = Sys.time()
-Elapsed = function() sprintf("%.1f min", as.numeric(difftime(Sys.time(), started, units = "mins")))
+elapsed = function() sprintf("%.1f min", as.numeric(difftime(Sys.time(), started, units = "mins")))
 
 
 # The catalogue ----------------------------------------------------------------------------------
@@ -45,7 +45,7 @@ catalogue = catalogue[, ..input_cols]
 stopifnot(
   !anyDuplicated(catalogue$id),
   catalogue$quarters == 40,
-  catalogue$id == catalogue[, DatasetId(complexity, seed, claims_per_quarter, inflation, covariates)]
+  catalogue$id == catalogue[, dataset_id(complexity, seed, claims_per_quarter, inflation, covariates)]
 )
 stopifnot(all(only %in% catalogue$id))
 build = if (is.null(only)) catalogue else catalogue[id %in% only]
@@ -54,12 +54,12 @@ cat(nrow(build), "data sets to build, release", release, "\n")
 
 # Gate: the simulation function before any set is built ------------------------------------------
 #
-# SimulateSplice() must equal stock generate_data() (at SPLICE's own inflation rate) and repeat
+# simulate_splice() must equal stock generate_data() (at SPLICE's own inflation rate) and repeat
 # exactly at a fixed seed, with no covariates, one and three.
 
 for (k in c(0, 1, 3)) {
-  stock = CheckAgainstStock(200, 40, complexity = 5, covariates_obj = CovariatesFor(k))
-  repro = suppressWarnings(CheckReproducible(200, 40, complexity = 5, covariates_obj = CovariatesFor(k)))
+  stock = check_against_stock(200, 40, complexity = 5, covariates_obj = covariates_for(k))
+  repro = suppressWarnings(check_reproducible(200, 40, complexity = 5, covariates_obj = covariates_for(k)))
   cat(sprintf("gate, %d covariates: equals generate_data() %s, reproducible %s\n",
               k, all(stock$identical), all(repro$identical)))
   stopifnot(all(stock$identical), all(repro$identical))
@@ -87,7 +87,7 @@ known = rbind(
 # throughout; 4 above 1 on large claims (10% a year after quarter 30); 5 exactly 1 on large claims
 # and above 1 on small ones. With SPLICE's own rate, above 1 on large claims (complexity 1's own
 # rate is 0, so it stays exactly 1).
-InflationOk = function(complexity, inflation, chk) {
+inflation_ok = function(complexity, inflation, chk) {
   one = function(x) abs(x - 1) < 1e-12
   if (complexity == 1) {
     return(one(chk$mean_loading_large) && one(chk$max_loading_large) && one(chk$mean_loading_small))
@@ -110,17 +110,17 @@ InflationOk = function(complexity, inflation, chk) {
 results = vector("list", nrow(build))
 for (i in seq_len(nrow(build))) {
   r = build[i]
-  cat(sprintf("\n[%d/%d] %s  (%s)\n", i, nrow(build), r$id, Elapsed()))
-  sim = SimulateDataset(r$complexity, r$seed, r$claims_per_quarter, r$inflation, r$covariates)
+  cat(sprintf("\n[%d/%d] %s  (%s)\n", i, nrow(build), r$id, elapsed()))
+  sim = simulate_dataset(r$complexity, r$seed, r$claims_per_quarter, r$inflation, r$covariates)
   for (w in sim$warnings) cat("  SynthETIC warning:", w, "\n")
 
-  chk = CheckInflation(sim$raw)
+  chk = check_inflation(sim$raw)
   cat(sprintf("  inflation loading: large mean %.4f max %.4f, small mean %.4f\n",
               chk$mean_loading_large, chk$max_loading_large, chk$mean_loading_small))
-  stopifnot(InflationOk(r$complexity, r$inflation, chk))
+  stopifnot(inflation_ok(r$complexity, r$inflation, chk))
 
   if (r$covariates > 0) {
-    sev = CheckCovariate(sim$raw, "injury_severity")
+    sev = check_covariate(sim$raw, "injury_severity")
     cat("  mean claim size by injury severity 1-6:",
         paste(round(sev$mean_claim_size / 1000), collapse = " / "), "thousand\n")
     # The size relativities order the levels 6 < 1 < 2 < 3 < 4 < 5. Noise can break the order at
@@ -133,7 +133,7 @@ for (i in seq_len(nrow(build))) {
   raw = sim$raw
   pay = as.data.table(raw$payment_dataset)
   results[[i]] = cbind(
-    WriteDataset(sim, out_dir),
+    write_dataset(sim, out_dir),
     n_warnings = length(sim$warnings),
     # Paired-design fingerprints, compared after the loop.
     sizes = digest::digest(list(
@@ -195,4 +195,4 @@ if (is.null(only)) {
 } else {
   cat("`only` given: catalogue.csv and checksums.txt left as they were\n")
 }
-cat("done in", Elapsed(), "\n")
+cat("done in", elapsed(), "\n")

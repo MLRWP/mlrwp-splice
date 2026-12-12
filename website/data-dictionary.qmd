@@ -8,10 +8,14 @@ title: "Data dictionary"
 #| label: read
 #| include: false
 id = "c5_s42_n200_inf0_cov3"
-d = ReadSplice(id, source = data_dir)
+d = read_splice(id, source = data_dir)
 cl = d$claims
 p = d$payments[order(claim_no, pmt_no)]
 i = d$incurred[order(claim_no, txn_time)]
+versions = unique(rbindlist(lapply(file.path(data_dir, paste0(catalogue$id, ".zip")), function(z) {
+  as.data.table(jsonlite::fromJSON(unzip(z, "metadata.json", exdir = tempfile()))$versions)
+})))
+stopifnot(nrow(versions) == 1)
 ```
 
 Each zip holds three CSV files, SPLICE's three tables with SPLICE's own column names, so SPLICE's
@@ -27,6 +31,10 @@ documentation applies to them, and a `metadata.json`.
   to the cent. `payment_inflated` is the amount actually paid; `claim_size` and `payment_size` are
   in constant dollars, before inflation (base and superimposed). The case-estimate columns
   (`incurred`, `OCL`, `cumpaid`) are in paid (inflated) dollars.
+- **Every data set was simulated with SPLICE `r versions$SPLICE` and SynthETIC
+  `r versions$SynthETIC`** (each zip's
+  `metadata.json` below records the versions). Other versions may give different data from the
+  same seed.
 - **The CSVs are rounded**: money to the cent and every other number to 6 decimal places, which
   makes the zips about 40% smaller. So they differ from SPLICE's own output by less than a cent, a loading
   of exactly 1 can read 0.9999999, and sums that are exact in SPLICE can be a few cents out (table
@@ -149,12 +157,16 @@ separately rounded delays, so a claim never lands in a different quarter because
 
 ## What the helpers add
 
-`ReadSplice()` adds `claim_id`, numbering claims in the order they were notified, to all three
-tables. `CutAtValuation()` drops `claim_no` (whose gaps would reveal how many claims are not yet
+`read_splice()` adds `claim_id`, numbering claims in the order they were notified, to all three
+tables. `cut_at_valuation()` drops `claim_no` (whose gaps would reveal how many claims are not yet
 reported) and the columns no one could know at the valuation: `claim_size` everywhere, `setldel` and
 `no_payment` from the claims, `payment_size` from the payments. It adds `notification_time`,
-`notification_period`, `settled` and `settlement_time` (empty while the claim is open). See
-[using the data for reserving](reserving.qmd) for the quarterly snapshot and triangles.
+`notification_period`, `settled` and `settlement_time` (empty while the claim is open). The helpers
+add money in whole cents and return dollars, so R, pandas and polars agree exactly; the snapshot's
+`incurred` is paid to date plus case estimate, which can differ from the CSV's `incurred` by a cent
+or two. `build_quarterly_snapshot()` keeps each claim's future instead, in five columns, for choosing
+hold-outs and scoring. See [using the data for reserving](reserving.qmd) for the quarterly snapshot
+and triangles.
 
 ## metadata.json
 

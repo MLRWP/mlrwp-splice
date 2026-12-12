@@ -63,7 +63,7 @@ Bodily Injury portfolio". Money is scaled by a reference claim size,
 ```{r}
 #| label: case-estimates
 #| include: false
-ce_data = ReadSplice("c5_s42_n200_inf0_cov3", source = data_dir)
+ce_data = read_splice("c5_s42_n200_inf0_cov3", source = data_dir)
 ce = ce_data$incurred[order(claim_no, txn_time)]
 later = ce[txn_type %in% c("Ma", "PMa") & txn_delay > 0]
 stopifnot(min(later$multiplier) > 1)
@@ -92,7 +92,7 @@ Two consequences matter when you model the data:
 ```{r}
 #| label: one-claim
 #| include: false
-data = ReadSplice("c5_s42_n200_inf0_cov3", source = data_dir)
+data = read_splice("c5_s42_n200_inf0_cov3", source = data_dir)
 inc = data$incurred
 # A claim with a major revision after notification, a handful of payments and minor revisions,
 # settled inside the 40 quarters: the first such claim in notification order.

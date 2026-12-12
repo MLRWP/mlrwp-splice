@@ -8,18 +8,18 @@ library(plotly)
 # The repository root. Not here::here(): from website/ it stops at this Quarto project (_quarto.yml)
 # rather than the repository's .here.
 root = rprojroot::find_root(rprojroot::has_file(".here"))
-Root = function(...) file.path(root, ...)
-source(Root("R", "reserving_functions.R"))
-source(Root("website", "_R", "plot_functions.R"))
+root_path = function(...) file.path(root, ...)
+source(root_path("R", "reserving_functions.R"))
+source(root_path("website", "_R", "plot_functions.R"))
 
 # The site is built from the local build in data/ (the zips that go into the release). Readers'
 # code downloads from the release instead.
-data_dir = Root("data")
-catalogue = fread(Root("catalogue.csv"))
+data_dir = root_path("data")
+catalogue = fread(root_path("catalogue.csv"))
 
 # The same pins as python/requirements.txt and checks_helpers.R
 reticulate::py_require(c("pandas==3.1.2", "polars==2.2.0", "numpy==2.5.5"))
-here_python = Root("python")
+here_python = root_path("python")
 ```
 
 ```{python}

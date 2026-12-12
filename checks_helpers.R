@@ -17,7 +17,7 @@ reticulate::py_require(c("pandas==3.1.2", "polars==2.2.0", "numpy==2.5.5"))
 # back to Python as a different frame (whole numbers turned to floats).
 sp = reticulate::import_from_path("splice_pandas", path = here::here("python"), convert = FALSE)
 sl = reticulate::import_from_path("splice_polars", path = here::here("python"), convert = FALSE)
-Item = reticulate::py_get_item
+py_item = reticulate::py_get_item
 
 # A Python data frame (pandas or polars) as plain numpy columns, so polars never passes through
 # pandas on its way to R.
@@ -35,13 +35,13 @@ def columns(df):
     return [list(df.columns), out, kinds]
 ")
 py_columns = reticulate::py$columns
-RKind = function(v) {
+r_kind = function(v) {
   if (is.integer(v)) "i" else if (is.double(v)) "f" else if (is.logical(v)) "b" else if (is.character(v)) "U" else class(v)[1]
 }
 
 # One table in a common form: a plain data.frame, whole numbers and doubles both as double, every
 # missing value as NA.
-Normalize = function(x) {
+normalize = function(x) {
   x = as.data.frame(x)
   for (col in names(x)) {
     v = x[[col]]
@@ -53,20 +53,20 @@ Normalize = function(x) {
   rownames(x) = NULL
   x
 }
-FromPython = function(df) {
+from_python = function(df) {
   cols = py_columns(df)
-  x = Normalize(setNames(as.data.frame(cols[[2]][cols[[1]]], optional = TRUE), cols[[1]]))
+  x = normalize(setNames(as.data.frame(cols[[2]][cols[[1]]], optional = TRUE), cols[[1]]))
   attr(x, "kinds") = unlist(cols[[3]])
   x
 }
 
 # Compare one result across the three implementations: column names, column types, then values.
 # Returns TRUE, or prints what differs.
-Agree = function(label, r, pandas, polars) {
-  r_kinds = vapply(as.data.frame(r), RKind, character(1), USE.NAMES = FALSE)
-  r = Normalize(r)
+agree = function(label, r, pandas, polars) {
+  r_kinds = vapply(as.data.frame(r), r_kind, character(1), USE.NAMES = FALSE)
+  r = normalize(r)
   ok = TRUE
-  for (other in list(list("pandas", FromPython(pandas)), list("polars", FromPython(polars)))) {
+  for (other in list(list("pandas", from_python(pandas)), list("polars", from_python(polars)))) {
     o = other[[2]]
     o_kinds = attr(o, "kinds")
     attr(o, "kinds") = NULL
@@ -99,9 +99,32 @@ Agree = function(label, r, pandas, polars) {
 #
 # On group D's complexity 5 at three valuations, the last past every payment.
 
-data = ReadSplice("c5_s42_n200_inf0_cov3", source = here::here("data"))
+data = read_splice("c5_s42_n200_inf0_cov3", source = here::here("data"))
+snapshot = build_quarterly_snapshot(data)
+final = actual_outstanding(data, 200, by = "claim")
+stopifnot(
+  !anyDuplicated(snapshot, by = c("claim_id", "quarter")),
+  snapshot[, .SD[.N], by = claim_id][, all(settled & OCL == 0 & quarter == settlement_period)],
+  snapshot[, .(u = ultimate[1]), by = claim_id]$u == final$ultimate,
+  snapshot$n_ce_up + snapshot$n_ce_down == snapshot$n_ce_changes,
+  snapshot$ce_direction %in% c(-1L, 0L, 1L)
+)
+# The clocks start at notification, never at occurrence: on each claim's first row none exceeds the
+# time since notification, and with no transaction after notification in that quarter, all three
+# equal it.
+first = snapshot[, .SD[1], by = claim_id]
+first[, since_notification := quarter - notification_time]
+first_qtr_txns = data$incurred[, .(n = sum(ceiling(txn_time) == ceiling(min(txn_time)))), by = claim_id]
+first = merge(first, first_qtr_txns, by = "claim_id")
+stopifnot(
+  first$staleness <= first$since_notification,
+  first$staleness_ce <= first$since_notification,
+  first$time_since_last_payment <= first$since_notification,
+  first[n == 1, all(staleness == since_notification & staleness_ce == since_notification &
+                      time_since_last_payment == since_notification)]
+)
 for (v in c(20, 40, 200)) {
-  cut = CutAtValuation(data, v)
+  cut = cut_at_valuation(data, v)
   stopifnot(
     max(cut$payments$payment_time) <= v, max(cut$incurred$txn_time) <= v,
     max(cut$claims$notification_time) <= v,
@@ -111,36 +134,36 @@ for (v in c(20, 40, 200)) {
     !any(c("claim_no", "claim_size") %in% names(cut$incurred))
   )
 
-  occ = ActualOutstanding(data, v, by = "occurrence")
-  clm = ActualOutstanding(data, v, by = "claim")
+  occ = actual_outstanding(data, v, by = "occurrence")
+  clm = actual_outstanding(data, v, by = "claim")
   stopifnot(
-    Cents(occ$paid_to_date) + Cents(occ$outstanding) == Cents(occ$ultimate),
-    Cents(occ$outstanding_reported) + Cents(occ$outstanding_unreported) == Cents(occ$outstanding),
-    Cents(clm$paid_to_date) + Cents(clm$outstanding) == Cents(clm$ultimate),
+    to_cents(occ$paid_to_date) + to_cents(occ$outstanding) == to_cents(occ$ultimate),
+    to_cents(occ$outstanding_reported) + to_cents(occ$outstanding_unreported) == to_cents(occ$outstanding),
+    to_cents(clm$paid_to_date) + to_cents(clm$outstanding) == to_cents(clm$ultimate),
     sum(occ$n_reported) == nrow(clm), nrow(clm) == nrow(cut$claims),
-    sum(Cents(clm$outstanding)) == sum(Cents(occ$outstanding_reported)),
-    sum(Cents(clm$case_estimate)) == sum(Cents(occ$case_estimate))
+    sum(to_cents(clm$outstanding)) == sum(to_cents(occ$outstanding_reported)),
+    sum(to_cents(clm$case_estimate)) == sum(to_cents(occ$case_estimate))
   )
 
   # Each triangle's latest diagonal: paid to date, and paid to date + case estimate
   latest = function(t) t[, .SD[.N], by = occurrence_period]
-  lp = latest(BuildTriangle(data, v, "paid"))
-  li = latest(BuildTriangle(data, v, "incurred"))
+  lp = latest(build_triangle(data, v, "paid"))
+  li = latest(build_triangle(data, v, "incurred"))
   occ_v = occ[occurrence_period <= nrow(lp)]
   stopifnot(
     nrow(lp) == v,
-    Cents(lp$cumulative) == Cents(occ_v$paid_to_date),
-    Cents(li$cumulative) == Cents(occ_v$paid_to_date) + Cents(occ_v$case_estimate)
+    to_cents(lp$cumulative) == to_cents(occ_v$paid_to_date),
+    to_cents(li$cumulative) == to_cents(occ_v$paid_to_date) + to_cents(occ_v$case_estimate)
   )
 
-  # Each claim's latest quarterly row is the claim at the valuation
-  q = BuildQuarterly(data, v)
+  # Each claim's latest snapshot row up to the valuation is the claim at the valuation
+  q = snapshot[quarter <= v]
   last = q[, .SD[.N], by = claim_id]
   stopifnot(
     !anyDuplicated(q, by = c("claim_id", "quarter")),
     identical(last$claim_id, clm$claim_id),
-    Cents(last$cumpaid) == Cents(clm$paid_to_date),
-    Cents(last$OCL) == Cents(clm$case_estimate),
+    to_cents(last$cumpaid) == to_cents(clm$paid_to_date),
+    to_cents(last$OCL) == to_cents(clm$case_estimate),
     last$settled == clm$settled,
     q[settled == TRUE, all(OCL == 0)],
     q$staleness >= 0, q$staleness_ce >= 0, q$time_since_last_payment >= 0, q$delay_dev >= 0
@@ -148,7 +171,7 @@ for (v in c(20, 40, 200)) {
   if (v == 200) {
     stopifnot(occ$outstanding == 0, last$settled)
   }
-  cat(sprintf("R helpers, valuation %d: %d reported claims, %d quarterly rows, outstanding %.0f - ok\n",
+  cat(sprintf("R helpers, valuation %d: %d reported claims, %d snapshot rows, outstanding %.0f - ok\n",
               v, nrow(clm), nrow(q), sum(occ$outstanding)))
 }
 
@@ -160,28 +183,28 @@ for (v in c(20, 40, 200)) {
 sets = c("c1_s42_n200_inf0_cov3", "c5_s42_n200_inf0_cov3", "c5_s42_n1500_inf0_cov0")
 all_ok = TRUE
 for (id in sets) {
-  r = ReadSplice(id, source = here::here("data"))
+  r = read_splice(id, source = here::here("data"))
   p = sp$read_splice(id, source = here::here("data"))
   l = sl$read_splice(id, source = here::here("data"))
   for (tab in c("claims", "payments", "incurred")) {
-    all_ok = Agree(paste(id, "read", tab), r[[tab]], Item(p, tab), Item(l, tab)) && all_ok
+    all_ok = agree(paste(id, "read", tab), r[[tab]], py_item(p, tab), py_item(l, tab)) && all_ok
   }
+  all_ok = agree(paste(id, "snapshot"), build_quarterly_snapshot(r),
+                 sp$build_quarterly_snapshot(p), sl$build_quarterly_snapshot(l)) && all_ok
   for (v in c(20L, 40L)) {
     label = sprintf("%s v%d", id, v)
-    rc = CutAtValuation(r, v)
+    rc = cut_at_valuation(r, v)
     pc = sp$cut_at_valuation(p, v)
     lc = sl$cut_at_valuation(l, v)
     for (tab in c("claims", "payments", "incurred")) {
-      all_ok = Agree(paste(label, "cut", tab), rc[[tab]], Item(pc, tab), Item(lc, tab)) && all_ok
+      all_ok = agree(paste(label, "cut", tab), rc[[tab]], py_item(pc, tab), py_item(lc, tab)) && all_ok
     }
-    all_ok = Agree(paste(label, "quarterly"), BuildQuarterly(r, v),
-                   sp$build_quarterly(p, v), sl$build_quarterly(l, v)) && all_ok
     for (type in c("paid", "incurred")) {
-      all_ok = Agree(paste(label, "triangle", type), BuildTriangle(r, v, type),
+      all_ok = agree(paste(label, "triangle", type), build_triangle(r, v, type),
                      sp$build_triangle(p, v, type), sl$build_triangle(l, v, type)) && all_ok
     }
     for (by in c("occurrence", "claim")) {
-      all_ok = Agree(paste(label, "outstanding", by), ActualOutstanding(r, v, by),
+      all_ok = agree(paste(label, "outstanding", by), actual_outstanding(r, v, by),
                      sp$actual_outstanding(p, v, by), sl$actual_outstanding(l, v, by)) && all_ok
     }
   }
@@ -202,11 +225,11 @@ a = commandArgs(trailingOnly = TRUE)
 a = setNames(sub(".*=", "", a), sub("=.*", "", a))
 if (identical(unname(a["reads"]), "all")) {
   for (id in fread(here::here("catalogue.csv"))$id) {
-    r = ReadSplice(id, source = here::here("data"))
+    r = read_splice(id, source = here::here("data"))
     p = sp$read_splice(id, source = here::here("data"))
     l = sl$read_splice(id, source = here::here("data"))
     for (tab in c("claims", "payments", "incurred")) {
-      all_ok = Agree(paste(id, "read", tab), r[[tab]], Item(p, tab), Item(l, tab)) && all_ok
+      all_ok = agree(paste(id, "read", tab), r[[tab]], py_item(p, tab), py_item(l, tab)) && all_ok
     }
     cat(id, "read\n")
   }

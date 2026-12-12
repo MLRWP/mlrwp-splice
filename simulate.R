@@ -25,33 +25,33 @@ if (!all(names(a) %in% known)) {
   stop("unknown argument: ", paste(setdiff(names(a), known), collapse = ", "),
        ". Known: ", paste(known, collapse = ", "))
 }
-Arg = function(name, default) if (name %in% names(a)) a[[name]] else default
+arg = function(name, default) if (name %in% names(a)) a[[name]] else default
 
-complexity = as.integer(Arg("complexity", 5))
-seed = as.integer(Arg("seed", 42))
-claims = as.integer(Arg("claims", 1500))
-inflation = as.integer(Arg("inflation", 0))
-covariates = as.integer(Arg("covariates", 0))
-out = Arg("out", "data")
+complexity = as.integer(arg("complexity", 5))
+seed = as.integer(arg("seed", 42))
+claims = as.integer(arg("claims", 1500))
+inflation = as.integer(arg("inflation", 0))
+covariates = as.integer(arg("covariates", 0))
+out = arg("out", "data")
 out_dir = if (grepl("^(/|~|[A-Za-z]:)", out)) path.expand(out) else here::here(out)
 
 # Global SynthETIC parameters: the monetary scale, and one period = one quarter. Set before any
 # simulation call.
 set_parameters(ref_claim = 200000, time_unit = 1 / 4)
 
-id = DatasetId(complexity, seed, claims, inflation, covariates)
+id = dataset_id(complexity, seed, claims, inflation, covariates)
 cat("simulating", id, "...\n")
-sim = SimulateDataset(complexity, seed, claims, inflation, covariates)
+sim = simulate_dataset(complexity, seed, claims, inflation, covariates)
 for (w in sim$warnings) cat("SynthETIC warning:", w, "\n")
 
 cat("\ninflation loading (payment_inflated / payment_size):\n")
-print(CheckInflation(sim$raw))
+print(check_inflation(sim$raw))
 if (covariates > 0) {
   cat("\nclaim size by injury severity:\n")
-  print(CheckCovariate(sim$raw, "injury_severity"))
+  print(check_covariate(sim$raw, "injury_severity"))
 }
 
-summary = WriteDataset(sim, out_dir)
+summary = write_dataset(sim, out_dir)
 cat("\n")
 print(summary[, .(id, n_claims, n_payments, n_incurred, zip_mb = round(zip_bytes / 2^20, 1))])
 cat("written:", file.path(out_dir, paste0(id, ".zip")), "\n")

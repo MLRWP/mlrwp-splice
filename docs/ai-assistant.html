@@ -284,8 +284,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <div id="quarto-announcement" data-announcement-id="c3598384dea2fdc1e8b0a3796b142e8a" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p>This is a work in progress, treat all results as draft</p>
+    <div id="quarto-announcement" data-announcement-id="425ccb34d640a3dbe9cb721981f54bb1" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft and subject to change</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
@@ -444,7 +444,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>The repository includes a skill for AI assistants, <code>skills/mlrwp-splice/SKILL.md</code>: a set of instructions an assistant loads when a task involves these data sets. With it, an assistant working in your own project knows to:</p>
 <ul>
-<li>cut the data at a valuation date before fitting anything, and keep the answer out of the model;</li>
+<li>split the data at a valuation date: train only on what was known then, and keep what happened after it as the hold-out, out of the model;</li>
 <li>download data sets by their id with the repository’s helpers, in R, pandas or polars, rather than writing its own reader;</li>
 <li>read the three tables correctly: time conventions, the transaction types, which columns leak the future;</li>
 <li>score a forecast against the actual outstanding, with reported claims and the IBNR separately;</li>
@@ -481,7 +481,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="without-a-skill">Without a skill</h2>
 <ul>
 <li>This site publishes every page as Markdown for assistants, listed in <a href="https://mlrwp.github.io/mlrwp-splice/llms.txt"><code>llms.txt</code></a>. Point an assistant at it, or at a page such as the <a href="https://mlrwp.github.io/mlrwp-splice/data-dictionary.llms.md">data dictionary</a>.</li>
-<li>Whatever an assistant writes, check that it cut the data before fitting, and that nothing it fits reads <code>ActualOutstanding()</code> or the columns the cut drops.</li>
+<li>Whatever an assistant writes, check that it cut the data before fitting, and that nothing it fits reads <code>actual_outstanding()</code>, the columns the cut drops, or the snapshot’s five future columns.</li>
 </ul>
 </section>
 <section id="working-on-the-repository" class="level2">

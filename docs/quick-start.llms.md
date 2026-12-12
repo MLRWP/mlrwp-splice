@@ -2,7 +2,7 @@
 
 > **WARNING:**
 >
-> Each data set holds every claim’s full history, to settlement. In the example below, 40% of all the money paid is paid after quarter 40, the last accident quarter, and the last payment is in quarter 92. A model fitted to the whole file has seen the answer. Before fitting anything, cut the data at a valuation date (step 4), fit to what is known then, and compare this against what happened after it.
+> Each data set holds every claim’s full history, to settlement. In the example below, 40% of all the money paid is paid after quarter 40, the last accident quarter, and the last payment is in quarter 92. A model fitted to the whole file has seen the answer. That future is your hold-out: split the data at a valuation date (step 4), fit only to what was known then, and score the forecast against what happened after it.
 
 ## 1. Get the helpers
 
@@ -51,7 +51,7 @@ Pick an id from [the data sets](index.llms.md#the-data-sets) and use the code be
 ## R
 
 ``` r
-data = ReadSplice("c5_s42_n200_inf0_cov3")
+data = read_splice("c5_s42_n200_inf0_cov3")
 ```
 
 ``` r
@@ -141,7 +141,7 @@ shape: (5, 11)
 
 > **NOTE:**
 >
-> This site reads the same zips from a local build of the data (`data = ReadSplice("c5_s42_n200_inf0_cov3", source = "data")` in R, `read_splice("c5_s42_n200_inf0_cov3", source="data")` in Python), which is also how you read data sets you simulate yourself. The code shown is what you run to download from github, add the `source` argument to read from a local folder.
+> This site reads the same zips from a local build of the data (`read_splice("c5_s42_n200_inf0_cov3", source = "data")` in all three languages), which is also how you read data sets you simulate yourself. The code shown is what you run to download from github, add the `source` argument to read from a local folder.
 
 ### Where the downloads are kept
 
@@ -158,7 +158,7 @@ R’s folder is its standard per-user cache, so `tools::R_user_dir("mlrwp-splice
 
 - Inside the cache there is one folder per release, such as `v1.0/`, holding that release’s `checksums.txt` and each zip you have read. The zips are not unzipped there.
 - A file already in the cache is never downloaded again. A zip that fails its checksum is deleted.
-- To keep the cache somewhere else, pass `cache =`: `ReadSplice(id, cache = "~/splice-cache")` in R, `read_splice(id, cache="~/splice-cache")` in Python. Giving R and Python the same folder means each zip is downloaded once, not once per language.
+- To keep the cache somewhere else, pass `cache =`: `read_splice(id, cache = "~/splice-cache")`, in any of the three languages. Giving R and Python the same folder means each zip is downloaded once, not once per language.
 - To clear it, delete the folder; the next read downloads again. All the data sets together take about 366 MB.
 - Reading from a folder with `source =` skips the cache altogether.
 
@@ -172,14 +172,14 @@ Three tables, with SPLICE’s own column names, joined on `claim_no`:
 
 Time is measured in quarters from the start of the first accident quarter, so quarter *q* is the interval (*q* - 1, *q*\]. The helpers add `claim_id`, which numbers the claims in the order they were notified (see step 4).
 
-## 4. Cut at a valuation date
+## 4. Training data: cut at a valuation date
 
-`CutAtValuation()` keeps what was known at the end of a quarter: the claims notified by then, and their payments and case estimates up to then. It also drops the columns no one could know then, such as a claim’s ultimate size and its settlement delay. It renumbers the claims too: SPLICE numbers them quarter by quarter of occurrence, so gaps among the reported claims’ numbers would give away how many claims are not yet reported. In the cut they are numbered 1 to *R* in order of notification, with `claim_id`.
+Keep what happens after the valuation for testing, and make sure none of it reaches the training data. `cut_at_valuation()` gives the training side: what was known at the end of a quarter, the claims notified by then, and their payments and case estimates up to then. It also drops the columns no one could know then, such as a claim’s ultimate size and its settlement delay. It renumbers the claims too: SPLICE numbers them quarter by quarter of occurrence, so gaps among the reported claims’ numbers would give away how many claims are not yet reported. In the cut they are numbered 1 to *R* in order of notification, with `claim_id`.
 
 ## R
 
 ``` r
-cut = CutAtValuation(data, valuation = 40)
+cut = cut_at_valuation(data, valuation = 40)
 sapply(cut, nrow)
 ```
 
@@ -276,7 +276,7 @@ Everything after the dashed line, and every blue point, is the answer a reservin
 
 ## Next
 
-- [Using the data for reserving](reserving.llms.md): the quarterly snapshot of each claim, triangles, and scoring a forecast against what actually happened.
+- [Using the data for reserving](reserving.llms.md): the quarterly snapshot of each claim over its whole life, splitting it into training and hold-out data, triangles, and scoring a forecast against what actually happened.
 - [How SPLICE simulates a claim](how-splice-works.llms.md) and [the five complexities](complexities.llms.md).
 - [The data dictionary](data-dictionary.llms.md): every column of every table.
 - [What SPLICE does not do](limits.llms.md) and the [traps](traps.llms.md).

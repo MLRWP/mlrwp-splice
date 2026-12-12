@@ -2,7 +2,7 @@
 
 The repository includes a skill for AI assistants, `skills/mlrwp-splice/SKILL.md`: a set of instructions an assistant loads when a task involves these data sets. With it, an assistant working in your own project knows to:
 
-- cut the data at a valuation date before fitting anything, and keep the answer out of the model;
+- split the data at a valuation date: train only on what was known then, and keep what happened after it as the hold-out, out of the model;
 - download data sets by their id with the repository’s helpers, in R, pandas or polars, rather than writing its own reader;
 - read the three tables correctly: time conventions, the transaction types, which columns leak the future;
 - score a forecast against the actual outstanding, with reported claims and the IBNR separately;
@@ -44,7 +44,7 @@ Copy the `skills/mlrwp-splice` folder into one of those places.
 ## Without a skill
 
 - This site publishes every page as Markdown for assistants, listed in [`llms.txt`](https://mlrwp.github.io/mlrwp-splice/llms.txt). Point an assistant at it, or at a page such as the [data dictionary](https://mlrwp.github.io/mlrwp-splice/data-dictionary.llms.md).
-- Whatever an assistant writes, check that it cut the data before fitting, and that nothing it fits reads `ActualOutstanding()` or the columns the cut drops.
+- Whatever an assistant writes, check that it cut the data before fitting, and that nothing it fits reads `actual_outstanding()`, the columns the cut drops, or the snapshot’s five future columns.
 
 ## Working on the repository
 

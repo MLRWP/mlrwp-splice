@@ -1,0 +1,274 @@
+---
+title: "Quick start"
+---
+
+{{< include _setup.qmd >}}
+
+```{r}
+#| label: example
+#| include: false
+id = "c5_s42_n200_inf0_cov3"
+data = read_splice(id, source = data_dir)
+pay = data$payments
+future_share = sum(pay[payment_time > 40, payment_inflated]) / sum(pay$payment_inflated)
+last_quarter = max(pay$payment_period)
+```
+
+::: {.callout-warning}
+## First: the files hold the future
+
+Each data set holds every claim's full history, to settlement. In the example below,
+`r round(100 * future_share)`% of all the money paid is paid after quarter 40, the last accident
+quarter, and the last payment is in quarter `r last_quarter`. A model fitted to the whole file has
+seen the answer. That future is your hold-out: split the data at a valuation date (step 4), fit
+only to what was known then, and score the forecast against what happened after it.
+:::
+
+## 1. Get the helpers
+
+The helpers are one file per language. Copy the one you need into your project.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| eval: false
+# Needs data.table, and digest to check downloads
+download.file(
+  "https://raw.githubusercontent.com/MLRWP/mlrwp-splice/main/R/reserving_functions.R",
+  "reserving_functions.R"
+)
+library(data.table)
+source("reserving_functions.R")
+```
+
+## pandas
+
+```{python}
+#| eval: false
+# Needs pandas and numpy (versions in python/requirements.txt)
+import urllib.request
+urllib.request.urlretrieve(
+    "https://raw.githubusercontent.com/MLRWP/mlrwp-splice/main/python/splice_pandas.py",
+    "splice_pandas.py",
+)
+import splice_pandas as sp
+```
+
+## polars
+
+```{python}
+#| eval: false
+# Needs polars and numpy (versions in python/requirements.txt)
+import urllib.request
+urllib.request.urlretrieve(
+    "https://raw.githubusercontent.com/MLRWP/mlrwp-splice/main/python/splice_polars.py",
+    "splice_polars.py",
+)
+import splice_polars as sl
+```
+
+:::
+
+## 2. Read a data set
+
+Pick an id from [the data sets](index.qmd#the-data-sets) and use the code below to read it in. The first time the read function runs, it downloads the zip from the
+GitHub release, checks it against the release's checksums, and keeps it in a cache; later reads use
+the cache.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| eval: false
+data = read_splice("c5_s42_n200_inf0_cov3")
+```
+
+```{r}
+sapply(data, nrow)
+head(data$claims)
+```
+
+## pandas
+
+```{python}
+#| eval: false
+data_pd = sp.read_splice("c5_s42_n200_inf0_cov3")
+```
+
+```{python}
+#| include: false
+import splice_pandas as sp
+data_pd = sp.read_splice(r.id, source=data_dir)
+```
+
+```{python}
+{name: len(table) for name, table in data_pd.items()}
+data_pd["claims"].head()
+```
+
+## polars
+
+```{python}
+#| eval: false
+data_pl = sl.read_splice("c5_s42_n200_inf0_cov3")
+```
+
+```{python}
+#| include: false
+import splice_polars as sl
+data_pl = sl.read_splice(r.id, source=data_dir)
+```
+
+```{python}
+{name: table.height for name, table in data_pl.items()}
+data_pl["claims"].head()
+```
+
+:::
+
+::: {.callout-note}
+This site reads the same zips from a local build of the data (`read_splice("c5_s42_n200_inf0_cov3", source = "data")` in all three languages), which is also how you read data sets you simulate yourself. The code
+shown is what you run to download from github, add the `source` argument to read from a local folder.
+:::
+
+### Where the downloads are kept
+
+The cache is a folder on your own machine. R and Python keep separate ones:
+
+| | Cache folder |
+|---|---|
+| R on macOS | `~/Library/Caches/org.R-project.R/R/mlrwp-splice` |
+| R on Linux | `~/.cache/R/mlrwp-splice` |
+| R on Windows | `%LOCALAPPDATA%\R\cache\R\mlrwp-splice` |
+| pandas and polars, any system | `~/.cache/mlrwp-splice` (on Windows, `C:\Users\<you>\.cache\mlrwp-splice`) |
+
+R's folder is its standard per-user cache, so `tools::R_user_dir("mlrwp-splice", "cache")` prints
+it on any machine.
+
+- Inside the cache there is one folder per release, such as `v1.0/`, holding that release's
+  `checksums.txt` and each zip you have read. The zips are not unzipped there.
+- A file already in the cache is never downloaded again. A zip that fails its checksum is deleted.
+- To keep the cache somewhere else, pass `cache =`: `read_splice(id, cache = "~/splice-cache")`, in
+  any of the three languages. Giving R and Python the same folder means each zip is downloaded
+  once, not once per language.
+- To clear it, delete the folder; the next read downloads again. All the data sets together take
+  about `r round(sum(catalogue$zip_mb))` MB.
+- Reading from a folder with `source =` skips the cache altogether.
+
+## 3. What is in it
+
+Three tables, with SPLICE's own column names, joined on `claim_no`:
+
+- **claims**: one row per claim. When it occurred, its size, how long it took to be notified
+  (`notidel`) and then to settle (`setldel`), and its number of payments; in groups B to E, its
+  covariates.
+- **payments**: one row per payment. When it was paid and how much, before inflation
+  (`payment_size`) and after (`payment_inflated`, the amount actually paid).
+- **incurred**: one row per transaction: a payment, a revision of the case estimate, or both. The
+  outstanding case estimate after it (`OCL`), paid to date (`cumpaid`) and their sum (`incurred`).
+
+Time is measured in quarters from the start of the first accident quarter, so quarter *q* is the
+interval (*q* - 1, *q*]. The helpers add `claim_id`, which numbers the claims in the order they were
+notified (see step 4).
+
+## 4. Training data: cut at a valuation date
+
+Keep what happens after the valuation for testing, and make sure none of it reaches the training
+data. `cut_at_valuation()` gives the training side: what was known at the end of a quarter, the
+claims notified by then, and their payments and case estimates up to then. It also drops the columns no one could know then, such as a
+claim's ultimate size and its settlement delay. It renumbers the claims too: SPLICE numbers them quarter
+by quarter of occurrence, so gaps among the reported claims' numbers would give away how many claims are
+not yet reported. In the cut they are numbered 1 to *R* in order of notification, with `claim_id`.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+cut = cut_at_valuation(data, valuation = 40)
+sapply(cut, nrow)
+head(cut$claims)
+```
+
+## pandas
+
+```{python}
+cut_pd = sp.cut_at_valuation(data_pd, valuation=40)
+{name: len(table) for name, table in cut_pd.items()}
+cut_pd["claims"].head()
+```
+
+## polars
+
+```{python}
+cut_pl = sl.cut_at_valuation(data_pl, valuation=40)
+{name: table.height for name, table in cut_pl.items()}
+cut_pl["claims"].head()
+```
+
+:::
+
+```{r}
+#| label: cut-counts
+#| include: false
+occ = actual_outstanding(data, 40)
+```
+
+At quarter 40, `r format(nrow(cut$claims), big.mark = ",")` of the
+`r format(nrow(data$claims), big.mark = ",")` claims have been notified, and
+`r format(sum(cut$claims$settled), big.mark = ",")` of those have settled. The other
+`r format(sum(occ$n_unreported), big.mark = ",")` claims have occurred but are not yet reported.
+
+## 5. First plots
+
+Payments by accident quarter, development quarter and calendar quarter, split at the valuation date:
+what is known at quarter 40 (black) and what is still to be paid (blue). The dashed line marks the
+valuation. Click a series in the legend to hide or show it.
+
+```{r}
+#| label: first-plot
+#| echo: false
+p = copy(data$payments)[, .(
+  acc = occurrence_period,
+  dev = payment_period - occurrence_period + 1L,
+  cal = payment_period,
+  value = payment_inflated,
+  series = fifelse(payment_time <= 40, "Paid by quarter 40", "Paid after quarter 40")
+)]
+style = reserving_style(c("Paid by quarter 40", "Paid after quarter 40"), actual = "Paid by quarter 40")
+pt = period_totals(p, c(
+  "Accident quarter" = "acc",
+  "Development quarter (1 = accident quarter)" = "dev",
+  "Calendar quarter" = "cal"
+))
+reserving_plot(pt, style, y_title = "Paid ($m)", valuation = 40, height = 600)
+```
+
+Everything after the dashed line, and every blue point, is the answer a reserving method is trying to
+find.
+
+## Next
+
+- [Using the data for reserving](reserving.qmd): the quarterly snapshot of each claim over its
+  whole life, splitting it into training and hold-out data, triangles, and scoring a forecast
+  against what actually happened.
+- [How SPLICE simulates a claim](how-splice-works.qmd) and [the five complexities](complexities.qmd).
+- [The data dictionary](data-dictionary.qmd): every column of every table.
+- [What SPLICE does not do](limits.qmd) and the [traps](traps.qmd).
+
+## Session information
+
+```{r}
+#| label: session
+sessionInfo()
+```
+
+```{python}
+#| label: session-python
+import sys, numpy, pandas, polars
+print(sys.version)
+print("numpy", numpy.__version__, "| pandas", pandas.__version__, "| polars", polars.__version__)
+```

@@ -1,0 +1,401 @@
+---
+title: "Using the data for reserving"
+---
+
+{{< include _setup.qmd >}}
+
+```{python}
+#| include: false
+import splice_pandas as sp
+import splice_polars as sl
+```
+
+The data sets hold every claim's full history, to settlement. That is what makes them useful for
+research: the future is there to test a model against. Reserving works from what is known at a
+valuation date, so split the data there. **Train on what was known at the valuation, and hold out
+what happened after it to score the forecast.** Choosing the split is the modeller's job; keeping
+the future out of the training data is what the helpers make easy.
+
+| Step | R, pandas and polars | Reads past the valuation |
+|---|---|---|
+| Read a data set | `read_splice(id)` | |
+| Training data: the tables as known at the valuation | `cut_at_valuation(data, valuation)` | No |
+| Every claim, quarter by quarter, to settlement | `build_quarterly_snapshot(data)` | Yes: filter it |
+| Paid or incurred triangle at the valuation | `build_triangle(data, valuation, type)` | No |
+| What actually happened after the valuation | `actual_outstanding(data, valuation, by)` | Yes: the answer |
+
+The functions have the same names and arguments in all three languages.
+
+`cut_at_valuation()` and `build_triangle()` take the full data and stop at the valuation, so they
+cannot leak the future. `build_quarterly_snapshot()` runs to every claim's settlement, so it serves
+both sides of the split: its rows up to the valuation for training, and what comes after for the
+hold-out. `actual_outstanding()` totals what was paid after the valuation, the answer to score
+against. The helpers give identical results in R, pandas and polars: the repository's
+`checks_helpers.R` requires all three to agree to the last digit, column types included.
+
+The examples use the small data set `c5_s42_n200_inf0_cov3` at quarter 40, the end of the last
+accident quarter; any quarter works as a valuation, and an earlier one leaves more of the future to
+score against.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| eval: false
+data = read_splice("c5_s42_n200_inf0_cov3")
+```
+
+```{r}
+#| include: false
+data = read_splice("c5_s42_n200_inf0_cov3", source = data_dir)
+```
+
+## pandas
+
+```{python}
+#| eval: false
+data_pd = sp.read_splice("c5_s42_n200_inf0_cov3")
+```
+
+```{python}
+#| include: false
+data_pd = sp.read_splice("c5_s42_n200_inf0_cov3", source=data_dir)
+```
+
+## polars
+
+```{python}
+#| eval: false
+data_pl = sl.read_splice("c5_s42_n200_inf0_cov3")
+```
+
+```{python}
+#| include: false
+data_pl = sl.read_splice("c5_s42_n200_inf0_cov3", source=data_dir)
+```
+
+:::
+
+## Training data: the tables at a valuation date
+
+`cut_at_valuation()` guards the training side of the split. It gives SPLICE's three tables as they
+stood at the valuation, so a model or a feature built from them cannot see the future by accident.
+It keeps the claims notified by the valuation, and their payments and incurred rows up to it (time
+<= valuation). It also drops the columns no one could know then:
+
+- `claim_size` from every table, and `setldel` and `no_payment` from the claims: each gives away the
+  claim's future;
+- `payment_size`, the constant-dollar payment, since inflation is not known in advance;
+- `claim_no`. SPLICE numbers claims quarter by quarter of occurrence, so the gaps in the reported claims'
+  numbers count the claims not yet reported. The cut numbers claims by `claim_id` instead, in order
+  of notification, so the claims reported by any valuation are exactly 1 to *R*.
+
+It adds `notification_time`, `notification_period`, `settled` and `settlement_time` (empty while
+open) to the claims.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+cut = cut_at_valuation(data, valuation = 40)
+head(cut$claims)
+```
+
+## pandas
+
+```{python}
+cut_pd = sp.cut_at_valuation(data_pd, valuation=40)
+cut_pd["claims"].head()
+```
+
+## polars
+
+```{python}
+cut_pl = sl.cut_at_valuation(data_pl, valuation=40)
+cut_pl["claims"].head()
+```
+
+:::
+
+Use the cut to build training data at the transaction level, or your own features. The full data
+keeps everything, `claim_no` included, and is where the hold-out comes from: a model's output for
+claim `claim_id` can be joined back to the claim's full history to score it.
+
+## A quarterly snapshot of each claim
+
+`build_quarterly_snapshot()` gives one row per claim per quarter end, from the quarter it is notified
+in to the quarter it settles in: the claim as it stood at the end of each quarter, over its whole
+life, with claim-history features for claim-level models such as a neural network or gradient
+boosting. It takes no valuation. Its rows run past any valuation date and stop at settlement, so
+the table holds both sides of a split, and choosing the split is up to you.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+snapshot = build_quarterly_snapshot(data)
+dim(snapshot)
+head(snapshot[claim_id == 1])
+```
+
+## pandas
+
+```{python}
+snapshot_pd = sp.build_quarterly_snapshot(data_pd)
+snapshot_pd.shape
+snapshot_pd[snapshot_pd["claim_id"] == 1].head(6)
+```
+
+## polars
+
+```{python}
+snapshot_pl = sl.build_quarterly_snapshot(data_pl)
+snapshot_pl.shape
+snapshot_pl.filter(snapshot_pl["claim_id"] == 1).head(6)
+```
+
+:::
+
+| Column | Meaning |
+|---|---|
+| `claim_id`, `occurrence_period`, `notification_period`, `quarter` | Keys. `quarter` is the quarter end the row describes. |
+| `dev` | Development quarter, `quarter - occurrence_period + 1` (1 = the accident quarter). |
+| `occurrence_time`, `notification_time` | When the claim occurred and was notified, in quarters. |
+| `delay_report` | Quarters from occurrence to notification. |
+| `settled` | Settled by the end of this quarter (`OCL` is then 0). |
+| `cumpaid`, `OCL`, `incurred` | Paid to date, the outstanding case estimate, and their sum. |
+| `qtr_paid` | Paid in this quarter. |
+| `qtr_ce_change` | Change in `incurred` over this quarter, signed (from 0 in the first quarter). |
+| `ce_direction` | Direction of this quarter's change in the case estimate: 1 up, -1 down, 0 none (1 in the notification quarter). |
+| `first_ce` | The first case estimate, set at notification. |
+| `paid_ratio` | `cumpaid / max(incurred, 1)`. |
+| `num_pmts` | Payments to date. |
+| `n_ce_changes` | Revisions of the case estimate to date that changed `incurred`, not counting the first estimate. |
+| `n_ce_up`, `n_ce_down` | Those that raised it, and those that lowered it. |
+| `delay_dev` | Quarters from notification to this quarter end: the claim's maturity. |
+| `staleness` | Quarters since the claim's last transaction. |
+| `staleness_ce` | Quarters since the case estimate was last set or revised. |
+| `time_since_last_payment` | Quarters since the last payment; before the first payment, since notification. |
+| `log1_cumpaid`, `log1_incurred`, `log1_ocl`, `log1_qtr_paid` | `log(1 + x)` of the money columns. |
+| `slog1_qtr_ce_change` | `sign(x) * log(1 + abs(x))` of `qtr_ce_change`: a log that keeps the sign. |
+| `ce_growth` | `log1_incurred - log(1 + first_ce)`: growth since the first estimate. |
+| covariates | Groups B to E. |
+| **The future**, the same on every row of a claim: | |
+| `settlement_time`, `settlement_period` | When the claim settles: its last transaction, and that quarter. |
+| `setldel` | SPLICE's settlement delay, from notification to settlement. |
+| `ultimate` | Everything the claim pays: its final `cumpaid`, and its final `incurred`. |
+| `claim_size_uninflated` | SPLICE's `claim_size`: the size drawn before any inflation. |
+
+::: {.callout-warning}
+## The last five columns are the future
+
+Every other column uses only what was known at the end of the row's quarter, so the rows up to a
+valuation are exactly the claims as known then. The last five are each claim's ending, copied to
+every row. Use them to choose rows and to score a forecast; never give them to a model.
+:::
+
+### Splitting at a valuation
+
+One way to set up a claim-level model at quarter 40: train on the claims settled by then, whose
+ultimate was known at the valuation, and forecast the claims still open.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+v = 40
+known = snapshot[quarter <= v]                     # everything known at the valuation
+train = known[settlement_period <= v]              # claims whose ultimate was known by then
+holdout = known[quarter == v & settled == FALSE]   # the open claims, as they stood at the valuation
+head(holdout[, .(claim_id, quarter, cumpaid, OCL, ultimate)])
+```
+
+## pandas
+
+```{python}
+v = 40
+known_pd = snapshot_pd[snapshot_pd["quarter"] <= v]
+train_pd = known_pd[known_pd["settlement_period"] <= v]
+holdout_pd = known_pd[(known_pd["quarter"] == v) & ~known_pd["settled"]]
+holdout_pd[["claim_id", "quarter", "cumpaid", "OCL", "ultimate"]].head(6)
+```
+
+## polars
+
+```{python}
+v = 40
+known_pl = snapshot_pl.filter(snapshot_pl["quarter"] <= v)
+train_pl = known_pl.filter(known_pl["settlement_period"] <= v)
+holdout_pl = known_pl.filter((known_pl["quarter"] == v) & ~known_pl["settled"])
+holdout_pl.select("claim_id", "quarter", "cumpaid", "OCL", "ultimate").head(6)
+```
+
+:::
+
+```{r}
+#| label: split-counts
+#| include: false
+stopifnot(train[, .(s = settled[.N]), by = claim_id][, all(s)], max(snapshot$quarter) > v)
+median_train = median(train[, .(u = ultimate[1]), by = claim_id]$u)
+median_holdout = median(holdout$ultimate)
+stopifnot(median_train < median_holdout)
+# Rounding: incurred here is paid + OCL in cents, so a quarter with no revision can move by a cent
+cents_off = snapshot[ce_direction == 0, max(abs(qtr_ce_change))]
+stopifnot(cents_off <= 0.02)
+```
+
+The training rows describe `r format(uniqueN(train$claim_id), big.mark = ",")` settled claims in
+`r format(nrow(train), big.mark = ",")` quarters. The hold-out is the
+`r format(nrow(holdout), big.mark = ",")` claims open at quarter 40: forecast each from its row, and
+score against its `ultimate`, which no one knew then. The snapshot runs on to quarter
+`r max(snapshot$quarter)`; the rows after the valuation show how each open claim actually
+developed, for a model that forecasts quarter by quarter.
+
+Some things to know before modelling with it:
+
+- **`ultimate` is a target only for claims settled by the valuation.** On a claim still open, it is
+  the answer.
+- **Training on settled claims alone is biased toward small claims.** The claims settled by the
+  valuation settled early, and so are smaller than the claims still open: here their median ultimate
+  is \$`r format(round(median_train), big.mark = ",")`, against
+  \$`r format(round(median_holdout), big.mark = ",")` for the open claims.
+- **Dates are in the table: use them with care.** `quarter`, `occurrence_period`,
+  `occurrence_time` and `notification_time` are calendar dates. A model given the calendar quarter
+  learns a trend it must extrapolate past the valuation, and in a time-split fit the occurrence date
+  of a training claim says mostly how fast it settled. The delays carry the same timing without the
+  trend.
+- **Time since the last payment** runs from notification before the first payment. Filled with 0
+  instead, it would equal the calendar date on every claim not yet paid, and smuggle the date back
+  in.
+- **The changes in the case estimate** (`ce_direction`, `n_ce_changes`, `n_ce_up`, `n_ce_down`)
+  come from `incurred.csv`'s own `incurred`, which a payment never moves. `incurred` in the
+  snapshot is paid plus case estimate in whole cents, so `qtr_ce_change` can be a cent or two off
+  zero in a quarter with only payments (at most \$`r cents_off` in this data set).
+
+## Triangles
+
+`build_triangle()` gives a paid or incurred triangle in long form: one row per occurrence quarter and
+development quarter up to the valuation, every cell present, with `incremental` and `cumulative`.
+The incurred triangle carries settled claims at their final paid amount.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+paid = build_triangle(data, valuation = 40, type = "paid")
+head(paid)
+# As a matrix: occurrence quarters down, development quarters across. (Each cell is one row, so
+# dcast does not need to aggregate.)
+wide = dcast(paid, occurrence_period ~ dev, value.var = "cumulative")
+wide[1:5, 1:6]
+```
+
+## pandas
+
+```{python}
+paid_pd = sp.build_triangle(data_pd, valuation=40, type="paid")
+paid_pd.head()
+wide_pd = paid_pd.pivot(index="occurrence_period", columns="dev", values="cumulative")
+wide_pd.iloc[:5, :5]
+```
+
+## polars
+
+```{python}
+paid_pl = sl.build_triangle(data_pl, valuation=40, type="paid")
+paid_pl.head()
+wide_pl = paid_pl.pivot(on="dev", index="occurrence_period", values="cumulative")
+wide_pl[:5, :6]
+```
+
+:::
+
+## What actually happened: scoring a forecast
+
+`actual_outstanding()` is the answer: the payments actually made after the valuation, by occurrence
+quarter or by claim. It is all hold-out, so keep it out of anything that fits a model. Claims
+occurring after the valuation are left out. Unlike the snapshot's hold-out above, it includes the
+claims not yet reported at the valuation, the IBNR.
+
+- `by = "occurrence"` gives one row per occurrence quarter: the counts of reported and unreported
+  claims, paid to date, the case estimate, the outstanding on reported claims, the outstanding on
+  claims not yet reported (the IBNR), their total and the ultimate.
+- `by = "claim"` gives one row per claim reported by the valuation: paid to date, case estimate,
+  outstanding and ultimate.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+actual = actual_outstanding(data, valuation = 40, by = "occurrence")
+tail(actual)
+by_claim = actual_outstanding(data, valuation = 40, by = "claim")
+head(by_claim)
+```
+
+## pandas
+
+```{python}
+actual_pd = sp.actual_outstanding(data_pd, valuation=40, by="occurrence")
+actual_pd.tail()
+by_claim_pd = sp.actual_outstanding(data_pd, valuation=40, by="claim")
+by_claim_pd.head()
+```
+
+## polars
+
+```{python}
+actual_pl = sl.actual_outstanding(data_pl, valuation=40, by="occurrence")
+actual_pl.tail()
+by_claim_pl = sl.actual_outstanding(data_pl, valuation=40, by="claim")
+by_claim_pl.head()
+```
+
+:::
+
+```{r}
+#| label: do-nothing
+#| include: false
+totals = actual[, lapply(.SD, sum), .SDcols = c("case_estimate", "outstanding_reported", "outstanding_unreported", "outstanding")]
+ae_case = totals$outstanding_reported / totals$case_estimate
+ibnr_share = totals$outstanding_unreported / totals$outstanding
+# The snapshot's hold-out is the open claims here, with the same ultimates
+open_claims = by_claim[settled == FALSE]
+stopifnot(identical(holdout$claim_id, open_claims$claim_id), to_cents(holdout$ultimate) == to_cents(open_claims$ultimate))
+```
+
+A simple benchmark is the case estimates themselves, the forecast of "do nothing". On this data set
+at quarter 40 the reported claims' actual outstanding is `r round(ae_case, 3)` times their case
+estimates, and claims not yet reported hold `r round(100 * ibnr_share, 1)`% of the total
+outstanding, which the case estimates do not cover at all.
+
+When scoring a forecast:
+
+- **Report actual / expected on dollar totals** (above 1 is an under-forecast) and a per-claim error
+  such as the mean absolute error. They answer different questions: a total near 1 can be two large
+  errors cancelling, so split it by accident quarter, development quarter or claim type before
+  believing it.
+- **Score reported and unreported claims separately.** A claim-level model forecasts the reported
+  claims; the IBNR needs a separate estimate.
+- **Use more than one simulation.** Group E holds four more simulations of group B's complexity 5;
+  a difference between two methods that does not hold across them is not a difference.
+
+## Session information
+
+```{r}
+#| label: session
+sessionInfo()
+```
+
+```{python}
+#| label: session-python
+import sys, numpy, pandas, polars
+print(sys.version)
+print("numpy", numpy.__version__, "| pandas", pandas.__version__, "| polars", polars.__version__)
+```

@@ -1,0 +1,5 @@
+# The versions the helpers were checked with (checks_helpers.R), under Python 3.12.
+# splice_pandas.py needs pandas and numpy; splice_polars.py needs polars and numpy.
+numpy==2.5.5
+pandas==3.1.2
+polars==2.2.0

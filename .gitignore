@@ -6,6 +6,7 @@ data/
 
 # internal working plan, kept local
 PLAN.md
+CLAUDE.local.md
 
 .Rproj.user
 .Rhistory

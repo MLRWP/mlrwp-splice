@@ -1,0 +1,177 @@
+---
+title: "The five complexities"
+---
+
+{{< include _setup.qmd >}}
+
+SPLICE comes with five preset scenarios, numbered by how hard they make reserving: complexity 1 is
+built to suit the chain ladder, and complexity 5, in the SPLICE paper's words, "is in complete
+breach of chain ladder assumptions". Every data set here is one of the five.
+
+## What changes between them
+
+Only the delays and the inflation change. Everything else (claim counts, claim sizes, the number and
+constant-dollar sizes of payments, and the rules for case estimates) is the same. The table gives
+SPLICE's settings at a reference claim of 200,000, in quarters.
+
+| | Notification delay (mean) | Settlement delay (mean) | Superimposed inflation | Economic inflation in SPLICE |
+|---|---|---|---|---|
+| 1 | 1 quarter for every claim | rises with size: 6 + 4 log(size / 20,000), within [1, 25]; cv 0.3 | none | none |
+| 2 | falls with size, from 3 quarters to 1 | as 1 | none | 2% a year |
+| 3 | as 2 | as 1, times 1 - 0.0015 * occurrence quarter: claims settle steadily faster | none | 2% a year |
+| 4 | as 2 | as 1 | 10% a year on every payment after time 30 | 2% a year |
+| 5 | as 2 | as 1, but cv 0.6, faster for later occurrence quarters, and from quarter 21 small claims (under 20,000) much faster | by payment time, up to 30% a year for the smallest claims, none at 200,000 and above; claims under 50,000 occurring after quarter 20 cut by up to 40% | 2% a year |
+
+Two notes on the table:
+
+- **Economic inflation is off in every data set here except group F**, which has SPLICE's own 2% a
+  year on complexity 5. Superimposed inflation is kept everywhere: it is part of what makes a
+  complexity hard.
+- Complexity 5's occurrence effect is SynthETIC's "legislative change": from occurrence quarter 21,
+  small claims are smaller and settle faster.
+
+## The same claims in every complexity
+
+```{r}
+#| label: paired
+#| include: false
+a = lapply(1:5, function(k) read_splice(sprintf("c%d_s42_n1500_inf0_cov0", k), source = data_dir))
+same = function(table, cols) all(sapply(a[-1], function(d) identical(d[[table]][, ..cols], a[[1]][[table]][, ..cols])))
+same_claims = same("claims", c("claim_no", "occurrence_time", "claim_size", "no_payment"))
+same_payments = same("payments", c("claim_no", "pmt_no", "payment_size"))
+stopifnot(same_claims, same_payments)
+n_claims = nrow(a[[1]]$claims)
+n_payments = nrow(a[[1]]$payments)
+b5 = read_splice("c5_s42_n1500_inf0_cov3", source = data_dir)
+b_same_times = identical(b5$claims$occurrence_time, a[[5]]$claims$occurrence_time)
+b_total = c(sum(a[[5]]$claims$claim_size), sum(b5$claims$claim_size))
+stopifnot(b_same_times, abs(diff(b_total)) / b_total[1] < 1e-6)
+```
+
+At the same seed, the five complexities simulate **the same claims**: in group A, all five have the
+same `r format(n_claims, big.mark = ",")` claims with the same occurrence times and sizes, and the
+same `r format(n_payments, big.mark = ",")` payments in constant dollars. Only the delays and the
+inflation differ, where the table above says they do, and with them the payment dates and the case
+estimates. (Where two complexities share a delay setting they share the delays too: complexities 1,
+2 and 4 have identical settlement delays, and complexities 2 to 5 identical notification delays.) So a
+difference in results between complexities is a difference of timing and inflation, not of the
+claims.
+
+The covariate sets are paired differently. Group B's complexity 5 has the same claim count,
+occurrence times and total claim size as group A's, but the covariates rescale each claim's size,
+so every later draw differs: B is not A with columns added.
+
+## The chain ladder on each
+
+A sanity number for each complexity: a paid chain ladder, fitted to the 40 x 40 quarterly
+triangle at quarter 40 with volume-weighted factors, against what was actually paid.
+
+```{r}
+#| label: chain-ladder
+#| code-fold: true
+#| code-summary: "The chain ladder"
+# Volume-weighted chain ladder on a cumulative paid triangle from build_triangle(); returns the
+# forecast incremental paid in each future cell up to development quarter v.
+chain_ladder = function(tri, v) {
+  square = CJ(occurrence_period = seq_len(v), dev = seq_len(v))
+  tri = merge(square, tri[, .(occurrence_period, dev, cumulative)], all.x = TRUE)
+  setorder(tri, dev, occurrence_period)
+  for (j in seq_len(v - 1)) {
+    rows = tri[dev == j & occurrence_period + j <= v, occurrence_period]
+    f = tri[dev == j + 1 & occurrence_period %in% rows, sum(cumulative)] /
+      tri[dev == j & occurrence_period %in% rows, sum(cumulative)]
+    prev = tri[dev == j, cumulative]
+    tri[dev == j + 1 & is.na(cumulative), cumulative := prev[occurrence_period] * f]
+  }
+  setorder(tri, occurrence_period, dev)
+  tri[, incremental := cumulative - shift(cumulative, fill = 0), by = occurrence_period]
+  tri[occurrence_period + dev - 1 > v, .(occurrence_period, dev, forecast = incremental)]
+}
+
+v = 40
+results = rbindlist(lapply(1:5, function(k) {
+  d = a[[k]]
+  forecast = chain_ladder(build_triangle(d, v, "paid"), v)
+  # What was actually paid in the same cells: the triangle at quarter 80 holds every cell up to
+  # development quarter 40 for occurrence quarters 1-40
+  actual = build_triangle(d, 2 * v, "paid")[occurrence_period <= v & dev <= v & occurrence_period + dev - 1 > v]
+  cells = merge(forecast, actual[, .(occurrence_period, dev, actual = incremental)], by = c("occurrence_period", "dev"))
+  stopifnot(nrow(cells) == nrow(forecast))
+  cells[, complexity := k]
+}))
+outstanding = sapply(a, function(d) sum(actual_outstanding(d, v)$outstanding))
+summary = results[, .(forecast = sum(forecast), actual = sum(actual)), by = complexity]
+summary[, ratio := forecast / actual]
+summary[, tail := outstanding[complexity] - actual]
+```
+
+A chain ladder on a 40 x 40 triangle forecasts only to development quarter 40, so it is scored
+against the payments actually made in those cells, quarters 41 to 79. Payments after development
+quarter 40 are left out of both; they are small except on complexity 5, where they are
+`r round(100 * summary[complexity == 5, tail / (actual + tail)], 1)`% of the outstanding.
+
+```{r}
+#| label: chain-ladder-table
+#| echo: false
+knitr::kable(summary[, .(
+  complexity,
+  `forecast (\\$m)` = round(forecast / 1e6, 1),
+  `actual (\\$m)` = round(actual / 1e6, 1),
+  `forecast / actual` = round(ratio, 3),
+  `paid after development quarter 40 (\\$m)` = round(tail / 1e6, 1)
+)], format.args = list(big.mark = ","))
+```
+
+```{r}
+#| label: ratios
+#| include: false
+r = setNames(round(summary$ratio, 3), summary$complexity)
+# The prose below describes these directions; stop if the data ever disagree
+stopifnot(abs(r[["1"]] - 1) < 0.05, r[c("2", "3", "5")] > 1, r[["4"]] < 1,
+          summary[complexity < 5, all(tail / (actual + tail) < 0.01)])
+```
+
+On complexity 1, built for it, the chain ladder is close (`r r[["1"]]`). It over-forecasts complexities 2, 3 and 5 (`r r[["2"]]`, `r r[["3"]]`, `r r[["5"]]`) and
+under-forecasts complexity 4 (`r r[["4"]]`), whose 10% superimposed inflation starts at time 30 and
+so is mostly in the future, where the chain ladder's past factors cannot see it.
+
+By period (choose the complexity from the menu; black is actual, grey dotted the chain ladder):
+
+```{r}
+#| label: chain-ladder-plot
+#| echo: false
+long = rbind(
+  results[, .(view = paste("Complexity", complexity), series = "Actual", occurrence_period, dev, value = actual)],
+  results[, .(view = paste("Complexity", complexity), series = "Chain ladder", occurrence_period, dev, value = forecast)]
+)
+long[, cal := calendar_period(occurrence_period, dev, dev_base = 1)]
+style = reserving_style(c("Actual", "Chain ladder"), benchmarks = "Chain ladder")
+pt = period_totals(long, c(
+  "Accident quarter" = "occurrence_period",
+  "Development quarter (1 = accident quarter)" = "dev",
+  "Calendar quarter" = "cal"
+))
+reserving_plot(pt, style, y_title = "Future paid ($m)", height = 600)
+```
+
+```{r}
+#| label: c4-count
+#| include: false
+by_cal = results[complexity == 4, .(under = sum(actual) > sum(forecast)), by = .(cal = occurrence_period + dev - 1)]
+c4_under = sum(by_cal$under)
+n_future = nrow(by_cal)
+```
+
+The calendar panel shows where each complexity goes wrong. On complexity 4 the actual payments are
+above the forecast in `r c4_under` of the `r n_future` future calendar quarters, as the superimposed
+inflation compounds. On complexity
+5 the chain ladder's over-forecast grows the further ahead it looks: claims from later accident
+quarters settle faster than the past development pattern says, so the late development it projects
+for them does not happen.
+
+## Session information
+
+```{r}
+#| label: session
+sessionInfo()
+```

@@ -1,0 +1,62 @@
+cff-version: 1.2.0
+message: >-
+  If you use these data sets, please cite this repository and the SPLICE and SynthETIC papers
+  listed under references, which describe the simulator that made them.
+type: dataset
+title: "mlrwp-splice: SPLICE claims data sets for reserving research"
+abstract: >-
+  Ready-made individual claims data sets simulated with SPLICE and SynthETIC, the R code that
+  makes them, and helpers in R, pandas and polars that turn them into reserving data. Built for
+  the Machine Learning in Reserving Working Party.
+authors:
+  - given-names: Grainne
+    family-names: McGuire
+  - name: Claude (Anthropic)
+version: "1.0"
+license:
+  - GPL-3.0-only
+  - CC-BY-4.0
+repository-code: "https://github.com/MLRWP/mlrwp-splice"
+url: "https://mlrwp.github.io/mlrwp-splice/"
+keywords:
+  - loss reserving
+  - claims reserving
+  - synthetic data
+  - individual claims
+  - SPLICE
+  - SynthETIC
+  - actuarial science
+references:
+  - type: article
+    title: "SPLICE: A synthetic paid loss and incurred cost experience simulator"
+    authors:
+      - given-names: Benjamin
+        family-names: Avanzi
+      - given-names: Greg
+        family-names: Taylor
+      - given-names: Melantha
+        family-names: Wang
+    journal: Annals of Actuarial Science
+    volume: 17
+    issue: 1
+    start: 7
+    end: 35
+    year: 2023
+    doi: 10.1017/S1748499522000057
+  - type: article
+    title: "SynthETIC: An individual insurance claim simulator with feature control"
+    authors:
+      - given-names: Benjamin
+        family-names: Avanzi
+      - given-names: Greg
+        family-names: Taylor
+      - given-names: Melantha
+        family-names: Wang
+      - given-names: Bernard
+        family-names: Wong
+    journal: "Insurance: Mathematics and Economics"
+    volume: 100
+    start: 296
+    end: 308
+    year: 2021
+    doi: 10.1016/j.insmatheco.2021.06.004

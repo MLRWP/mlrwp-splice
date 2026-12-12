@@ -1,0 +1,38 @@
+```{r}
+#| label: setup
+#| include: false
+# Shared by every page with code ({{< include _setup.qmd >}}).
+library(data.table)
+library(plotly)
+
+# The repository root. Not here::here(): from website/ it stops at this Quarto project (_quarto.yml)
+# rather than the repository's .here.
+root = rprojroot::find_root(rprojroot::has_file(".here"))
+root_path = function(...) file.path(root, ...)
+source(root_path("R", "reserving_functions.R"))
+source(root_path("website", "_R", "plot_functions.R"))
+
+# The site is built from the local build in data/ (the zips that go into the release). Readers'
+# code downloads from the release instead.
+data_dir = root_path("data")
+catalogue = fread(root_path("catalogue.csv"))
+
+# The same pins as python/requirements.txt and checks_helpers.R
+reticulate::py_require(c("pandas==3.1.2", "polars==2.2.0", "numpy==2.5.5"))
+here_python = root_path("python")
+```
+
+```{python}
+#| label: setup-python
+#| include: false
+import sys
+sys.path.insert(0, r.here_python)
+data_dir = r.data_dir
+
+# Show every column of a printed table, as R does
+import pandas as _pd
+import polars as _pl
+_pd.set_option("display.max_columns", None)
+_pd.set_option("display.width", 120)
+_pl.Config.set_tbl_cols(-1)
+```

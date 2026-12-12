@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>The catalogue – mlrwp-splice</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-704b6745791530582b612d730ad0cbcd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-29810ff0858021d9356ece708013500d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-704b6745791530582b612d730ad0cbcd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<meta property="og:title" content="The catalogue – mlrwp-splice">
+<meta property="og:description" content="">
+<meta property="og:site_name" content="mlrwp-splice">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <div id="quarto-announcement" data-announcement-id="425ccb34d640a3dbe9cb721981f54bb1" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft and subject to change</p>
+</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./Images/mlrwp_logo.png" alt="" class="navbar-logo light-content">
+    <img src="./Images/mlrwp_logo.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">mlrwp-splice</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-start" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Start</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-start">    
+        <li>
+    <a class="dropdown-item" href="./quick-start.html">
+ <span class="dropdown-text">Quick start</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./catalogue.html">
+ <span class="dropdown-text">The catalogue</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-understand" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Understand</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-understand">    
+        <li>
+    <a class="dropdown-item" href="./how-splice-works.html">
+ <span class="dropdown-text">How SPLICE simulates a claim</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./complexities.html">
+ <span class="dropdown-text">The five complexities</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./limits.html">
+ <span class="dropdown-text">What SPLICE does not do</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-use" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Use</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-use">    
+        <li>
+    <a class="dropdown-item" href="./reserving.html">
+ <span class="dropdown-text">Using the data for reserving</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./simulating.html">
+ <span class="dropdown-text">Simulating your own</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ai-assistant.html">
+ <span class="dropdown-text">Using this with an AI assistant</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-reference" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Reference</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-reference">    
+        <li>
+    <a class="dropdown-item" href="./data-dictionary.html">
+ <span class="dropdown-text">Data dictionary</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./traps.html">
+ <span class="dropdown-text">Traps</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./citing.html">
+ <span class="dropdown-text">Citing and credits</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/"> 
+<span class="menu-text">MLRWP blog</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/MLRWP/mlrwp-splice"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#group-by-group" id="toc-group-by-group" class="nav-link active" data-scroll-target="#group-by-group">Group by group</a></li>
+  <li><a href="#session-information" id="toc-session-information" class="nav-link" data-scroll-target="#session-information">Session information</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The catalogue</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>All 19 data sets, with their parameters and sizes. Each is one zip holding <code>claims.csv</code>, <code>payments.csv</code>, <code>incurred.csv</code> and <code>metadata.json</code> (see the <a href="./data-dictionary.html">data dictionary</a>). The same list is in the repository as <a href="https://github.com/MLRWP/mlrwp-splice/blob/main/catalogue.csv"><code>catalogue.csv</code></a>, and the zips’ SHA-256 checksums in <a href="https://github.com/MLRWP/mlrwp-splice/blob/main/checksums.txt"><code>checksums.txt</code></a>.</p>
+<p>A data set’s id is built from its parameters: <code>c&lt;complexity&gt;_s&lt;seed&gt;_n&lt;claims a quarter&gt;_inf&lt;0 or 1&gt;_cov&lt;0, 1 or 3&gt;</code>. <code>inf1</code> means economic inflation at SPLICE’s own rate (2% a year); <code>inf0</code>, none, with superimposed inflation kept. <code>cov</code> counts the covariates: none; injury severity; or injury severity, age of claimant and legal representation. Every set has 40 quarters.</p>
+<div class="cell page-columns page-full">
+<div class="cell-output-display column-screen-inset">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">id</th>
+<th style="text-align: left;">group</th>
+<th style="text-align: right;">complexity</th>
+<th style="text-align: right;">seed</th>
+<th style="text-align: right;">claims a quarter</th>
+<th style="text-align: left;">inflation</th>
+<th style="text-align: right;">covariates</th>
+<th style="text-align: right;">claims</th>
+<th style="text-align: right;">payments</th>
+<th style="text-align: right;">incurred rows</th>
+<th style="text-align: right;">zip MB</th>
+<th style="text-align: left;">description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov0.zip">c1_s42_n1500_inf0_cov0</a></span></td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">315,929</td>
+<td style="text-align: right;">542,112</td>
+<td style="text-align: right;">21.9</td>
+<td style="text-align: left;">Core: complexity 1, chain-ladder conforming</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov0.zip">c2_s42_n1500_inf0_cov0</a></span></td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">315,929</td>
+<td style="text-align: right;">542,112</td>
+<td style="text-align: right;">21.9</td>
+<td style="text-align: left;">Core: complexity 2, notification delay depends on claim size</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov0.zip">c3_s42_n1500_inf0_cov0</a></span></td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">315,929</td>
+<td style="text-align: right;">539,692</td>
+<td style="text-align: right;">21.9</td>
+<td style="text-align: left;">Core: complexity 3, claims settle faster in later accident quarters</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov0.zip">c4_s42_n1500_inf0_cov0</a></span></td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">315,929</td>
+<td style="text-align: right;">542,112</td>
+<td style="text-align: right;">22.4</td>
+<td style="text-align: left;">Core: complexity 4, superimposed inflation of 10% a year on payments after quarter 30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov0.zip">c5_s42_n1500_inf0_cov0</a></span></td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">315,929</td>
+<td style="text-align: right;">521,844</td>
+<td style="text-align: right;">22.0</td>
+<td style="text-align: left;">Core: complexity 5, irregular: size-dependent delays that drift over time, superimposed inflation on smaller claims</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov3.zip">c1_s42_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">296,090</td>
+<td style="text-align: right;">506,335</td>
+<td style="text-align: right;">20.6</td>
+<td style="text-align: left;">Three covariates: complexity 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c2_s42_n1500_inf0_cov3.zip">c2_s42_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">296,090</td>
+<td style="text-align: right;">506,335</td>
+<td style="text-align: right;">20.6</td>
+<td style="text-align: left;">Three covariates: complexity 2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c3_s42_n1500_inf0_cov3.zip">c3_s42_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">296,090</td>
+<td style="text-align: right;">504,541</td>
+<td style="text-align: right;">20.6</td>
+<td style="text-align: left;">Three covariates: complexity 3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c4_s42_n1500_inf0_cov3.zip">c4_s42_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">296,090</td>
+<td style="text-align: right;">506,335</td>
+<td style="text-align: right;">21.0</td>
+<td style="text-align: left;">Three covariates: complexity 4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov3.zip">c5_s42_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">296,090</td>
+<td style="text-align: right;">487,523</td>
+<td style="text-align: right;">20.8</td>
+<td style="text-align: left;">Three covariates: complexity 5 (also seed 42 of group E)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n1500_inf0_cov1.zip">c1_s42_n1500_inf0_cov1</a></span></td>
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">297,989</td>
+<td style="text-align: right;">510,448</td>
+<td style="text-align: right;">20.7</td>
+<td style="text-align: left;">One covariate, injury severity: complexity 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf0_cov1.zip">c5_s42_n1500_inf0_cov1</a></span></td>
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">297,989</td>
+<td style="text-align: right;">491,453</td>
+<td style="text-align: right;">20.9</td>
+<td style="text-align: left;">One covariate, injury severity: complexity 5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c1_s42_n200_inf0_cov3.zip">c1_s42_n200_inf0_cov3</a></span></td>
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">8,103</td>
+<td style="text-align: right;">39,596</td>
+<td style="text-align: right;">68,144</td>
+<td style="text-align: right;">2.8</td>
+<td style="text-align: left;">Small, three covariates: complexity 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n200_inf0_cov3.zip">c5_s42_n200_inf0_cov3</a></span></td>
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">8,103</td>
+<td style="text-align: right;">39,596</td>
+<td style="text-align: right;">65,322</td>
+<td style="text-align: right;">2.8</td>
+<td style="text-align: left;">Small, three covariates: complexity 5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s43_n1500_inf0_cov3.zip">c5_s43_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">E</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">59,817</td>
+<td style="text-align: right;">293,967</td>
+<td style="text-align: right;">484,791</td>
+<td style="text-align: right;">20.7</td>
+<td style="text-align: left;">Seeds: complexity 5, three covariates, seed 43</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s44_n1500_inf0_cov3.zip">c5_s44_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">E</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">59,899</td>
+<td style="text-align: right;">296,078</td>
+<td style="text-align: right;">487,060</td>
+<td style="text-align: right;">20.8</td>
+<td style="text-align: left;">Seeds: complexity 5, three covariates, seed 44</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s45_n1500_inf0_cov3.zip">c5_s45_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">E</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">60,262</td>
+<td style="text-align: right;">297,103</td>
+<td style="text-align: right;">489,485</td>
+<td style="text-align: right;">20.9</td>
+<td style="text-align: left;">Seeds: complexity 5, three covariates, seed 45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s46_n1500_inf0_cov3.zip">c5_s46_n1500_inf0_cov3</a></span></td>
+<td style="text-align: left;">E</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">59,961</td>
+<td style="text-align: right;">296,108</td>
+<td style="text-align: right;">488,621</td>
+<td style="text-align: right;">20.8</td>
+<td style="text-align: left;">Seeds: complexity 5, three covariates, seed 46</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="white-space: nowrap;"><a href="https://github.com/MLRWP/mlrwp-splice/releases/download/v1.0/c5_s42_n1500_inf1_cov0.zip">c5_s42_n1500_inf1_cov0</a></span></td>
+<td style="text-align: left;">F</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: left;">2% a year</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60,076</td>
+<td style="text-align: right;">315,929</td>
+<td style="text-align: right;">521,844</td>
+<td style="text-align: right;">22.3</td>
+<td style="text-align: left;">Inflation: complexity 5 with SPLICE’s own economic inflation, 2% a year</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Each id links to its zip in the GitHub release. In code, read a data set by its id: the helpers download it, check it against the checksums and cache it (see the <a href="./quick-start.html">quick start</a>).</p>
+<section id="group-by-group" class="level2">
+<h2 class="anchored" data-anchor-id="group-by-group">Group by group</h2>
+<ul>
+<li><strong>A. Core</strong>: the five complexities, at 1,500 claims a quarter, with no covariates and no economic inflation. Start here.</li>
+<li><strong>B. Three covariates</strong>: as A, with SynthETIC’s example covariates (injury severity, age of claimant, legal representation). The covariates rescale each claim’s size, so B’s claims differ from A’s (same counts, occurrence times and total claim size).</li>
+<li><strong>C. One covariate</strong>: injury severity only, with the example’s own severity effects, on complexities 1 and 5.</li>
+<li><strong>D. Small</strong>: 200 claims a quarter with the three covariates, on complexities 1 and 5, for trying code quickly.</li>
+<li><strong>E. Seeds</strong>: B’s complexity 5 simulated with four more seeds. Together with B’s (seed 42) they give five simulations of one portfolio, to see how much a result depends on the particular draw.</li>
+<li><strong>F. Inflation</strong>: A’s complexity 5 with SPLICE’s economic inflation of 2% a year switched on, and nothing else changed.</li>
+</ul>
+</section>
+<section id="session-information" class="level2">
+<h2 class="anchored" data-anchor-id="session-information">Session information</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R version 4.5.3 (2026-03-11)
+Platform: aarch64-apple-darwin20
+Running under: macOS 27.2.1
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: Europe/Dublin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] plotly_4.12.1       ggplot2_4.0.4       data.table_1.18.6.1
+
+loaded via a namespace (and not attached):
+ [1] Matrix_1.7-4       gtable_0.3.6       jsonlite_2.0.0     dplyr_1.2.1       
+ [5] compiler_4.5.3     Rcpp_1.1.2         tidyselect_1.2.1   tidyr_1.3.2       
+ [9] png_0.1-9          scales_1.4.0       yaml_2.3.12        fastmap_1.2.0     
+[13] here_1.0.2         lattice_0.22-9     reticulate_1.47.0  R6_2.6.1          
+[17] generics_0.1.4     knitr_1.52         htmlwidgets_1.6.4  tibble_3.3.1      
+[21] rprojroot_2.1.1    pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.3.0       
+[25] xfun_0.62          S7_0.2.2           otel_0.3.0         viridisLite_0.4.3 
+[29] cli_3.6.6          withr_3.0.3        magrittr_2.0.5     digest_0.6.39     
+[33] grid_4.5.3         lifecycle_1.0.5    vctrs_0.7.3        evaluate_1.0.5    
+[37] glue_1.8.1         farver_2.1.2       rmarkdown_2.32     purrr_1.2.2       
+[41] httr_1.4.9         tools_4.5.3        pkgconfig_2.0.3    htmltools_0.5.9   </code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<div>
+<hr>
+  
+<p> Copyright © Machine Learning in Reserving Working Party 2026 </p>
+  
+</div>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mlrwp\.github\.io\/mlrwp-splice\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            // default icon
+            link.classList.add("external");
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

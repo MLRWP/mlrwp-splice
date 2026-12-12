@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Using the data for reserving – mlrwp-splice</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-704b6745791530582b612d730ad0cbcd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-29810ff0858021d9356ece708013500d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-704b6745791530582b612d730ad0cbcd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<meta property="og:title" content="Using the data for reserving – mlrwp-splice">
+<meta property="og:description" content="">
+<meta property="og:site_name" content="mlrwp-splice">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <div id="quarto-announcement" data-announcement-id="425ccb34d640a3dbe9cb721981f54bb1" class="alert alert-danger hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This is a work in progress, treat all results as draft and subject to change</p>
+</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./Images/mlrwp_logo.png" alt="" class="navbar-logo light-content">
+    <img src="./Images/mlrwp_logo.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">mlrwp-splice</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-start" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Start</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-start">    
+        <li>
+    <a class="dropdown-item" href="./quick-start.html">
+ <span class="dropdown-text">Quick start</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./catalogue.html">
+ <span class="dropdown-text">The catalogue</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-understand" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Understand</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-understand">    
+        <li>
+    <a class="dropdown-item" href="./how-splice-works.html">
+ <span class="dropdown-text">How SPLICE simulates a claim</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./complexities.html">
+ <span class="dropdown-text">The five complexities</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./limits.html">
+ <span class="dropdown-text">What SPLICE does not do</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-use" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Use</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-use">    
+        <li>
+    <a class="dropdown-item" href="./reserving.html">
+ <span class="dropdown-text">Using the data for reserving</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./simulating.html">
+ <span class="dropdown-text">Simulating your own</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ai-assistant.html">
+ <span class="dropdown-text">Using this with an AI assistant</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-reference" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Reference</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-reference">    
+        <li>
+    <a class="dropdown-item" href="./data-dictionary.html">
+ <span class="dropdown-text">Data dictionary</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./traps.html">
+ <span class="dropdown-text">Traps</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./citing.html">
+ <span class="dropdown-text">Citing and credits</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/"> 
+<span class="menu-text">MLRWP blog</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/MLRWP/mlrwp-splice"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#training-data-the-tables-at-a-valuation-date" id="toc-training-data-the-tables-at-a-valuation-date" class="nav-link active" data-scroll-target="#training-data-the-tables-at-a-valuation-date">Training data: the tables at a valuation date</a></li>
+  <li><a href="#a-quarterly-snapshot-of-each-claim" id="toc-a-quarterly-snapshot-of-each-claim" class="nav-link" data-scroll-target="#a-quarterly-snapshot-of-each-claim">A quarterly snapshot of each claim</a>
+  <ul class="collapse">
+  <li><a href="#splitting-at-a-valuation" id="toc-splitting-at-a-valuation" class="nav-link" data-scroll-target="#splitting-at-a-valuation">Splitting at a valuation</a></li>
+  </ul></li>
+  <li><a href="#triangles" id="toc-triangles" class="nav-link" data-scroll-target="#triangles">Triangles</a></li>
+  <li><a href="#what-actually-happened-scoring-a-forecast" id="toc-what-actually-happened-scoring-a-forecast" class="nav-link" data-scroll-target="#what-actually-happened-scoring-a-forecast">What actually happened: scoring a forecast</a></li>
+  <li><a href="#session-information" id="toc-session-information" class="nav-link" data-scroll-target="#session-information">Session information</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Using the data for reserving</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The data sets hold every claim’s full history, to settlement. That is what makes them useful for research: the future is there to test a model against. Reserving works from what is known at a valuation date, so split the data there. <strong>Train on what was known at the valuation, and hold out what happened after it to score the forecast.</strong> Choosing the split is the modeller’s job; keeping the future out of the training data is what the helpers make easy.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>R, pandas and polars</th>
+<th>Reads past the valuation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read a data set</td>
+<td><code>read_splice(id)</code></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Training data: the tables as known at the valuation</td>
+<td><code>cut_at_valuation(data, valuation)</code></td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Every claim, quarter by quarter, to settlement</td>
+<td><code>build_quarterly_snapshot(data)</code></td>
+<td>Yes: filter it</td>
+</tr>
+<tr class="even">
+<td>Paid or incurred triangle at the valuation</td>
+<td><code>build_triangle(data, valuation, type)</code></td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>What actually happened after the valuation</td>
+<td><code>actual_outstanding(data, valuation, by)</code></td>
+<td>Yes: the answer</td>
+</tr>
+</tbody>
+</table>
+<p>The functions have the same names and arguments in all three languages.</p>
+<p><code>cut_at_valuation()</code> and <code>build_triangle()</code> take the full data and stop at the valuation, so they cannot leak the future. <code>build_quarterly_snapshot()</code> runs to every claim’s settlement, so it serves both sides of the split: its rows up to the valuation for training, and what comes after for the hold-out. <code>actual_outstanding()</code> totals what was paid after the valuation, the answer to score against. The helpers give identical results in R, pandas and polars: the repository’s <code>checks_helpers.R</code> requires all three to agree to the last digit, column types included.</p>
+<p>The examples use the small data set <code>c5_s42_n200_inf0_cov3</code> at quarter 40, the end of the last accident quarter; any quarter works as a valuation, and an earlier one leaves more of the future to score against.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">polars</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>data <span class="ot">=</span> <span class="fu">read_splice</span>(<span class="st">"c5_s42_n200_inf0_cov3"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>data_pd <span class="op">=</span> sp.read_splice(<span class="st">"c5_s42_n200_inf0_cov3"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>data_pl <span class="op">=</span> sl.read_splice(<span class="st">"c5_s42_n200_inf0_cov3"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+<section id="training-data-the-tables-at-a-valuation-date" class="level2">
+<h2 class="anchored" data-anchor-id="training-data-the-tables-at-a-valuation-date">Training data: the tables at a valuation date</h2>
+<p><code>cut_at_valuation()</code> guards the training side of the split. It gives SPLICE’s three tables as they stood at the valuation, so a model or a feature built from them cannot see the future by accident. It keeps the claims notified by the valuation, and their payments and incurred rows up to it (time &lt;= valuation). It also drops the columns no one could know then:</p>
+<ul>
+<li><code>claim_size</code> from every table, and <code>setldel</code> and <code>no_payment</code> from the claims: each gives away the claim’s future;</li>
+<li><code>payment_size</code>, the constant-dollar payment, since inflation is not known in advance;</li>
+<li><code>claim_no</code>. SPLICE numbers claims quarter by quarter of occurrence, so the gaps in the reported claims’ numbers count the claims not yet reported. The cut numbers claims by <code>claim_id</code> instead, in order of notification, so the claims reported by any valuation are exactly 1 to <em>R</em>.</li>
+</ul>
+<p>It adds <code>notification_time</code>, <code>notification_period</code>, <code>settled</code> and <code>settlement_time</code> (empty while open) to the claims.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-3" role="tab" aria-controls="tabset-2-3" aria-selected="false" href="">polars</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cut <span class="ot">=</span> <span class="fu">cut_at_valuation</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(cut<span class="sc">$</span>claims)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   claim_id occurrence_period occurrence_time  notidel notification_time
+      &lt;int&gt;             &lt;int&gt;           &lt;num&gt;    &lt;num&gt;             &lt;num&gt;
+1:        1                 1        0.002273 0.208259          0.210532
+2:        2                 1        0.136296 0.173552          0.309848
+3:        3                 1        0.136490 0.230277          0.366767
+4:        4                 1        0.001381 0.391623          0.393004
+5:        5                 1        0.304098 0.140662          0.444760
+6:        6                 1        0.353350 0.130109          0.483459
+   notification_period settled settlement_time legal_representation
+                 &lt;int&gt;  &lt;lgcl&gt;           &lt;num&gt;               &lt;char&gt;
+1:                   1    TRUE       12.327891                    Y
+2:                   1    TRUE        3.915892                    Y
+3:                   1    TRUE       14.490391                    Y
+4:                   1    TRUE       12.927891                    Y
+5:                   1    TRUE        1.195786                    Y
+6:                   1    TRUE        4.306590                    Y
+   injury_severity age_of_claimant
+             &lt;int&gt;          &lt;char&gt;
+1:               1            0-15
+2:               1           30-50
+3:               1         over 65
+4:               3            0-15
+5:               5           50-65
+6:               1           15-30</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>cut_pd <span class="op">=</span> sp.cut_at_valuation(data_pd, valuation<span class="op">=</span><span class="dv">40</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>cut_pd[<span class="st">"claims"</span>].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   claim_id  occurrence_period  occurrence_time   notidel  notification_time  notification_period  settled  \
+0         1                  1         0.002273  0.208259           0.210532                    1     True   
+1         2                  1         0.136296  0.173552           0.309848                    1     True   
+2         3                  1         0.136490  0.230277           0.366767                    1     True   
+3         4                  1         0.001381  0.391623           0.393004                    1     True   
+4         5                  1         0.304098  0.140662           0.444760                    1     True   
+
+   settlement_time legal_representation  injury_severity age_of_claimant  
+0        12.327891                    Y                1            0-15  
+1         3.915892                    Y                1           30-50  
+2        14.490391                    Y                1         over 65  
+3        12.927891                    Y                3            0-15  
+4         1.195786                    Y                5           50-65  </code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>cut_pl <span class="op">=</span> sl.cut_at_valuation(data_pl, valuation<span class="op">=</span><span class="dv">40</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>cut_pl[<span class="st">"claims"</span>].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 11)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">claim_id</th>
+<th data-quarto-table-cell-role="th">occurrence_period</th>
+<th data-quarto-table-cell-role="th">occurrence_time</th>
+<th data-quarto-table-cell-role="th">notidel</th>
+<th data-quarto-table-cell-role="th">notification_time</th>
+<th data-quarto-table-cell-role="th">notification_period</th>
+<th data-quarto-table-cell-role="th">settled</th>
+<th data-quarto-table-cell-role="th">settlement_time</th>
+<th data-quarto-table-cell-role="th">legal_representation</th>
+<th data-quarto-table-cell-role="th">injury_severity</th>
+<th data-quarto-table-cell-role="th">age_of_claimant</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>i64</td>
+<td>bool</td>
+<td>f64</td>
+<td>str</td>
+<td>i64</td>
+<td>str</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>0.002273</td>
+<td>0.208259</td>
+<td>0.210532</td>
+<td>1</td>
+<td>true</td>
+<td>12.327891</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"0-15"</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1</td>
+<td>0.136296</td>
+<td>0.173552</td>
+<td>0.309848</td>
+<td>1</td>
+<td>true</td>
+<td>3.915892</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"30-50"</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>1</td>
+<td>0.13649</td>
+<td>0.230277</td>
+<td>0.366767</td>
+<td>1</td>
+<td>true</td>
+<td>14.490391</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"over 65"</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1</td>
+<td>0.001381</td>
+<td>0.391623</td>
+<td>0.393004</td>
+<td>1</td>
+<td>true</td>
+<td>12.927891</td>
+<td>"Y"</td>
+<td>3</td>
+<td>"0-15"</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>1</td>
+<td>0.304098</td>
+<td>0.140662</td>
+<td>0.44476</td>
+<td>1</td>
+<td>true</td>
+<td>1.195786</td>
+<td>"Y"</td>
+<td>5</td>
+<td>"50-65"</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Use the cut to build training data at the transaction level, or your own features. The full data keeps everything, <code>claim_no</code> included, and is where the hold-out comes from: a model’s output for claim <code>claim_id</code> can be joined back to the claim’s full history to score it.</p>
+</section>
+<section id="a-quarterly-snapshot-of-each-claim" class="level2">
+<h2 class="anchored" data-anchor-id="a-quarterly-snapshot-of-each-claim">A quarterly snapshot of each claim</h2>
+<p><code>build_quarterly_snapshot()</code> gives one row per claim per quarter end, from the quarter it is notified in to the quarter it settles in: the claim as it stood at the end of each quarter, over its whole life, with claim-history features for claim-level models such as a neural network or gradient boosting. It takes no valuation. Its rows run past any valuation date and stop at settlement, so the table holds both sides of a split, and choosing the split is up to you.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-3" role="tab" aria-controls="tabset-3-3" aria-selected="false" href="">polars</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>snapshot <span class="ot">=</span> <span class="fu">build_quarterly_snapshot</span>(data)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(snapshot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 79880    39</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(snapshot[claim_id <span class="sc">==</span> <span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;claim_id&gt;
+   claim_id occurrence_period notification_period quarter   dev occurrence_time
+      &lt;int&gt;             &lt;int&gt;               &lt;int&gt;   &lt;int&gt; &lt;int&gt;           &lt;num&gt;
+1:        1                 1                   1       1     1        0.002273
+2:        1                 1                   1       2     2        0.002273
+3:        1                 1                   1       3     3        0.002273
+4:        1                 1                   1       4     4        0.002273
+5:        1                 1                   1       5     5        0.002273
+6:        1                 1                   1       6     6        0.002273
+   notification_time delay_report settled cumpaid      OCL incurred qtr_paid
+               &lt;num&gt;        &lt;num&gt;  &lt;lgcl&gt;   &lt;num&gt;    &lt;num&gt;    &lt;num&gt;    &lt;num&gt;
+1:          0.210532     0.208259   FALSE    0.00 140554.7 140554.7     0.00
+2:          0.210532     0.208259   FALSE 2900.77 137653.9 140554.7  2900.77
+3:          0.210532     0.208259   FALSE 2900.77 137653.9 140554.7     0.00
+4:          0.210532     0.208259   FALSE 2900.77 180183.3 183084.1     0.00
+5:          0.210532     0.208259   FALSE 5910.17 169261.5 175171.6  3009.40
+6:          0.210532     0.208259   FALSE 8860.75 161472.2 170332.9  2950.58
+   qtr_ce_change ce_direction first_ce paid_ratio num_pmts n_ce_changes n_ce_up
+           &lt;num&gt;        &lt;int&gt;    &lt;num&gt;      &lt;num&gt;    &lt;int&gt;        &lt;int&gt;   &lt;int&gt;
+1:     140554.66            1 140554.7 0.00000000        0            0       0
+2:          0.01            0 140554.7 0.02063802        1            0       0
+3:          0.00            0 140554.7 0.02063802        1            0       0
+4:      42529.42            1 140554.7 0.01584392        1            1       1
+5:      -7912.46           -1 140554.7 0.03373931        2            2       1
+6:      -4838.69           -1 140554.7 0.05202018        3            3       1
+   n_ce_down delay_dev staleness staleness_ce time_since_last_payment
+       &lt;int&gt;     &lt;num&gt;     &lt;num&gt;        &lt;num&gt;                   &lt;num&gt;
+1:         0  0.789468  0.789468     0.789468                0.789468
+2:         0  1.789468  0.285576     1.789468                0.285576
+3:         0  2.789468  1.285576     2.789468                1.285576
+4:         0  3.789468  0.772448     0.772448                2.285576
+5:         1  4.789468  0.684923     0.684923                0.684923
+6:         2  5.789468  0.539504     0.539504                0.539504
+   log1_cumpaid log1_incurred log1_ocl log1_qtr_paid slog1_qtr_ce_change
+          &lt;num&gt;         &lt;num&gt;    &lt;num&gt;         &lt;num&gt;               &lt;num&gt;
+1:     0.000000      11.85336 11.85336      0.000000        11.853358846
+2:     7.973076      11.85336 11.83251      7.973076         0.009950331
+3:     7.973076      11.85336 11.83251      0.000000         0.000000000
+4:     7.973076      12.11771 12.10174      0.000000        10.657974864
+5:     8.684599      12.07353 12.03921      8.009828        -8.976320386
+6:     9.089500      12.04552 11.99209      7.990096        -8.484605948
+      ce_growth legal_representation injury_severity age_of_claimant
+          &lt;num&gt;               &lt;char&gt;           &lt;int&gt;          &lt;char&gt;
+1: 0.000000e+00                    Y               1            0-15
+2: 7.114619e-08                    Y               1            0-15
+3: 7.114619e-08                    Y               1            0-15
+4: 2.643475e-01                    Y               1            0-15
+5: 2.201684e-01                    Y               1            0-15
+6: 1.921573e-01                    Y               1            0-15
+   settlement_time settlement_period  setldel ultimate claim_size_uninflated
+             &lt;num&gt;             &lt;int&gt;    &lt;num&gt;    &lt;num&gt;                 &lt;num&gt;
+1:        12.32789                13 12.11736 120971.5              78593.78
+2:        12.32789                13 12.11736 120971.5              78593.78
+3:        12.32789                13 12.11736 120971.5              78593.78
+4:        12.32789                13 12.11736 120971.5              78593.78
+5:        12.32789                13 12.11736 120971.5              78593.78
+6:        12.32789                13 12.11736 120971.5              78593.78</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>snapshot_pd <span class="op">=</span> sp.build_quarterly_snapshot(data_pd)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>snapshot_pd.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(79880, 39)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>snapshot_pd[snapshot_pd[<span class="st">"claim_id"</span>] <span class="op">==</span> <span class="dv">1</span>].head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   claim_id  occurrence_period  notification_period  quarter  dev  occurrence_time  notification_time  delay_report  \
+0         1                  1                    1        1    1         0.002273           0.210532      0.208259   
+1         1                  1                    1        2    2         0.002273           0.210532      0.208259   
+2         1                  1                    1        3    3         0.002273           0.210532      0.208259   
+3         1                  1                    1        4    4         0.002273           0.210532      0.208259   
+4         1                  1                    1        5    5         0.002273           0.210532      0.208259   
+5         1                  1                    1        6    6         0.002273           0.210532      0.208259   
+
+   settled  cumpaid        OCL   incurred  qtr_paid  qtr_ce_change  ce_direction   first_ce  paid_ratio  num_pmts  \
+0    False     0.00  140554.66  140554.66      0.00      140554.66             1  140554.66    0.000000         0   
+1    False  2900.77  137653.90  140554.67   2900.77           0.01             0  140554.66    0.020638         1   
+2    False  2900.77  137653.90  140554.67      0.00           0.00             0  140554.66    0.020638         1   
+3    False  2900.77  180183.32  183084.09      0.00       42529.42             1  140554.66    0.015844         1   
+4    False  5910.17  169261.46  175171.63   3009.40       -7912.46            -1  140554.66    0.033739         2   
+5    False  8860.75  161472.19  170332.94   2950.58       -4838.69            -1  140554.66    0.052020         3   
+
+   n_ce_changes  n_ce_up  n_ce_down  delay_dev  staleness  staleness_ce  time_since_last_payment  log1_cumpaid  \
+0             0        0          0   0.789468   0.789468      0.789468                 0.789468      0.000000   
+1             0        0          0   1.789468   0.285576      1.789468                 0.285576      7.973076   
+2             0        0          0   2.789468   1.285576      2.789468                 1.285576      7.973076   
+3             1        1          0   3.789468   0.772448      0.772448                 2.285576      7.973076   
+4             2        1          1   4.789468   0.684923      0.684923                 0.684923      8.684599   
+5             3        1          2   5.789468   0.539504      0.539504                 0.539504      9.089500   
+
+   log1_incurred   log1_ocl  log1_qtr_paid  slog1_qtr_ce_change     ce_growth legal_representation  injury_severity  \
+0      11.853359  11.853359       0.000000            11.853359  0.000000e+00                    Y                1   
+1      11.853359  11.832505       7.973076             0.009950  7.114619e-08                    Y                1   
+2      11.853359  11.832505       0.000000             0.000000  7.114619e-08                    Y                1   
+3      12.117706  12.101736       0.000000            10.657975  2.643475e-01                    Y                1   
+4      12.073527  12.039206       8.009828            -8.976320  2.201684e-01                    Y                1   
+5      12.045516  11.992094       7.990096            -8.484606  1.921573e-01                    Y                1   
+
+  age_of_claimant  settlement_time  settlement_period    setldel   ultimate  claim_size_uninflated  
+0            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+1            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+2            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+3            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+4            0-15        12.327891                 13  12.117359  120971.53               78593.78  
+5            0-15        12.327891                 13  12.117359  120971.53               78593.78  </code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-3-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-3-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>snapshot_pl <span class="op">=</span> sl.build_quarterly_snapshot(data_pl)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>snapshot_pl.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(79880, 39)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>snapshot_pl.<span class="bu">filter</span>(snapshot_pl[<span class="st">"claim_id"</span>] <span class="op">==</span> <span class="dv">1</span>).head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 39)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">claim_id</th>
+<th data-quarto-table-cell-role="th">occurrence_period</th>
+<th data-quarto-table-cell-role="th">notification_period</th>
+<th data-quarto-table-cell-role="th">quarter</th>
+<th data-quarto-table-cell-role="th">dev</th>
+<th data-quarto-table-cell-role="th">occurrence_time</th>
+<th data-quarto-table-cell-role="th">notification_time</th>
+<th data-quarto-table-cell-role="th">delay_report</th>
+<th data-quarto-table-cell-role="th">settled</th>
+<th data-quarto-table-cell-role="th">cumpaid</th>
+<th data-quarto-table-cell-role="th">OCL</th>
+<th data-quarto-table-cell-role="th">incurred</th>
+<th data-quarto-table-cell-role="th">qtr_paid</th>
+<th data-quarto-table-cell-role="th">qtr_ce_change</th>
+<th data-quarto-table-cell-role="th">ce_direction</th>
+<th data-quarto-table-cell-role="th">first_ce</th>
+<th data-quarto-table-cell-role="th">paid_ratio</th>
+<th data-quarto-table-cell-role="th">num_pmts</th>
+<th data-quarto-table-cell-role="th">n_ce_changes</th>
+<th data-quarto-table-cell-role="th">n_ce_up</th>
+<th data-quarto-table-cell-role="th">n_ce_down</th>
+<th data-quarto-table-cell-role="th">delay_dev</th>
+<th data-quarto-table-cell-role="th">staleness</th>
+<th data-quarto-table-cell-role="th">staleness_ce</th>
+<th data-quarto-table-cell-role="th">time_since_last_payment</th>
+<th data-quarto-table-cell-role="th">log1_cumpaid</th>
+<th data-quarto-table-cell-role="th">log1_incurred</th>
+<th data-quarto-table-cell-role="th">log1_ocl</th>
+<th data-quarto-table-cell-role="th">log1_qtr_paid</th>
+<th data-quarto-table-cell-role="th">slog1_qtr_ce_change</th>
+<th data-quarto-table-cell-role="th">ce_growth</th>
+<th data-quarto-table-cell-role="th">legal_representation</th>
+<th data-quarto-table-cell-role="th">injury_severity</th>
+<th data-quarto-table-cell-role="th">age_of_claimant</th>
+<th data-quarto-table-cell-role="th">settlement_time</th>
+<th data-quarto-table-cell-role="th">settlement_period</th>
+<th data-quarto-table-cell-role="th">setldel</th>
+<th data-quarto-table-cell-role="th">ultimate</th>
+<th data-quarto-table-cell-role="th">claim_size_uninflated</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>i64</td>
+<td>i64</td>
+<td>i64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>bool</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>i64</td>
+<td>i64</td>
+<td>i64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>str</td>
+<td>i64</td>
+<td>str</td>
+<td>f64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
+<td>false</td>
+<td>0.0</td>
+<td>140554.66</td>
+<td>140554.66</td>
+<td>0.0</td>
+<td>140554.66</td>
+<td>1</td>
+<td>140554.66</td>
+<td>0.0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.789468</td>
+<td>0.789468</td>
+<td>0.789468</td>
+<td>0.789468</td>
+<td>0.0</td>
+<td>11.853359</td>
+<td>11.853359</td>
+<td>0.0</td>
+<td>11.853359</td>
+<td>0.0</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
+<td>false</td>
+<td>2900.77</td>
+<td>137653.9</td>
+<td>140554.67</td>
+<td>2900.77</td>
+<td>0.01</td>
+<td>0</td>
+<td>140554.66</td>
+<td>0.020638</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1.789468</td>
+<td>0.285576</td>
+<td>1.789468</td>
+<td>0.285576</td>
+<td>7.973076</td>
+<td>11.853359</td>
+<td>11.832505</td>
+<td>7.973076</td>
+<td>0.00995</td>
+<td>7.1146e-8</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>3</td>
+<td>3</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
+<td>false</td>
+<td>2900.77</td>
+<td>137653.9</td>
+<td>140554.67</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0</td>
+<td>140554.66</td>
+<td>0.020638</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2.789468</td>
+<td>1.285576</td>
+<td>2.789468</td>
+<td>1.285576</td>
+<td>7.973076</td>
+<td>11.853359</td>
+<td>11.832505</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>7.1146e-8</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+<td>4</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
+<td>false</td>
+<td>2900.77</td>
+<td>180183.32</td>
+<td>183084.09</td>
+<td>0.0</td>
+<td>42529.42</td>
+<td>1</td>
+<td>140554.66</td>
+<td>0.015844</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>3.789468</td>
+<td>0.772448</td>
+<td>0.772448</td>
+<td>2.285576</td>
+<td>7.973076</td>
+<td>12.117706</td>
+<td>12.101736</td>
+<td>0.0</td>
+<td>10.657975</td>
+<td>0.264347</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>5</td>
+<td>5</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
+<td>false</td>
+<td>5910.17</td>
+<td>169261.46</td>
+<td>175171.63</td>
+<td>3009.4</td>
+<td>-7912.46</td>
+<td>-1</td>
+<td>140554.66</td>
+<td>0.033739</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>4.789468</td>
+<td>0.684923</td>
+<td>0.684923</td>
+<td>0.684923</td>
+<td>8.684599</td>
+<td>12.073527</td>
+<td>12.039206</td>
+<td>8.009828</td>
+<td>-8.97632</td>
+<td>0.220168</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+<td>6</td>
+<td>0.002273</td>
+<td>0.210532</td>
+<td>0.208259</td>
+<td>false</td>
+<td>8860.75</td>
+<td>161472.19</td>
+<td>170332.94</td>
+<td>2950.58</td>
+<td>-4838.69</td>
+<td>-1</td>
+<td>140554.66</td>
+<td>0.05202</td>
+<td>3</td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+<td>5.789468</td>
+<td>0.539504</td>
+<td>0.539504</td>
+<td>0.539504</td>
+<td>9.0895</td>
+<td>12.045516</td>
+<td>11.992094</td>
+<td>7.990096</td>
+<td>-8.484606</td>
+<td>0.192157</td>
+<td>"Y"</td>
+<td>1</td>
+<td>"0-15"</td>
+<td>12.327891</td>
+<td>13</td>
+<td>12.117359</td>
+<td>120971.53</td>
+<td>78593.78</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>claim_id</code>, <code>occurrence_period</code>, <code>notification_period</code>, <code>quarter</code></td>
+<td>Keys. <code>quarter</code> is the quarter end the row describes.</td>
+</tr>
+<tr class="even">
+<td><code>dev</code></td>
+<td>Development quarter, <code>quarter - occurrence_period + 1</code> (1 = the accident quarter).</td>
+</tr>
+<tr class="odd">
+<td><code>occurrence_time</code>, <code>notification_time</code></td>
+<td>When the claim occurred and was notified, in quarters.</td>
+</tr>
+<tr class="even">
+<td><code>delay_report</code></td>
+<td>Quarters from occurrence to notification.</td>
+</tr>
+<tr class="odd">
+<td><code>settled</code></td>
+<td>Settled by the end of this quarter (<code>OCL</code> is then 0).</td>
+</tr>
+<tr class="even">
+<td><code>cumpaid</code>, <code>OCL</code>, <code>incurred</code></td>
+<td>Paid to date, the outstanding case estimate, and their sum.</td>
+</tr>
+<tr class="odd">
+<td><code>qtr_paid</code></td>
+<td>Paid in this quarter.</td>
+</tr>
+<tr class="even">
+<td><code>qtr_ce_change</code></td>
+<td>Change in <code>incurred</code> over this quarter, signed (from 0 in the first quarter).</td>
+</tr>
+<tr class="odd">
+<td><code>ce_direction</code></td>
+<td>Direction of this quarter’s change in the case estimate: 1 up, -1 down, 0 none (1 in the notification quarter).</td>
+</tr>
+<tr class="even">
+<td><code>first_ce</code></td>
+<td>The first case estimate, set at notification.</td>
+</tr>
+<tr class="odd">
+<td><code>paid_ratio</code></td>
+<td><code>cumpaid / max(incurred, 1)</code>.</td>
+</tr>
+<tr class="even">
+<td><code>num_pmts</code></td>
+<td>Payments to date.</td>
+</tr>
+<tr class="odd">
+<td><code>n_ce_changes</code></td>
+<td>Revisions of the case estimate to date that changed <code>incurred</code>, not counting the first estimate.</td>
+</tr>
+<tr class="even">
+<td><code>n_ce_up</code>, <code>n_ce_down</code></td>
+<td>Those that raised it, and those that lowered it.</td>
+</tr>
+<tr class="odd">
+<td><code>delay_dev</code></td>
+<td>Quarters from notification to this quarter end: the claim’s maturity.</td>
+</tr>
+<tr class="even">
+<td><code>staleness</code></td>
+<td>Quarters since the claim’s last transaction.</td>
+</tr>
+<tr class="odd">
+<td><code>staleness_ce</code></td>
+<td>Quarters since the case estimate was last set or revised.</td>
+</tr>
+<tr class="even">
+<td><code>time_since_last_payment</code></td>
+<td>Quarters since the last payment; before the first payment, since notification.</td>
+</tr>
+<tr class="odd">
+<td><code>log1_cumpaid</code>, <code>log1_incurred</code>, <code>log1_ocl</code>, <code>log1_qtr_paid</code></td>
+<td><code>log(1 + x)</code> of the money columns.</td>
+</tr>
+<tr class="even">
+<td><code>slog1_qtr_ce_change</code></td>
+<td><code>sign(x) * log(1 + abs(x))</code> of <code>qtr_ce_change</code>: a log that keeps the sign.</td>
+</tr>
+<tr class="odd">
+<td><code>ce_growth</code></td>
+<td><code>log1_incurred - log(1 + first_ce)</code>: growth since the first estimate.</td>
+</tr>
+<tr class="even">
+<td>covariates</td>
+<td>Groups B to E.</td>
+</tr>
+<tr class="odd">
+<td><strong>The future</strong>, the same on every row of a claim:</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>settlement_time</code>, <code>settlement_period</code></td>
+<td>When the claim settles: its last transaction, and that quarter.</td>
+</tr>
+<tr class="odd">
+<td><code>setldel</code></td>
+<td>SPLICE’s settlement delay, from notification to settlement.</td>
+</tr>
+<tr class="even">
+<td><code>ultimate</code></td>
+<td>Everything the claim pays: its final <code>cumpaid</code>, and its final <code>incurred</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>claim_size_uninflated</code></td>
+<td>SPLICE’s <code>claim_size</code>: the size drawn before any inflation.</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>The last five columns are the future
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Every other column uses only what was known at the end of the row’s quarter, so the rows up to a valuation are exactly the claims as known then. The last five are each claim’s ending, copied to every row. Use them to choose rows and to score a forecast; never give them to a model.</p>
+</div>
+</div>
+<section id="splitting-at-a-valuation" class="level3">
+<h3 class="anchored" data-anchor-id="splitting-at-a-valuation">Splitting at a valuation</h3>
+<p>One way to set up a claim-level model at quarter 40: train on the claims settled by then, whose ultimate was known at the valuation, and forecast the claims still open.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-3" role="tab" aria-controls="tabset-4-3" aria-selected="false" href="">polars</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">=</span> <span class="dv">40</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>known <span class="ot">=</span> snapshot[quarter <span class="sc">&lt;=</span> v]                     <span class="co"># everything known at the valuation</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>train <span class="ot">=</span> known[settlement_period <span class="sc">&lt;=</span> v]              <span class="co"># claims whose ultimate was known by then</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>holdout <span class="ot">=</span> known[quarter <span class="sc">==</span> v <span class="sc">&amp;</span> settled <span class="sc">==</span> <span class="cn">FALSE</span>]   <span class="co"># the open claims, as they stood at the valuation</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(holdout[, .(claim_id, quarter, cumpaid, OCL, ultimate)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;claim_id&gt;
+   claim_id quarter   cumpaid       OCL ultimate
+      &lt;int&gt;   &lt;int&gt;     &lt;num&gt;     &lt;num&gt;    &lt;num&gt;
+1:       16      40  45572.40 591785.51 505285.2
+2:       64      40 806018.79  59858.13 857849.6
+3:       79      40 716547.61  86064.63 802612.2
+4:      316      40 293514.43  27969.41 321483.8
+5:      330      40  61509.17 624915.06 561589.1
+6:      430      40  35187.82 197774.77 222227.2</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="dv">40</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>known_pd <span class="op">=</span> snapshot_pd[snapshot_pd[<span class="st">"quarter"</span>] <span class="op">&lt;=</span> v]</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>train_pd <span class="op">=</span> known_pd[known_pd[<span class="st">"settlement_period"</span>] <span class="op">&lt;=</span> v]</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>holdout_pd <span class="op">=</span> known_pd[(known_pd[<span class="st">"quarter"</span>] <span class="op">==</span> v) <span class="op">&amp;</span> <span class="op">~</span>known_pd[<span class="st">"settled"</span>]]</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>holdout_pd[[<span class="st">"claim_id"</span>, <span class="st">"quarter"</span>, <span class="st">"cumpaid"</span>, <span class="st">"OCL"</span>, <span class="st">"ultimate"</span>]].head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      claim_id  quarter    cumpaid        OCL   ultimate
+211         16       40   45572.40  591785.51  505285.21
+751         64       40  806018.79   59858.13  857849.57
+905         79       40  716547.61   86064.63  802612.24
+3574       316       40  293514.43   27969.41  321483.84
+3760       330       40   61509.17  624915.06  561589.14
+5032       430       40   35187.82  197774.77  222227.25</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-4-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-3-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="dv">40</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>known_pl <span class="op">=</span> snapshot_pl.<span class="bu">filter</span>(snapshot_pl[<span class="st">"quarter"</span>] <span class="op">&lt;=</span> v)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>train_pl <span class="op">=</span> known_pl.<span class="bu">filter</span>(known_pl[<span class="st">"settlement_period"</span>] <span class="op">&lt;=</span> v)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>holdout_pl <span class="op">=</span> known_pl.<span class="bu">filter</span>((known_pl[<span class="st">"quarter"</span>] <span class="op">==</span> v) <span class="op">&amp;</span> <span class="op">~</span>known_pl[<span class="st">"settled"</span>])</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>holdout_pl.select(<span class="st">"claim_id"</span>, <span class="st">"quarter"</span>, <span class="st">"cumpaid"</span>, <span class="st">"OCL"</span>, <span class="st">"ultimate"</span>).head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (6, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">claim_id</th>
+<th data-quarto-table-cell-role="th">quarter</th>
+<th data-quarto-table-cell-role="th">cumpaid</th>
+<th data-quarto-table-cell-role="th">OCL</th>
+<th data-quarto-table-cell-role="th">ultimate</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>16</td>
+<td>40</td>
+<td>45572.4</td>
+<td>591785.51</td>
+<td>505285.21</td>
+</tr>
+<tr class="even">
+<td>64</td>
+<td>40</td>
+<td>806018.79</td>
+<td>59858.13</td>
+<td>857849.57</td>
+</tr>
+<tr class="odd">
+<td>79</td>
+<td>40</td>
+<td>716547.61</td>
+<td>86064.63</td>
+<td>802612.24</td>
+</tr>
+<tr class="even">
+<td>316</td>
+<td>40</td>
+<td>293514.43</td>
+<td>27969.41</td>
+<td>321483.84</td>
+</tr>
+<tr class="odd">
+<td>330</td>
+<td>40</td>
+<td>61509.17</td>
+<td>624915.06</td>
+<td>561589.14</td>
+</tr>
+<tr class="even">
+<td>430</td>
+<td>40</td>
+<td>35187.82</td>
+<td>197774.77</td>
+<td>222227.25</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The training rows describe 5,955 settled claims in 46,829 quarters. The hold-out is the 1,741 claims open at quarter 40: forecast each from its row, and score against its <code>ultimate</code>, which no one knew then. The snapshot runs on to quarter 92; the rows after the valuation show how each open claim actually developed, for a model that forecasts quarter by quarter.</p>
+<p>Some things to know before modelling with it:</p>
+<ul>
+<li><strong><code>ultimate</code> is a target only for claims settled by the valuation.</strong> On a claim still open, it is the answer.</li>
+<li><strong>Training on settled claims alone is biased toward small claims.</strong> The claims settled by the valuation settled early, and so are smaller than the claims still open: here their median ultimate is $136,179, against $361,668 for the open claims.</li>
+<li><strong>Dates are in the table: use them with care.</strong> <code>quarter</code>, <code>occurrence_period</code>, <code>occurrence_time</code> and <code>notification_time</code> are calendar dates. A model given the calendar quarter learns a trend it must extrapolate past the valuation, and in a time-split fit the occurrence date of a training claim says mostly how fast it settled. The delays carry the same timing without the trend.</li>
+<li><strong>Time since the last payment</strong> runs from notification before the first payment. Filled with 0 instead, it would equal the calendar date on every claim not yet paid, and smuggle the date back in.</li>
+<li><strong>The changes in the case estimate</strong> (<code>ce_direction</code>, <code>n_ce_changes</code>, <code>n_ce_up</code>, <code>n_ce_down</code>) come from <code>incurred.csv</code>’s own <code>incurred</code>, which a payment never moves. <code>incurred</code> in the snapshot is paid plus case estimate in whole cents, so <code>qtr_ce_change</code> can be a cent or two off zero in a quarter with only payments (at most $0.01 in this data set).</li>
+</ul>
+</section>
+</section>
+<section id="triangles" class="level2">
+<h2 class="anchored" data-anchor-id="triangles">Triangles</h2>
+<p><code>build_triangle()</code> gives a paid or incurred triangle in long form: one row per occurrence quarter and development quarter up to the valuation, every cell present, with <code>incremental</code> and <code>cumulative</code>. The incurred triangle carries settled claims at their final paid amount.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-3" role="tab" aria-controls="tabset-5-3" aria-selected="false" href="">polars</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>paid <span class="ot">=</span> <span class="fu">build_triangle</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">type =</span> <span class="st">"paid"</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(paid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;occurrence_period, dev&gt;
+   occurrence_period   dev incremental cumulative
+               &lt;int&gt; &lt;int&gt;       &lt;num&gt;      &lt;num&gt;
+1:                 1     1    20287.03   20287.03
+2:                 1     2   176341.75  196628.78
+3:                 1     3   444834.93  641463.71
+4:                 1     4  1049889.38 1691353.09
+5:                 1     5   814412.54 2505765.63
+6:                 1     6   941179.83 3446945.46</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># As a matrix: occurrence quarters down, development quarters across. (Each cell is one row, so</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># dcast does not need to aggregate.)</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>wide <span class="ot">=</span> <span class="fu">dcast</span>(paid, occurrence_period <span class="sc">~</span> dev, <span class="at">value.var =</span> <span class="st">"cumulative"</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>wide[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;occurrence_period&gt;
+   occurrence_period        1         2         3       4       5
+               &lt;int&gt;    &lt;num&gt;     &lt;num&gt;     &lt;num&gt;   &lt;num&gt;   &lt;num&gt;
+1:                 1 20287.03 196628.78  641463.7 1691353 2505766
+2:                 2 24123.39 145033.04  569677.8 1260231 1958079
+3:                 3     0.00 119925.28  529830.7 1053234 2061600
+4:                 4  2031.57  87192.41  455279.9  998455 1951408
+5:                 5 43296.89 230824.98 1437368.8 2056578 2813946</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>paid_pd <span class="op">=</span> sp.build_triangle(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, <span class="bu">type</span><span class="op">=</span><span class="st">"paid"</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>paid_pd.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   occurrence_period  dev  incremental  cumulative
+0                  1    1     20287.03    20287.03
+1                  1    2    176341.75   196628.78
+2                  1    3    444834.93   641463.71
+3                  1    4   1049889.38  1691353.09
+4                  1    5    814412.54  2505765.63</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>wide_pd <span class="op">=</span> paid_pd.pivot(index<span class="op">=</span><span class="st">"occurrence_period"</span>, columns<span class="op">=</span><span class="st">"dev"</span>, values<span class="op">=</span><span class="st">"cumulative"</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>wide_pd.iloc[:<span class="dv">5</span>, :<span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>dev                       1          2           3           4           5
+occurrence_period                                                         
+1                  20287.03  196628.78   641463.71  1691353.09  2505765.63
+2                  24123.39  145033.04   569677.79  1260230.74  1958079.31
+3                      0.00  119925.28   529830.67  1053234.42  2061600.31
+4                   2031.57   87192.41   455279.89   998454.96  1951407.66
+5                  43296.89  230824.98  1437368.76  2056578.08  2813946.26</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-5-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-3-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>paid_pl <span class="op">=</span> sl.build_triangle(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, <span class="bu">type</span><span class="op">=</span><span class="st">"paid"</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>paid_pl.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">occurrence_period</th>
+<th data-quarto-table-cell-role="th">dev</th>
+<th data-quarto-table-cell-role="th">incremental</th>
+<th data-quarto-table-cell-role="th">cumulative</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>20287.03</td>
+<td>20287.03</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>2</td>
+<td>176341.75</td>
+<td>196628.78</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>3</td>
+<td>444834.93</td>
+<td>641463.71</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>4</td>
+<td>1.0499e6</td>
+<td>1.6914e6</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>5</td>
+<td>814412.54</td>
+<td>2.5058e6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>wide_pl <span class="op">=</span> paid_pl.pivot(on<span class="op">=</span><span class="st">"dev"</span>, index<span class="op">=</span><span class="st">"occurrence_period"</span>, values<span class="op">=</span><span class="st">"cumulative"</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>wide_pl[:<span class="dv">5</span>, :<span class="dv">6</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 6)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">occurrence_period</th>
+<th data-quarto-table-cell-role="th">1</th>
+<th data-quarto-table-cell-role="th">2</th>
+<th data-quarto-table-cell-role="th">3</th>
+<th data-quarto-table-cell-role="th">4</th>
+<th data-quarto-table-cell-role="th">5</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>20287.03</td>
+<td>196628.78</td>
+<td>641463.71</td>
+<td>1.6914e6</td>
+<td>2.5058e6</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>24123.39</td>
+<td>145033.04</td>
+<td>569677.79</td>
+<td>1.2602e6</td>
+<td>1.9581e6</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0.0</td>
+<td>119925.28</td>
+<td>529830.67</td>
+<td>1.0532e6</td>
+<td>2.0616e6</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>2031.57</td>
+<td>87192.41</td>
+<td>455279.89</td>
+<td>998454.96</td>
+<td>1.9514e6</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>43296.89</td>
+<td>230824.98</td>
+<td>1.4374e6</td>
+<td>2.0566e6</td>
+<td>2.8139e6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="what-actually-happened-scoring-a-forecast" class="level2">
+<h2 class="anchored" data-anchor-id="what-actually-happened-scoring-a-forecast">What actually happened: scoring a forecast</h2>
+<p><code>actual_outstanding()</code> is the answer: the payments actually made after the valuation, by occurrence quarter or by claim. It is all hold-out, so keep it out of anything that fits a model. Claims occurring after the valuation are left out. Unlike the snapshot’s hold-out above, it includes the claims not yet reported at the valuation, the IBNR.</p>
+<ul>
+<li><code>by = "occurrence"</code> gives one row per occurrence quarter: the counts of reported and unreported claims, paid to date, the case estimate, the outstanding on reported claims, the outstanding on claims not yet reported (the IBNR), their total and the ultimate.</li>
+<li><code>by = "claim"</code> gives one row per claim reported by the valuation: paid to date, case estimate, outstanding and ultimate.</li>
+</ul>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-3" role="tab" aria-controls="tabset-6-3" aria-selected="false" href="">polars</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>actual <span class="ot">=</span> <span class="fu">actual_outstanding</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">by =</span> <span class="st">"occurrence"</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(actual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;occurrence_period&gt;
+   occurrence_period n_reported n_unreported paid_to_date case_estimate
+               &lt;int&gt;      &lt;int&gt;        &lt;int&gt;        &lt;num&gt;         &lt;num&gt;
+1:                35        191           11   10820516.1      41676116
+2:                36        180           14    8970493.7      31364392
+3:                37        165           37    6478419.9      31353311
+4:                38        129           52    2863727.6      22057670
+5:                39         85          121    1049762.3      13574752
+6:                40         26          162     121403.4       6836361
+   outstanding_reported outstanding_unreported outstanding ultimate
+                  &lt;num&gt;                  &lt;num&gt;       &lt;num&gt;    &lt;num&gt;
+1:             56282305                1574658    57856963 68677479
+2:             61207798                4372099    65579898 74550391
+3:             49483555                7828186    57311742 63790161
+4:             42016075               15661389    57677464 60541192
+5:             39606384               37856307    77462691 78512454
+6:             10663172               63069520    73732692 73854095</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>by_claim <span class="ot">=</span> <span class="fu">actual_outstanding</span>(data, <span class="at">valuation =</span> <span class="dv">40</span>, <span class="at">by =</span> <span class="st">"claim"</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(by_claim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   claim_id occurrence_period settled paid_to_date case_estimate outstanding
+      &lt;int&gt;             &lt;int&gt;  &lt;lgcl&gt;        &lt;num&gt;         &lt;num&gt;       &lt;num&gt;
+1:        1                 1    TRUE    120971.53             0           0
+2:        2                 1    TRUE    160137.59             0           0
+3:        3                 1    TRUE    111185.56             0           0
+4:        4                 1    TRUE    249373.10             0           0
+5:        5                 1    TRUE     43336.58             0           0
+6:        6                 1    TRUE    109046.72             0           0
+    ultimate
+       &lt;num&gt;
+1: 120971.53
+2: 160137.59
+3: 111185.56
+4: 249373.10
+5:  43336.58
+6: 109046.72</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>actual_pd <span class="op">=</span> sp.actual_outstanding(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"occurrence"</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>actual_pd.tail()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    occurrence_period  n_reported  n_unreported  paid_to_date  case_estimate  outstanding_reported  \
+35                 36         180            14    8970493.72    31364391.95           61207798.50   
+36                 37         165            37    6478419.86    31353311.36           49483555.20   
+37                 38         129            52    2863727.64    22057670.30           42016075.45   
+38                 39          85           121    1049762.30    13574751.88           39606384.32   
+39                 40          26           162     121403.44     6836361.21           10663172.00   
+
+    outstanding_unreported  outstanding     ultimate  
+35              4372099.16  65579897.66  74550391.38  
+36              7828186.41  57311741.61  63790161.47  
+37             15661388.93  57677464.38  60541192.02  
+38             37856306.92  77462691.24  78512453.54  
+39             63069519.59  73732691.59  73854095.03  </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>by_claim_pd <span class="op">=</span> sp.actual_outstanding(data_pd, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"claim"</span>)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>by_claim_pd.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   claim_id  occurrence_period  settled  paid_to_date  case_estimate  outstanding   ultimate
+0         1                  1     True     120971.53            0.0          0.0  120971.53
+1         2                  1     True     160137.59            0.0          0.0  160137.59
+2         3                  1     True     111185.56            0.0          0.0  111185.56
+3         4                  1     True     249373.10            0.0          0.0  249373.10
+4         5                  1     True      43336.58            0.0          0.0   43336.58</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-6-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-3-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>actual_pl <span class="op">=</span> sl.actual_outstanding(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"occurrence"</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>actual_pl.tail()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 9)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">occurrence_period</th>
+<th data-quarto-table-cell-role="th">n_reported</th>
+<th data-quarto-table-cell-role="th">n_unreported</th>
+<th data-quarto-table-cell-role="th">paid_to_date</th>
+<th data-quarto-table-cell-role="th">case_estimate</th>
+<th data-quarto-table-cell-role="th">outstanding_reported</th>
+<th data-quarto-table-cell-role="th">outstanding_unreported</th>
+<th data-quarto-table-cell-role="th">outstanding</th>
+<th data-quarto-table-cell-role="th">ultimate</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>i64</td>
+<td>i64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>36</td>
+<td>180</td>
+<td>14</td>
+<td>8.9705e6</td>
+<td>3.1364e7</td>
+<td>6.1208e7</td>
+<td>4.3721e6</td>
+<td>6.5580e7</td>
+<td>7.4550e7</td>
+</tr>
+<tr class="even">
+<td>37</td>
+<td>165</td>
+<td>37</td>
+<td>6.4784e6</td>
+<td>3.1353e7</td>
+<td>4.9484e7</td>
+<td>7.8282e6</td>
+<td>5.7312e7</td>
+<td>6.3790e7</td>
+</tr>
+<tr class="odd">
+<td>38</td>
+<td>129</td>
+<td>52</td>
+<td>2.8637e6</td>
+<td>2.2058e7</td>
+<td>4.2016e7</td>
+<td>1.5661e7</td>
+<td>5.7677e7</td>
+<td>6.0541e7</td>
+</tr>
+<tr class="even">
+<td>39</td>
+<td>85</td>
+<td>121</td>
+<td>1049762.3</td>
+<td>1.3575e7</td>
+<td>3.9606e7</td>
+<td>3.7856e7</td>
+<td>7.7463e7</td>
+<td>7.8512e7</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>26</td>
+<td>162</td>
+<td>121403.44</td>
+<td>6.8364e6</td>
+<td>1.0663172e7</td>
+<td>6.3070e7</td>
+<td>7.3733e7</td>
+<td>7.3854e7</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>by_claim_pl <span class="op">=</span> sl.actual_outstanding(data_pl, valuation<span class="op">=</span><span class="dv">40</span>, by<span class="op">=</span><span class="st">"claim"</span>)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>by_claim_pl.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (5, 7)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">claim_id</th>
+<th data-quarto-table-cell-role="th">occurrence_period</th>
+<th data-quarto-table-cell-role="th">settled</th>
+<th data-quarto-table-cell-role="th">paid_to_date</th>
+<th data-quarto-table-cell-role="th">case_estimate</th>
+<th data-quarto-table-cell-role="th">outstanding</th>
+<th data-quarto-table-cell-role="th">ultimate</th>
+</tr>
+<tr class="even">
+<td>i64</td>
+<td>i64</td>
+<td>bool</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+<td>f64</td>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>true</td>
+<td>120971.53</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>120971.53</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1</td>
+<td>true</td>
+<td>160137.59</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>160137.59</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>1</td>
+<td>true</td>
+<td>111185.56</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>111185.56</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1</td>
+<td>true</td>
+<td>249373.1</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>249373.1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>1</td>
+<td>true</td>
+<td>43336.58</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>43336.58</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>A simple benchmark is the case estimates themselves, the forecast of “do nothing”. On this data set at quarter 40 the reported claims’ actual outstanding is 1.426 times their case estimates, and claims not yet reported hold 16% of the total outstanding, which the case estimates do not cover at all.</p>
+<p>When scoring a forecast:</p>
+<ul>
+<li><strong>Report actual / expected on dollar totals</strong> (above 1 is an under-forecast) and a per-claim error such as the mean absolute error. They answer different questions: a total near 1 can be two large errors cancelling, so split it by accident quarter, development quarter or claim type before believing it.</li>
+<li><strong>Score reported and unreported claims separately.</strong> A claim-level model forecasts the reported claims; the IBNR needs a separate estimate.</li>
+<li><strong>Use more than one simulation.</strong> Group E holds four more simulations of group B’s complexity 5; a difference between two methods that does not hold across them is not a difference.</li>
+</ul>
+</section>
+<section id="session-information" class="level2">
+<h2 class="anchored" data-anchor-id="session-information">Session information</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R version 4.5.3 (2026-03-11)
+Platform: aarch64-apple-darwin20
+Running under: macOS 27.2.1
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: Europe/Dublin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] plotly_4.12.1       ggplot2_4.0.4       data.table_1.18.6.1
+
+loaded via a namespace (and not attached):
+ [1] Matrix_1.7-4       gtable_0.3.6       jsonlite_2.0.0     dplyr_1.2.1       
+ [5] compiler_4.5.3     Rcpp_1.1.2         tidyselect_1.2.1   tidyr_1.3.2       
+ [9] png_0.1-9          scales_1.4.0       yaml_2.3.12        fastmap_1.2.0     
+[13] here_1.0.2         lattice_0.22-9     reticulate_1.47.0  R6_2.6.1          
+[17] generics_0.1.4     knitr_1.52         htmlwidgets_1.6.4  tibble_3.3.1      
+[21] rprojroot_2.1.1    pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.3.0       
+[25] xfun_0.62          S7_0.2.2           otel_0.3.0         viridisLite_0.4.3 
+[29] cli_3.6.6          withr_3.0.3        magrittr_2.0.5     digest_0.6.39     
+[33] grid_4.5.3         lifecycle_1.0.5    vctrs_0.7.3        evaluate_1.0.5    
+[37] glue_1.8.1         farver_2.1.2       rmarkdown_2.32     purrr_1.2.2       
+[41] httr_1.4.9         tools_4.5.3        pkgconfig_2.0.3    htmltools_0.5.9   </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys, numpy, pandas, polars</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sys.version)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>3.12.13 (main, Mar 25 2026, 03:16:06) [Clang 22.1.1 ]</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"numpy"</span>, numpy.__version__, <span class="st">"| pandas"</span>, pandas.__version__, <span class="st">"| polars"</span>, polars.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>numpy 2.5.5 | pandas 3.1.2 | polars 2.2.0</code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<div>
+<hr>
+  
+<p> Copyright © Machine Learning in Reserving Working Party 2026 </p>
+  
+</div>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mlrwp\.github\.io\/mlrwp-splice\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            // default icon
+            link.classList.add("external");
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

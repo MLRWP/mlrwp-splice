@@ -47,8 +47,10 @@ what happened after it. The helpers below do each step.
 
 Each data set is one zip in the [v0.1 release](https://github.com/MLRWP/mlrwp-splice/releases/tag/v0.1),
 holding `claims.csv`, `payments.csv` and `incurred.csv` (SPLICE's three tables, with SPLICE's
-column names) and `metadata.json`. The helpers download a zip by its id, check it against
-`checksums.txt` and cache it. Copy the helper file for your language into your project:
+column names) and `metadata.json`. You can download a zip yourself and read the CSVs with any
+tool (check it against the release's `checksums.txt`), or let the helpers do it: they download a
+zip by its id, check it and cache it, and `read_splice(id, source = "folder")` reads one you
+downloaded. Copy the helper file for your language into your project:
 
 **R** ([`R/reserving_functions.R`](R/reserving_functions.R); needs data.table and digest)
 

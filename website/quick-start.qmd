@@ -134,6 +134,17 @@ This site reads the same zips from a local build of the data (`read_splice("c5_s
 shown is what you run to download from github, add the `source` argument to read from a local folder.
 :::
 
+### Downloading a zip yourself
+
+The helpers are a convenience, not a requirement. Each zip is an ordinary archive of three CSV files
+and `metadata.json`, so you can download it yourself, from the [catalogue](catalogue.qmd) or the
+[release page](https://github.com/MLRWP/mlrwp-splice/releases/tag/v0.1), unzip it, and read the CSVs
+with any tool. To check a download against the release's `checksums.txt`, run
+`grep <id> checksums.txt | shasum -a 256 -c -` (macOS or Linux) in the folder holding both. Read
+this way, the tables are exactly SPLICE's: the `claim_id` the helpers add is not in the files, and
+the other helpers expect what `read_splice()` returns. To use the helpers on a zip you downloaded,
+pass the folder holding it: `read_splice(id, source = "folder")` reads it without downloading.
+
 ### Where the downloads are kept
 
 The cache is a folder on your own machine. R and Python keep separate ones:

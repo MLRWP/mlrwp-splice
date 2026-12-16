@@ -1,0 +1,31 @@
+---
+title: "Session information"
+---
+
+{{< include _setup.qmd >}}
+
+The R and Python this site's code runs under: R with the packages the pages load, and Python
+through reticulate with the pinned pandas, polars and numpy. A page's code re-runs only when its
+source changes, so this page shows the session of its own last render; a page rendered earlier ran
+under the versions of that time. The data sets themselves record the R, SPLICE, SynthETIC and
+data.table versions that made them, in each zip's `metadata.json` (see the [data
+dictionary](data-dictionary.qmd)).
+
+## R
+
+```{r}
+#| label: session-r
+library(SynthETIC)
+library(SPLICE)
+for (p in c("knitr", "scales", "jsonlite", "here", "digest")) loadNamespace(p)
+sessionInfo()
+```
+
+## Python
+
+```{python}
+#| label: session-python
+import sys, numpy, pandas, polars
+print(sys.version)
+print("numpy", numpy.__version__, "| pandas", pandas.__version__, "| polars", polars.__version__)
+```

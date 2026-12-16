@@ -37,41 +37,20 @@ Each id links to its zip in the GitHub release. In code, read a data set by its 
 - **E. Seeds**: B’s complexity 5 simulated with four more seeds. Together with B’s (seed 42) they give five simulations of one portfolio, to see how much a result depends on the particular draw.
 - **F. Inflation**: A’s complexity 5 with SPLICE’s economic inflation of 2% a year switched on, and nothing else changed.
 
-## Session information
+## SPLICE data sets used on the MLRWP blog
 
-``` r
-sessionInfo()
-```
+Posts on the [MLRWP blog](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/) use other SPLICE data sets, made by others and kept where they made them. They are listed here for completeness and linked, not copied: none is part of this repository or its releases, so follow each link to its source, and credit its makers when you use it.
 
-    R version 4.5.3 (2026-03-11)
-    Platform: aarch64-apple-darwin20
-    Running under: macOS 27.2.1
+| Data set | Made by | Complexity | Claims a quarter | Quarters | Seed | Files | Used on the blog in |
+|----|----|---:|---:|---:|---:|----|----|
+| SPLICE example 1 | SPLICE’s authors | 1 | 90 | 40 | 42 | [`complexity_1/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_1) | [neural network explainer](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/icnn-2024-01-explainer/), [hyperparameters](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/icnn-2024-04-hyperparameters/), [data structures](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/icnn-2026-02-datastructures/), [chain ladder to mixture density networks](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/chain_ladder_to_individual_mdn/) |
+| SPLICE example 2 | SPLICE’s authors | 2 | 90 | 40 | 42 | [`complexity_2/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_2) | [chain ladder to mixture density networks](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/chain_ladder_to_individual_mdn/) |
+| SPLICE example 3 | SPLICE’s authors | 3 | 90 | 40 | 42 | [`complexity_3/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_3) | [chain ladder to mixture density networks](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/chain_ladder_to_individual_mdn/) |
+| SPLICE example 4 | SPLICE’s authors | 4 | 90 | 40 | 42 | [`complexity_4/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_4) | [chain ladder to mixture density networks](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/chain_ladder_to_individual_mdn/) |
+| SPLICE example 5 | SPLICE’s authors | 5 | 90 | 40 | 42 | [`complexity_5/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_5) | [chain ladder to mixture density networks](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/chain_ladder_to_individual_mdn/), [neural network vs gradient boosting](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/20261115-gbm-vs-nn/) |
+| ML in reserving journey | Adam Stanley | 2 | 2,000 | 30 | 42 | [`_sim_data.RDS`](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/ml-journey/_sim_data.RDS) | [my machine learning in reserving journey](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/ml-journey/) |
 
-    Matrix products: default
-    BLAS:   /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib 
-    LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+- **SPLICE examples 1 to 5** are the example data sets of SPLICE’s authors, Benjamin Avanzi, Greg Taylor and Melantha Wang, in the [`datasets` folder](https://github.com/agi-lab/SPLICE/tree/main/datasets) of their repository [agi-lab/SPLICE](https://github.com/agi-lab/SPLICE) (GPL-3). They were made with SPLICE’s `generate_data()` by the script [`generate_datasets.R`](https://github.com/agi-lab/SPLICE/blob/main/datasets/generate_datasets.R) in the same folder. Each folder holds `claim_N.csv`, `payment_N.csv` and `incurred_N.csv`, which the blog posts use, and the same scenario with SynthETIC’s example covariates (`claim_N_cov.csv`, `payment_N_cov.csv`, `incurred_N_cov.csv`), which they do not. To cite them, the authors ask for `citation("SPLICE")` in R, which gives their paper: Avanzi, B., Taylor, G. and Wang, M. (2023), SPLICE: a synthetic paid loss and incurred cost experience simulator, *Annals of Actuarial Science* 17(1), 7-35, <https://doi.org/10.1017/S1748499522000057>.
+- **ML in reserving journey** was made by Adam Stanley with SPLICE’s `generate_data()` for the post [My Machine Learning in Reserving Journey](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/ml-journey/) (2023), and is kept on the MLRWP blog. The file is the R list `generate_data()` returns, saved with `saveRDS()`: read it with `readRDS()`. Credit the post and SPLICE when you use it.
 
-    locale:
-    [1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
-
-    time zone: Europe/Dublin
-    tzcode source: internal
-
-    attached base packages:
-    [1] stats     graphics  grDevices utils     datasets  methods   base     
-
-    other attached packages:
-    [1] plotly_4.12.1       ggplot2_4.0.4       data.table_1.18.6.1
-
-    loaded via a namespace (and not attached):
-     [1] Matrix_1.7-4       gtable_0.3.6       jsonlite_2.0.0     dplyr_1.2.1       
-     [5] compiler_4.5.3     Rcpp_1.1.2         tidyselect_1.2.1   tidyr_1.3.2       
-     [9] png_0.1-9          scales_1.4.0       yaml_2.3.12        fastmap_1.2.0     
-    [13] here_1.0.2         lattice_0.22-9     reticulate_1.47.0  R6_2.6.1          
-    [17] generics_0.1.4     knitr_1.52         htmlwidgets_1.6.4  tibble_3.3.1      
-    [21] rprojroot_2.1.1    pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.3.0       
-    [25] xfun_0.62          S7_0.2.2           otel_0.3.0         viridisLite_0.4.3 
-    [29] cli_3.6.6          withr_3.0.3        magrittr_2.0.5     digest_0.6.39     
-    [33] grid_4.5.3         lifecycle_1.0.5    vctrs_0.7.3        evaluate_1.0.5    
-    [37] glue_1.8.1         farver_2.1.2       rmarkdown_2.32     purrr_1.2.2       
-    [41] httr_1.4.9         tools_4.5.3        pkgconfig_2.0.3    htmltools_0.5.9   
+The complexities are SPLICE’s own five scenarios, described in [the five complexities](complexities.llms.md). All six keep SPLICE’s economic inflation, 2% a year in complexities 2 to 5. Group A above uses the same complexities and seed, but at 1,500 claims a quarter and without economic inflation, so its claims are not the same as these. The helpers (`read_splice()` and the rest) read only this repository’s data sets, not these files.

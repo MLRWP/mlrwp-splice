@@ -151,10 +151,3 @@ The first row is the notification, a major revision that sets the first estimate
 `P` are payments: paid to date rises and the outstanding falls by the same amount. The final row is
 settlement, with nothing outstanding. `multiplier` is the revision's factor: on the incurred estimate
 for a major revision, on the outstanding for a minor one, and empty for a payment alone.
-
-## Session information
-
-```{r}
-#| label: session
-sessionInfo()
-```

@@ -141,10 +141,3 @@ revision rules), replace the module's function as the SynthETIC and SPLICE vigne
 and run the modules in `simulate_splice()`'s order. Check the result as the repository does:
 `check_reproducible()` runs a simulation twice and compares every table, `check_inflation()` shows
 the inflation loading by claim size, and `check_covariate()` claim size by covariate level.
-
-## Session information
-
-```{r}
-#| label: session
-sessionInfo()
-```

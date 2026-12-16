@@ -168,10 +168,3 @@ inflation compounds. On complexity
 5 the chain ladder's over-forecast grows the further ahead it looks: claims from later accident
 quarters settle faster than the past development pattern says, so the late development it projects
 for them does not happen.
-
-## Session information
-
-```{r}
-#| label: session
-sessionInfo()
-```

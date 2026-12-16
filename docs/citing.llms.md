@@ -44,7 +44,7 @@ Both are on CRAN ([SPLICE](https://CRAN.R-project.org/package=SPLICE), [SynthETI
 
 Please also cite the data sets themselves, with the release you used:
 
-> McGuire, G. and Claude (Anthropic) (2026). *mlrwp-splice: SPLICE claims data sets for reserving research*, release v0.1. Machine Learning in Reserving Working Party. <https://github.com/MLRWP/mlrwp-splice>
+> McGuire, G. (2026). *mlrwp-splice: SPLICE claims data sets for reserving research*, release v0.1. Machine Learning in Reserving Working Party. <https://github.com/MLRWP/mlrwp-splice>
 
 The repository’s `CITATION.cff` has the same in a machine-readable form.
 
@@ -53,3 +53,5 @@ The data and this site’s text are under CC BY 4.0, and the code under GPL-3, a
 ## Credits
 
 Built for the [Machine Learning in Reserving Working Party](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/), whose blog this site’s look comes from. The code that makes the data follows SPLICE’s own `generate_data()`.
+
+Written by Grainne McGuire. Built with the assistance of Claude Code (Anthropic) running Claude Opus 5.5.

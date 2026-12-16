@@ -91,10 +91,3 @@ stopifnot(facts$min_payment > 0, facts$min_payments >= 1, facts$one_settlement)
 - **The data are clean.** No missing values, duplicated or mis-keyed transactions, backdated
   entries, or changes of system. Real data have all of these, and a method's robustness to them
   cannot be tested here.
-
-## Session information
-
-```{r}
-#| label: session
-sessionInfo()
-```

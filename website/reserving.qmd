@@ -385,17 +385,3 @@ When scoring a forecast:
   claims; the IBNR needs a separate estimate.
 - **Use more than one simulation.** Group E holds four more simulations of group B's complexity 5;
   a difference between two methods that does not hold across them is not a difference.
-
-## Session information
-
-```{r}
-#| label: session
-sessionInfo()
-```
-
-```{python}
-#| label: session-python
-import sys, numpy, pandas, polars
-print(sys.version)
-print("numpy", numpy.__version__, "| pandas", pandas.__version__, "| polars", polars.__version__)
-```

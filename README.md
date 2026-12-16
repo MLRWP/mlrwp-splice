@@ -121,6 +121,37 @@ chain-ladder conforming; complexity 5 is the most irregular. The full list with 
 
 Start with `c5_s42_n200_inf0_cov3` to try your code, then group A.
 
+## SPLICE data sets used on the MLRWP blog
+
+Posts on the [MLRWP blog](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/) use other
+SPLICE data sets, made by others and kept where they made them. They are linked here, not copied:
+none is part of this repository or its releases, and the helpers do not read them. The
+[website](https://mlrwp.github.io/mlrwp-splice/catalogue.html#splice-data-sets-used-on-the-mlrwp-blog)
+lists the posts that use each.
+
+| Data set | Made by | Complexity | Claims a quarter | Quarters | Seed | Files |
+|---|---|--:|--:|--:|--:|---|
+| SPLICE example 1 | SPLICE's authors | 1 | 90 | 40 | 42 | [`complexity_1/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_1) |
+| SPLICE example 2 | SPLICE's authors | 2 | 90 | 40 | 42 | [`complexity_2/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_2) |
+| SPLICE example 3 | SPLICE's authors | 3 | 90 | 40 | 42 | [`complexity_3/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_3) |
+| SPLICE example 4 | SPLICE's authors | 4 | 90 | 40 | 42 | [`complexity_4/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_4) |
+| SPLICE example 5 | SPLICE's authors | 5 | 90 | 40 | 42 | [`complexity_5/`](https://github.com/agi-lab/SPLICE/tree/main/datasets/complexity_5) |
+| ML in reserving journey | Adam Stanley | 2 | 2,000 | 30 | 42 | [`_sim_data.RDS`](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/ml-journey/_sim_data.RDS) |
+
+- **SPLICE examples 1 to 5** are the example data sets of SPLICE's authors, Benjamin Avanzi, Greg
+  Taylor and Melantha Wang, in the [`datasets`](https://github.com/agi-lab/SPLICE/tree/main/datasets)
+  folder of [agi-lab/SPLICE](https://github.com/agi-lab/SPLICE) (GPL-3), made by its
+  `generate_datasets.R`. Each folder also holds the same scenario with SynthETIC's example
+  covariates (`*_cov.csv`). To cite them, the authors ask for `citation("SPLICE")`: Avanzi, B.,
+  Taylor, G. and Wang, M. (2023), SPLICE: a synthetic paid loss and incurred cost experience
+  simulator, *Annals of Actuarial Science* 17(1), 7-35,
+  <https://doi.org/10.1017/S1748499522000057>.
+- **ML in reserving journey** was made by Adam Stanley with SPLICE's `generate_data()` for the post
+  [My Machine Learning in Reserving
+  Journey](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/ml-journey/)
+  (2023), and is kept on the MLRWP blog as the R list `generate_data()` returns (read it with
+  `readRDS()`). Credit the post and SPLICE when you use it.
+
 ## Simulating your own
 
 ```sh
@@ -158,9 +189,12 @@ Copyright (c) 2026 Machine Learning in Reserving Working Party.
 
 Cite the SPLICE and SynthETIC papers above, and this repository with the release you used:
 
-> McGuire, G. and Claude (Anthropic) (2026). *mlrwp-splice: SPLICE claims data sets for reserving
+> McGuire, G. (2026). *mlrwp-splice: SPLICE claims data sets for reserving
 > research*, release v0.1. Machine Learning in Reserving Working Party.
 > <https://github.com/MLRWP/mlrwp-splice>
 
 [`CITATION.cff`](CITATION.cff) has the same in machine-readable form. What changed in each release
 is in [`CHANGELOG.md`](CHANGELOG.md).
+
+The repository and its website were built by Grainne McGuire with the assistance of Claude Code
+(Anthropic) running Claude Opus 5.5.

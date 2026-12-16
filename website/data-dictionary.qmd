@@ -175,10 +175,3 @@ economic inflation rate a quarter, `ref_claim`, `time_unit`); the R, SPLICE, Syn
 data.table versions it was made with; the rounding; each table's row count; a SHA-256 of each CSV;
 and any warnings SynthETIC gave. Re-simulating a data set (see [simulating your own](simulating.qmd))
 should give CSVs with the same hashes.
-
-## Session information
-
-```{r}
-#| label: session
-sessionInfo()
-```

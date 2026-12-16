@@ -108,7 +108,8 @@ cd skills && zip -r -X ../data/mlrwp-splice.zip mlrwp-splice   # the skill zip; 
 - A `$` in a table header or inline output starts a formula: write `\\$`.
 - Charts use `website/_R/plot_functions.R`: actuals black and on top, benchmarks grey and dotted or
   dashed, a white plot background (for the dark theme). Aggregate before plotting.
-- Every page that runs code ends with a session-information section.
+- Session information is on one page, `session-info.qmd`, last in the Reference menu; other pages do
+  not end with their own. A package the site starts to use goes into that page too.
 - Check after rendering: no `cell-output-error` or `cell-output-stderr` blocks in `docs/*.html`, and
   no `class="math` where none is meant.
 

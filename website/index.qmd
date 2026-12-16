@@ -23,7 +23,8 @@ code that makes them and helpers that turn them into reserving data in R, pandas
 built for members of the [Machine Learning in Reserving Working
 Party](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/) (MLRWP), so that the Working
 Party has common data sets to work on and to compare results across. It is shared more widely in case
-it helps others.
+it helps others. mlrwp-splice also includes links to the [other SPLICE data
+sets](catalogue.qmd#splice-data-sets-used-on-the-mlrwp-blog) used on the MLRWP blog.
 
 ## Built on SPLICE and SynthETIC
 

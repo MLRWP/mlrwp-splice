@@ -41,6 +41,7 @@ website:
           - data-dictionary.qmd
           - traps.qmd
           - citing.qmd
+          - session-info.qmd
     right:
       - text: MLRWP blog
         href: https://institute-and-faculty-of-actuaries.github.io/mlr-blog/

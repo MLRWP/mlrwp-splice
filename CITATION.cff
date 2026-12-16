@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: >-
   If you use these data sets, please cite this repository and the SPLICE and SynthETIC papers
-  listed under references, which describe the simulator that made them.
+  listed under references, which describe the simulator that made them. Built with the
+  assistance of Claude Code (Anthropic) running Claude Opus 5.5.
 type: dataset
 title: "mlrwp-splice: SPLICE claims data sets for reserving research"
 abstract: >-
@@ -11,7 +12,6 @@ abstract: >-
 authors:
   - given-names: Grainne
     family-names: McGuire
-  - name: Claude (Anthropic)
 version: "0.1"
 date-released: "2026-12-12"
 license:

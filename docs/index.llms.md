@@ -2,9 +2,9 @@
 
 Last updated
 
-December 12, 2026
+December 16, 2026
 
-**mlrwp-splice** is a set of ready-made simulated claims data sets for reserving research, with the R code that makes them and helpers that turn them into reserving data in R, pandas and polars. It was built for members of the [Machine Learning in Reserving Working Party](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/) (MLRWP), so that the Working Party has common data sets to work on and to compare results across. It is shared more widely in case it helps others.
+**mlrwp-splice** is a set of ready-made simulated claims data sets for reserving research, with the R code that makes them and helpers that turn them into reserving data in R, pandas and polars. It was built for members of the [Machine Learning in Reserving Working Party](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/) (MLRWP), so that the Working Party has common data sets to work on and to compare results across. It is shared more widely in case it helps others. mlrwp-splice also includes links to the [other SPLICE data sets](catalogue.llms.md#splice-data-sets-used-on-the-mlrwp-blog) used on the MLRWP blog.
 
 ## Built on SPLICE and SynthETIC
 
